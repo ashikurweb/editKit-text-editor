@@ -4,6 +4,14 @@
 
 export { EditKitEditor, createEditor } from './Editor';
 export { EventEmitter } from './events';
+export {
+  sanitizeHTML,
+  createSanitizer,
+  sanitizeStyle,
+  DEFAULT_EMBED_HOSTS,
+  DEFAULT_STYLE_PROPERTIES,
+} from './sanitize';
+export type { SanitizeConfig, SanitizeOption, Sanitizer } from './sanitize';
 export { Extension, ExtensionManager } from './Extension';
 export type {
   ExtensionOptions,

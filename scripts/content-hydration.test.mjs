@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseHTML } from 'linkedom';
+import { JSDOM } from 'jsdom';
 
-const { document, window } = parseHTML('<!doctype html><html><body></body></html>');
+const { window } = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
+const { document } = window;
 Object.assign(globalThis, {
   window,
   document,
@@ -14,6 +15,8 @@ Object.assign(globalThis, {
   HTMLTableElement: window.HTMLTableElement,
   HTMLTableCellElement: window.HTMLTableCellElement,
   HTMLTableRowElement: window.HTMLTableRowElement,
+  DocumentFragment: window.DocumentFragment,
+  MutationObserver: window.MutationObserver,
   Image: window.Image,
   FileReader: window.FileReader,
   requestAnimationFrame: callback => setTimeout(callback, 0),

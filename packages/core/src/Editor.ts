@@ -1,11 +1,12 @@
 // ============================================================
 // EditKit — Core Editor Engine
-// Built 100% from scratch. Zero external dependencies.
+// Built from scratch. Only runtime dependency: DOMPurify (HTML sanitization).
 // ============================================================
 
 import { EventEmitter } from './events';
 import { ExtensionManager, Extension } from './Extension';
 import type { CustomToolbarItem } from './Extension';
+import { resolveSanitizer, type Sanitizer } from './sanitize';
 import type {
   EditKitConfig,
   EditKitEvents,
@@ -257,6 +258,8 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
   private _currentFontSize: number = 14;
   private _currentFontFamily: string = 'DM Sans';
   private _currentLineHeight: string = '1.5';
+  private _sanitizer: Sanitizer | null = null;
+  private _internalDrag: boolean = false;
 
   constructor(config: EditKitConfig = {}) {
     super();
@@ -271,6 +274,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       ...config,
     };
 
+    this._sanitizer = resolveSanitizer(this._config.sanitize);
     this._currentFontSize = this._config.defaultFontSize || 14;
     this._currentFontFamily = this._config.defaultFontFamily || 'DM Sans';
     this._history = new HistoryManager(this._config.historyDepth);
@@ -296,9 +300,9 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
     // Set initial content
     if (this._config.content) {
-      this.contentEl.innerHTML = this._config.content;
+      this._setContentHTML(this._config.content);
     } else {
-      this.contentEl.innerHTML = '<p><br></p>';
+      this._setHTML(this.contentEl, '<p><br></p>');
       this.contentEl.classList.add('editkit-content--empty');
     }
 
@@ -362,6 +366,11 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
   // Public: Content Access
   // ═══════════════════════════════════════════
 
+  /** Sanitize HTML with this editor's policy (returns the input unchanged when `sanitize: false`). */
+  sanitize(html: string): string {
+    return this._sanitizer ? this._sanitizer(html) : html;
+  }
+
   /** Get editor content as HTML string */
   getHTML(): string {
     return cloneSerializableContent(this.contentEl).innerHTML;
@@ -391,11 +400,12 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
   }
 
   /**
-   * Set content from trusted application HTML.
-   * Sanitize untrusted/user-supplied HTML before calling this method.
+   * Replace the document. The HTML is sanitized with the editor's `sanitize`
+   * policy (on by default) before it touches the DOM.
    */
   setContent(html: string, emitUpdate: boolean = true): void {
-    this.contentEl.innerHTML = html || '<p><br></p>';
+    this._setContentHTML(html || '<p><br></p>');
+    if (!this.contentEl.firstChild) this._setHTML(this.contentEl, '<p><br></p>');
     this.emit('contentSet', { editor: this });
     this._saveHistory();
     if (emitUpdate) this._emitUpdate();
@@ -404,7 +414,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
   /** Clear all content */
   clearContent(emitUpdate: boolean = true): void {
     this.contentEl.classList.remove('editkit-content--empty');
-    this.contentEl.innerHTML = '<p><br></p>';
+    this._setHTML(this.contentEl, '<p><br></p>');
     this._saveHistory();
     // Force DOM reflow to restart CSS reveal animation
     void this.contentEl.offsetWidth;
@@ -432,14 +442,14 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     contentEl.classList.remove('editkit-content--empty');
 
     const p = document.createElement('p');
-    p.innerHTML = '<br>';
+    this._setHTML(p, '<br>');
 
     const frag = document.createDocumentFragment();
     frag.appendChild(node);
     frag.appendChild(p);
 
     if (this.isEmpty) {
-      contentEl.innerHTML = '';
+      this._setHTML(contentEl, '');
       contentEl.appendChild(frag);
     } else {
       const block = this.commands.getActiveBlock?.() || null;
@@ -803,6 +813,11 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     // Paste handling
     this.contentEl.addEventListener('paste', (e) => this._handlePaste(e));
 
+    // Drag & drop: content dragged in from other pages is sanitized like paste.
+    this.contentEl.addEventListener('dragstart', () => { this._internalDrag = true; });
+    this.contentEl.addEventListener('dragend', () => { this._internalDrag = false; });
+    this.contentEl.addEventListener('drop', (e) => this._handleDrop(e));
+
     // Selection change
     this._selectionChangeHandler = () => {
       if (!this.isFocused) return;
@@ -951,7 +966,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
         let next = panel.nextElementSibling as HTMLElement;
         if (!next || next.tagName !== 'P') {
           next = document.createElement('p');
-          next.innerHTML = '<br>';
+          this._setHTML(next, '<br>');
           panel.parentNode!.insertBefore(next, panel.nextSibling);
         }
         const range = document.createRange();
@@ -979,7 +994,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       if (afterContent.textContent?.trim()) {
         p.appendChild(afterContent);
       } else {
-        p.innerHTML = '<br>';
+        this._setHTML(p, '<br>');
       }
 
       block.parentNode!.insertBefore(p, block.nextSibling);
@@ -1008,10 +1023,71 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
   private _handlePaste(e: ClipboardEvent): void {
     e.preventDefault();
+    if (!e.clipboardData) return;
+    this._flushPendingHistory();
+    this._insertTransferData(e.clipboardData);
+  }
 
-    // 1. Check for image files or screenshot blobs from clipboard
-    if (e.clipboardData?.items) {
-      for (const item of Array.from(e.clipboardData.items)) {
+  private _handleDrop(e: DragEvent): void {
+    // Drop zones inside blocks (images, columns) handle their own drops.
+    if (e.defaultPrevented || !this.isEditable) return;
+    if (this._internalDrag) {
+      // Moving already-sanitized editor content: let the browser move it, then record it.
+      this._internalDrag = false;
+      setTimeout(() => {
+        this._saveHistory();
+        this._emitUpdate();
+      }, 0);
+      return;
+    }
+    const data = e.dataTransfer;
+    if (!data) return;
+    e.preventDefault();
+    this._flushPendingHistory();
+    this._placeCaretAtPoint(e.clientX, e.clientY);
+    this._insertTransferData(data);
+  }
+
+  private _placeCaretAtPoint(x: number, y: number): void {
+    const doc = this.contentEl.ownerDocument as Document & {
+      caretRangeFromPoint?: (x: number, y: number) => Range | null;
+      caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
+    };
+    let range: Range | null = null;
+    if (typeof doc.caretPositionFromPoint === 'function') {
+      const pos = doc.caretPositionFromPoint(x, y);
+      if (pos) {
+        range = doc.createRange();
+        range.setStart(pos.offsetNode, pos.offset);
+        range.collapse(true);
+      }
+    } else if (typeof doc.caretRangeFromPoint === 'function') {
+      range = doc.caretRangeFromPoint(x, y);
+    }
+    const sel = window.getSelection();
+    if (range && sel && this.contentEl.contains(range.startContainer)) {
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } else if (sel && (sel.rangeCount === 0 || !this.contentEl.contains(sel.anchorNode))) {
+      this._ensureFocus();
+      this._moveCursorToEnd();
+    }
+  }
+
+  /** Commit pending debounced typing so the next change is its own undo step. */
+  private _flushPendingHistory(): void {
+    if (this._historyDebounce) {
+      clearTimeout(this._historyDebounce);
+      this._historyDebounce = null;
+      this._saveHistory();
+    }
+  }
+
+  /** Insert clipboard or drag-and-drop data at the current selection. */
+  private _insertTransferData(data: DataTransfer): void {
+    // 1. Check for image files or screenshot blobs
+    if (data.items) {
+      for (const item of Array.from(data.items)) {
         if (item.type.startsWith('image/')) {
           const file = item.getAsFile();
           if (file) {
@@ -1029,8 +1105,21 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       }
     }
 
-    const html = e.clipboardData?.getData('text/html');
-    const text = (e.clipboardData?.getData('text/plain') || '').trim();
+    if (!data.items && data.files?.length) {
+      const file = Array.from(data.files).find(f => f.type.startsWith('image/'));
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target?.result as string;
+          if (dataUrl) this.commands.insertImage({ src: dataUrl, alt: file.name || 'Dropped image' });
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+    }
+
+    const html = data.getData('text/html');
+    const text = (data.getData('text/plain') || '').trim();
 
     // 2. Check if pasted text is an image URL
     const isImageUrl = /^https?:\/\/.+\.(png|jpg|jpeg|gif|webp|svg|avif)(\?.*)?$/i.test(text)
@@ -1189,12 +1278,12 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
       if (block.tagName === tagName) {
         const p = document.createElement('P');
-        p.innerHTML = block.innerHTML;
+        this._setHTML(p, block.innerHTML);
         if (block.style.textAlign) p.style.textAlign = block.style.textAlign;
         block.parentNode!.replaceChild(p, block);
       } else {
         const newBlock = document.createElement(tagName);
-        newBlock.innerHTML = block.innerHTML;
+        this._setHTML(newBlock, block.innerHTML);
         if (block.style.textAlign) newBlock.style.textAlign = block.style.textAlign;
         block.parentNode!.replaceChild(newBlock, block);
       }
@@ -1239,7 +1328,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
     const hr = document.createElement('hr');
     const p = document.createElement('p');
-    p.innerHTML = '<br>';
+    this._setHTML(p, '<br>');
 
     block.parentNode!.insertBefore(hr, block.nextSibling);
     block.parentNode!.insertBefore(p, hr.nextSibling);
@@ -1280,7 +1369,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       const parent = existingList.parentNode!;
       for (const item of items) {
         const p = document.createElement('p');
-        p.innerHTML = item.innerHTML;
+        this._setHTML(p, item.innerHTML);
         parent.insertBefore(p, existingList);
       }
       parent.removeChild(existingList);
@@ -1289,7 +1378,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       const otherList = this._findAncestor(sel.anchorNode, otherTag) as HTMLElement | null;
       if (otherList) {
         const newList = document.createElement(listTag);
-        newList.innerHTML = otherList.innerHTML;
+        this._setHTML(newList, otherList.innerHTML);
         if (bulletStyle && listTag === 'UL') newList.style.listStyleType = bulletStyle;
         if (numStyle && listTag === 'OL') newList.style.listStyleType = numStyle;
         otherList.parentNode!.replaceChild(newList, otherList);
@@ -1304,7 +1393,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
         for (const block of blocks) {
           const li = document.createElement('li');
-          li.innerHTML = block.innerHTML;
+          this._setHTML(li, block.innerHTML);
           list.appendChild(li);
           block.remove();
         }
@@ -1329,7 +1418,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
         const p = document.createElement('p');
         const checkbox = item.querySelector('input[type="checkbox"]');
         checkbox?.remove();
-        p.innerHTML = item.innerHTML;
+        this._setHTML(p, item.innerHTML);
         parent.insertBefore(p, existingList);
       }
       parent.removeChild(existingList);
@@ -1354,7 +1443,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
         });
         li.appendChild(checkbox);
         const span = document.createElement('span');
-        span.innerHTML = block.innerHTML;
+        this._setHTML(span, block.innerHTML);
         li.appendChild(span);
         list.appendChild(li);
         block.remove();
@@ -1446,7 +1535,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     for (const block of blocks) {
       if (block.tagName !== 'P') {
         const p = document.createElement('p');
-        p.innerHTML = block.innerHTML;
+        this._setHTML(p, block.innerHTML);
         block.parentNode!.replaceChild(p, block);
       }
       (block as HTMLElement).style.textAlign = '';
@@ -1477,7 +1566,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       const headerRow = document.createElement('tr');
       for (let c = 0; c < colsCount; c++) {
         const th = document.createElement('th');
-        th.innerHTML = `Header ${c + 1}`;
+        this._setHTML(th, `Header ${c + 1}`);
         headerRow.appendChild(th);
       }
       thead.appendChild(headerRow);
@@ -1490,7 +1579,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       const tr = document.createElement('tr');
       for (let c = 0; c < colsCount; c++) {
         const td = document.createElement('td');
-        td.innerHTML = '<br>';
+        this._setHTML(td, '<br>');
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
@@ -1500,7 +1589,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     this.contentEl.classList.remove('editkit-content--empty');
 
     if (this.isEmpty) {
-      this.contentEl.innerHTML = '';
+      this._setHTML(this.contentEl, '');
       this.contentEl.appendChild(table);
     } else {
       const block = this._getActiveBlock();
@@ -1518,7 +1607,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
     // Add trailing paragraph after table for easy escape
     const p = document.createElement('p');
-    p.innerHTML = '<br>';
+    this._setHTML(p, '<br>');
     table.parentNode!.insertBefore(p, table.nextSibling);
 
     // Focus the first cell
@@ -1593,7 +1682,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     const newRow = document.createElement('tr');
     for (let c = 0; c < totalCols; c++) {
       const td = document.createElement('td');
-      td.innerHTML = '<br>';
+      this._setHTML(td, '<br>');
       newRow.appendChild(td);
     }
 
@@ -1639,7 +1728,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     for (const r of Array.from(table.rows)) {
       const isHeader = r.parentElement?.tagName === 'THEAD' || r.cells[0]?.tagName === 'TH';
       const newCell = document.createElement(isHeader ? 'th' : 'td');
-      newCell.innerHTML = isHeader ? 'Header' : '<br>';
+      this._setHTML(newCell, isHeader ? 'Header' : '<br>');
 
       if (insertIdx >= r.cells.length) {
         r.appendChild(newCell);
@@ -1712,7 +1801,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
         const newTr = document.createElement('tr');
         for (const th of Array.from(tr.cells)) {
           const td = document.createElement('td');
-          td.innerHTML = th.innerHTML;
+          this._setHTML(td, th.innerHTML);
           newTr.appendChild(td);
         }
         tbody.insertBefore(newTr, tbody.firstChild);
@@ -1727,7 +1816,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
         const headerTr = document.createElement('tr');
         for (const cell of Array.from(firstRow.cells)) {
           const th = document.createElement('th');
-          th.innerHTML = cell.innerHTML.trim() === '<br>' ? 'Header' : cell.innerHTML;
+          this._setHTML(th, cell.innerHTML.trim() === '<br>' ? 'Header' : cell.innerHTML);
           headerTr.appendChild(th);
         }
         newThead.appendChild(headerTr);
@@ -1938,7 +2027,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     if (!info) return;
     const table = info.table;
     const p = document.createElement('p');
-    p.innerHTML = '<br>';
+    this._setHTML(p, '<br>');
     table.parentNode!.insertBefore(p, table);
     this._focusCell(p);
     this._saveHistory();
@@ -1950,7 +2039,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     if (!info) return;
     const table = info.table;
     const p = document.createElement('p');
-    p.innerHTML = '<br>';
+    this._setHTML(p, '<br>');
     if (table.nextSibling) {
       table.parentNode!.insertBefore(p, table.nextSibling);
     } else {
@@ -1973,7 +2062,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
       const newTag = cell.tagName === 'TH' ? 'td' : 'th';
       const newCell = document.createElement(newTag);
-      newCell.innerHTML = cell.innerHTML;
+      this._setHTML(newCell, cell.innerHTML);
       if (cell.style.cssText) newCell.style.cssText = cell.style.cssText;
       r.replaceChild(newCell, cell);
     }
@@ -2005,7 +2094,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
     const table = info.table;
     const p = document.createElement('p');
-    p.innerHTML = '<br>';
+    this._setHTML(p, '<br>');
     table.parentNode!.insertBefore(p, table);
     table.remove();
 
@@ -2070,7 +2159,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     img.style.margin = '1em 0';
 
     const p = document.createElement('p');
-    p.innerHTML = '<br>';
+    this._setHTML(p, '<br>');
 
     const block = this._getActiveBlock();
     if (block && block !== this.contentEl && block.parentNode) {
@@ -2134,7 +2223,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       el.setAttribute('data-math', opts.latex);
       el.setAttribute('contenteditable', 'false');
       el.setAttribute('data-editkit-runtime-attrs', '');
-      el.innerHTML = this._renderMath(opts.latex);
+      this._setHTML(el, this._renderMath(opts.latex));
 
       const block = this._getActiveBlock() || this.contentEl;
       if (block === this.contentEl) {
@@ -2145,7 +2234,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
       if (!el.nextElementSibling || el.nextElementSibling.tagName !== 'P') {
         const p = document.createElement('p');
-        p.innerHTML = '<br>';
+        this._setHTML(p, '<br>');
         el.parentNode!.insertBefore(p, el.nextSibling);
       }
 
@@ -2158,7 +2247,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       el.setAttribute('data-math', opts.latex);
       el.setAttribute('contenteditable', 'false');
       el.setAttribute('data-editkit-runtime-attrs', '');
-      el.innerHTML = this._renderMath(opts.latex);
+      this._setHTML(el, this._renderMath(opts.latex));
 
       if (sel && sel.rangeCount > 0 && this.contentEl.contains(sel.anchorNode)) {
         const range = sel.getRangeAt(0);
@@ -2238,7 +2327,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     iconEl.classList.add('editkit-panel-icon');
     iconEl.setAttribute('contenteditable', 'false');
     iconEl.setAttribute('data-editkit-runtime-attrs', '');
-    iconEl.innerHTML = this._getPanelIconSvg(type);
+    this._setHTML(iconEl, this._getPanelIconSvg(type));
 
     const bodyEl = document.createElement('div');
     bodyEl.classList.add('editkit-panel-body');
@@ -2253,7 +2342,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     bodyEl.setAttribute('data-placeholder', placeholders[type] || 'Enter panel content...');
 
     if (initialContent) {
-      bodyEl.innerHTML = `<p>${initialContent}</p>`;
+      this._setHTML(bodyEl, this._sanitizeHTML(`<p>${initialContent}</p>`));
     } else if (sel && sel.rangeCount > 0 && !sel.isCollapsed && this.contentEl.contains(sel.anchorNode)) {
       const range = sel.getRangeAt(0);
       const frag = range.extractContents();
@@ -2262,7 +2351,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       bodyEl.appendChild(p);
     } else {
       const p = document.createElement('p');
-      p.innerHTML = '<br>';
+      this._setHTML(p, '<br>');
       bodyEl.appendChild(p);
     }
 
@@ -2278,7 +2367,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
     // Add trailing paragraph after panel
     const nextP = document.createElement('p');
-    nextP.innerHTML = '<br>';
+    this._setHTML(nextP, '<br>');
     panel.parentNode!.insertBefore(nextP, panel.nextSibling);
 
     // Focus inside body
@@ -2315,7 +2404,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     hr.style.display = 'block';
 
     const p = document.createElement('p');
-    p.innerHTML = '<br>';
+    this._setHTML(p, '<br>');
 
     const block = this._getActiveBlock();
     if (block && block !== this.contentEl && block.parentNode) {
@@ -2367,7 +2456,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
   private _undo(): void {
     const entry = this._history.undo();
     if (!entry) return;
-    this.contentEl.innerHTML = entry.html;
+    this._setContentHTML(entry.html);
     this._restoreSelection(entry.selection);
     this._emitUpdate();
   }
@@ -2375,7 +2464,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
   private _redo(): void {
     const entry = this._history.redo();
     if (!entry) return;
-    this.contentEl.innerHTML = entry.html;
+    this._setContentHTML(entry.html);
     this._restoreSelection(entry.selection);
     this._emitUpdate();
   }
@@ -2520,7 +2609,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     range.deleteContents();
 
     const temp = document.createElement('div');
-    temp.innerHTML = html;
+    this._setHTML(temp, html);
 
     const frag = document.createDocumentFragment();
     let lastNode: Node | null = null;
@@ -2538,9 +2627,31 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     }
   }
 
+  /**
+   * Assign HTML to an element. With sanitization on (the default) the string
+   * goes through the sanitizer, which returns TrustedHTML when the page
+   * enforces Trusted Types, so editing works under `require-trusted-types-for`.
+   */
+  private _setHTML(el: Element, html: string): void {
+    el.innerHTML = this._sanitizer ? this._sanitizer.toTrusted(html) : html;
+  }
+
+  /** Replace the content element's HTML through the sanitizer (Trusted Types aware). */
+  private _setContentHTML(html: string): void {
+    this.contentEl.innerHTML = this._sanitizer ? this._sanitizer.toTrusted(html) : html;
+  }
+
+  /**
+   * Clean pasted/dropped HTML: security sanitization first, then EditKit's
+   * normalization (theme colors, table dimensions, legacy attributes).
+   */
   private _sanitizeHTML(html: string): string {
+    const safe = this._sanitizer ? this._sanitizer(html) : html;
+    // <template> parsing is inert: no scripts run and no resources load.
+    const template = document.createElement('template');
+    this._setHTML(template, safe);
     const temp = document.createElement('div');
-    temp.innerHTML = html;
+    temp.appendChild(template.content ?? template);
 
     temp.querySelectorAll(
       'script, style, link, meta, base, iframe, object, embed, form, input, button, textarea, select, option, template, svg, foreignObject'

@@ -32,6 +32,10 @@ import { hydrateCommonBlocks, markTransient, setRuntimeEditable } from './Conten
 
 const TOOLBAR_DROPDOWN_OPEN_CLASS = 'editkit-tb-dropdown-wrap--open';
 
+function escapeHTML(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+}
+
 export interface ToolbarFeaturesConfig {
   history?: boolean;
   undo?: boolean;
@@ -1495,12 +1499,12 @@ export class EditKitToolbar {
           <div class="editkit-file-card" contenteditable="false" data-editkit-runtime-attrs>
             <span class="editkit-file-card-icon">${icons.paperclip}</span>
             <div class="editkit-file-card-info">
-              <span class="editkit-file-card-name">${file.name}</span>
+              <span class="editkit-file-card-name">${escapeHTML(file.name)}</span>
               <span class="editkit-file-card-size">${sizeStr}</span>
             </div>
             <a href="#" class="editkit-file-card-download" title="Download">↓</a>
           </div><p><br></p>`;
-        document.execCommand('insertHTML', false, html);
+        document.execCommand('insertHTML', false, this.editor.sanitize(html));
       }
     };
     input.click();
@@ -1516,7 +1520,7 @@ export class EditKitToolbar {
           <span class="editkit-signature-date" contenteditable="true" data-editkit-runtime-attrs>Date: ${new Date().toLocaleDateString()}</span>
         </div>
       </div><p><br></p>`;
-    document.execCommand('insertHTML', false, html);
+    document.execCommand('insertHTML', false, this.editor.sanitize(html));
   }
 
   private _insertDecorativeDivider(): void {

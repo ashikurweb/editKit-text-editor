@@ -1,4 +1,4 @@
-# EditKit Rich Text Editor UI — `@editkit/ui`
+# EditKit Text Editor UI — Toolbar & Menus for the Rich Text Editor (`@editkit/ui`)
 
 <p align="center">
   <strong>Toolbar, floating menus, modals, color picker, and themes for EditKit Text Editor</strong>
@@ -49,7 +49,7 @@ Pass `features` to `createToolbar()` to keep the default UI while hiding individ
 
 ## Content safety
 
-The editor's initial-content and `setContent()` APIs accept trusted HTML. Sanitize untrusted HTML before it reaches those APIs and before rendering saved output.
+Content is sanitized by default with EditKit's DOMPurify-based policy. Use the `sanitize` editor option to adjust allowlists, pass your own sanitizer function, or `false` for trusted HTML. Sanitize again on your server before storing or rendering saved HTML. See [Content safety](https://github.com/ashikurweb/editKit-text-editor#content-safety).
 
 ---
 

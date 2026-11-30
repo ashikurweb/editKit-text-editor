@@ -1,6 +1,6 @@
-# EditKit Core — `@editkit/core`
+# EditKit Core Text Editor Engine — `@editkit/core`
 
-Framework-neutral TypeScript editor engine used by EditKit. It has no runtime dependencies and does not include the standard toolbar styles or UI components.
+Framework-agnostic **text editor** engine for JavaScript and TypeScript — the lightweight rich text (WYSIWYG) editor core behind EditKit's React, Vue and Svelte text editors. Its only runtime dependency is [DOMPurify](https://github.com/cure53/DOMPurify), used to sanitize HTML. It does not include the standard toolbar styles or UI components.
 
 ## Install
 
@@ -34,7 +34,19 @@ Use `editkit-text-editor` when you want the complete default UI, or combine this
 
 ## Content safety
 
-`content` and `setContent()` accept trusted application HTML. Sanitize HTML received from users, APIs, databases, or converters before passing it to the editor, and sanitize it according to your policy before rendering it elsewhere. Clipboard HTML is filtered by EditKit, but that does not turn the trusted-content APIs into a general-purpose sanitizer.
+HTML passed to `content`, `setContent()`, paste, drag-and-drop, panels and undo/redo is sanitized with EditKit's DOMPurify-based policy before it reaches the DOM. Configure it with the `sanitize` option:
+
+```ts
+new EditKitEditor({
+  sanitize: {
+    linkSchemes: ['https', 'mailto'],
+    embedHosts: ['www.youtube.com', 'player.vimeo.com'],
+    extraStyleProperties: ['position'],
+  },
+});
+```
+
+`sanitize: false` restores the previous trusted-HTML behavior. A function replaces the policy. See the main README for the full option list and server-side usage.
 
 ## License
 

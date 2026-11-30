@@ -3,6 +3,7 @@
 // ============================================================
 
 import type { Extension, CustomToolbarItem } from './Extension';
+import type { SanitizeOption } from './sanitize';
 
 /** Callout / Alert Panel Types */
 export type PanelType = 'info' | 'warning' | 'error' | 'success' | 'note';
@@ -53,10 +54,17 @@ export interface EditKitConfig {
   /** Container element or selector to mount the editor into */
   element?: HTMLElement | string;
   /**
-   * Initial HTML content. This is treated as trusted application HTML.
-   * Sanitize untrusted/user-supplied HTML before passing it to EditKit.
+   * Initial HTML content. Sanitized with the `sanitize` policy before it is
+   * inserted into the DOM.
    */
   content?: string;
+  /**
+   * HTML sanitization policy for content, setContent, paste, drop and history.
+   * Default `true` (EditKit policy built on DOMPurify). Pass an object to
+   * adjust allowlists, a function to use your own sanitizer, or `false` to
+   * insert trusted HTML unchanged.
+   */
+  sanitize?: SanitizeOption;
   /** Whether the editor is editable (default: true) */
   editable?: boolean;
   /** Theme: 'light' | 'dark' | 'system' */

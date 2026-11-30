@@ -1,7 +1,7 @@
 {
   "name": "@editkit/core",
   "version": "1.0.9",
-  "description": "EditKit Core Engine — Zero-dependency, framework-agnostic rich text editor in pure TypeScript. Fast, extensible alternative to ProseMirror, Quill, Lexical & Slate.",
+  "description": "Framework-agnostic text editor engine — lightweight, secure-by-default TypeScript rich text (WYSIWYG) editor core for JavaScript, React, Vue, Svelte and Angular. Alternative to ProseMirror, Quill, Lexical and Slate.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -36,19 +36,42 @@
     "url": "https://github.com/ashikurweb/editKit-text-editor/issues"
   },
   "keywords": [
-    "editkit",
-    "editkit-text-editor",
-    "editkit-core",
-    "@editkit/core",
+    "text editor",
+    "text-editor",
+    "rich text editor",
+    "rich-text-editor",
+    "wysiwyg editor",
+    "wysiwyg-editor",
+    "wysiwyg",
+    "html editor",
+    "html-editor",
+    "text editor npm package",
+    "npm text editor",
+    "javascript text editor",
+    "typescript text editor",
     "editor",
     "rich-text",
-    "rich-text-editor",
-    "wysiwyg",
-    "wysiwyg-editor",
     "contenteditable",
-    "framework-agnostic",
-    "zero-dependencies",
-    "headless-editor"
+    "table editor",
+    "document editor",
+    "blog editor",
+    "cms editor",
+    "@editkit/core",
+    "editkit-core",
+    "text editor core",
+    "headless editor",
+    "headless-editor",
+    "framework agnostic editor",
+    "xss safe editor",
+    "prosemirror alternative",
+    "tiptap alternative",
+    "quill alternative",
+    "lexical alternative",
+    "slate alternative",
+    "ckeditor alternative",
+    "tinymce alternative",
+    "editkit",
+    "editkit-text-editor"
   ],
   "license": "MIT",
   "author": "Ashikur Rahman",
@@ -59,5 +82,8 @@
   },
   "devDependencies": {
     "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.0"
   }
 }

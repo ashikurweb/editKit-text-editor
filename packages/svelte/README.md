@@ -1,7 +1,7 @@
-# EditKit Svelte Rich Text Editor — `@editkit/svelte`
+# Svelte Text Editor — EditKit Rich Text Editor for Svelte & SvelteKit (`@editkit/svelte`)
 
 <p align="center">
-  <strong>A TypeScript WYSIWYG editor action for Svelte 3, 4, 5, and SvelteKit</strong>
+  <strong>A Svelte text editor: TypeScript rich text (WYSIWYG) editor action for Svelte 3, 4, 5, and SvelteKit</strong>
 </p>
 
 `@editkit/svelte` is the official Svelte and SvelteKit integration for [EditKit Text Editor](https://www.npmjs.com/package/editkit-text-editor), with native tables, a color picker, and configurable toolbars.
@@ -89,9 +89,27 @@ All-in-one alternative: `npm install editkit-text-editor svelte`, then import fr
 | `features` | `ToolbarFeaturesConfig` | `{}` | Granular toolbar button toggles |
 | `onChange` | `(html: string) => void` | - | Callback on content change |
 
-`content` is a trusted-HTML input. Sanitize content from users or external systems before passing it to EditKit and before rendering saved HTML.
+Content is sanitized by default with EditKit's DOMPurify-based policy. Use the `sanitize` action option to adjust allowlists, pass your own sanitizer function, or `false` for trusted HTML. Sanitize again on your server before storing or rendering saved HTML. See [Content safety](https://github.com/ashikurweb/editKit-text-editor#content-safety).
 
 ---
+
+## ❓ FAQ
+
+### How do I use this Svelte text editor in SvelteKit?
+
+Apply `use:editkit` to an element. Actions run only in the browser, so the editor is created after hydration without extra SSR configuration.
+
+### Which Svelte versions are supported?
+
+Svelte 3, 4 and 5.
+
+### How do I read the editor content?
+
+Pass `onChange: (html) => ...` in the action options, or call `getEditor().getHTML()` on the action's return value.
+
+### Does it clean up when the element is removed?
+
+Yes. Svelte calls the action's `destroy()`, which removes the editor and all of its UI.
 
 ## 📄 License
 

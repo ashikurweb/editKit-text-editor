@@ -1,7 +1,7 @@
-# EditKit Vue Rich Text Editor — `@editkit/vue`
+# Vue Text Editor — EditKit Rich Text Editor for Vue 3 & Nuxt (`@editkit/vue`)
 
 <p align="center">
-  <strong>A TypeScript WYSIWYG editor component and composable for Vue 3 and Nuxt</strong>
+  <strong>A Vue text editor: TypeScript rich text (WYSIWYG) editor component and composable for Vue 3 and Nuxt</strong>
 </p>
 
 `@editkit/vue` is the official Vue 3 and Nuxt integration for [EditKit Text Editor](https://www.npmjs.com/package/editkit-text-editor), with `v-model`, native tables, a color picker, and floating menus.
@@ -180,9 +180,27 @@ const { editor } = useEditKitEditor(editorEl, {
 }
 ```
 
-> `v-model`, `defaultValue`, and composable `content` are trusted-HTML inputs. Sanitize content from users or external systems before passing it to EditKit and before rendering saved HTML.
+> Content is sanitized by default with EditKit's DOMPurify-based policy. Use the `sanitize` prop (or composable option) to adjust allowlists, pass your own sanitizer function, or `false` for trusted HTML. Sanitize again on your server before storing or rendering saved HTML. See [Content safety](https://github.com/ashikurweb/editKit-text-editor#content-safety).
 
 ---
+
+## ❓ FAQ
+
+### How do I use this Vue text editor in Nuxt?
+
+Wrap `<EditKitEditor />` in Nuxt's `<ClientOnly>` component so it mounts only in the browser.
+
+### Does it support `v-model`?
+
+Yes. Bind your HTML string with `v-model`. The `useEditKitEditor()` composable is available for custom layouts.
+
+### Does it work with Laravel Inertia and Vue?
+
+Yes. Use the component inside your Inertia page just like any other Vue 3 component.
+
+### Does it clean up when the component unmounts?
+
+Yes. The component and composable destroy the editor and its UI automatically.
 
 ## 📄 License
 

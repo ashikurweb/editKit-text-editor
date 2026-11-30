@@ -1,7 +1,7 @@
-# EditKit React Rich Text Editor — `@editkit/react`
+# React Text Editor — EditKit Rich Text Editor for React & Next.js (`@editkit/react`)
 
 <p align="center">
-  <strong>A TypeScript WYSIWYG editor component and hook for React and Next.js</strong>
+  <strong>A React text editor: TypeScript rich text (WYSIWYG) editor component and hook for React and Next.js</strong>
 </p>
 
 `@editkit/react` is the official React and Next.js integration for [EditKit Text Editor](https://www.npmjs.com/package/editkit-text-editor), with native tables, a color picker, floating menus, and modular toolbars.
@@ -188,9 +188,27 @@ You can pass `features={{ [key]: boolean }}` to customize every single button on
 }
 ```
 
-> `value`, `defaultValue`, and `content` are trusted-HTML inputs. Sanitize content from users or external systems before passing it to EditKit and before rendering saved HTML.
+> Content is sanitized by default with EditKit's DOMPurify-based policy. Use the `sanitize` prop to adjust allowlists, pass your own sanitizer function, or `false` for trusted HTML. Sanitize again on your server before storing or rendering saved HTML. See [Content safety](https://github.com/ashikurweb/editKit-text-editor#content-safety).
 
 ---
+
+## ❓ FAQ
+
+### How do I use this React text editor in Next.js?
+
+Put the editor in a client component (`'use client'` at the top of the file) and import `@editkit/react` and the stylesheet there. The package entry already ships the `use client` directive.
+
+### Can I use it as a controlled React component?
+
+Yes. Pass `value` and `onChange` to `<EditKitEditor />`, or use `defaultValue` for an uncontrolled editor.
+
+### Does it clean up when the component unmounts?
+
+Yes. `<EditKitEditor />` and `useEditKitEditor()` destroy the editor and all mounted toolbar and menu UI on unmount.
+
+### Is it an alternative to TipTap, Quill, Lexical or Slate?
+
+It is a standalone TypeScript rich text editor with its own engine, so it does not depend on any of them. It includes tables, a toolbar, a bubble menu and themes by default.
 
 ## 📄 License
 

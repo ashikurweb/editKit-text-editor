@@ -3,6 +3,7 @@ import {
   EditKitEditor as EditKitEditorCore,
   type Extension,
   type CustomToolbarItem,
+  type SanitizeOption,
 } from '@editkit/core';
 import {
   createToolbar,
@@ -88,6 +89,12 @@ export const EditKitEditor = defineComponent({
       type: String,
       default: '',
     },
+    /** HTML sanitization policy (see @editkit/core `sanitize`). Defaults to the secure EditKit policy. */
+    sanitize: {
+      type: [Boolean, Object, Function] as PropType<SanitizeOption>,
+      // An explicit default prevents Vue's Boolean casting from turning an absent prop into `false`.
+      default: true,
+    },
   },
   emits: ['update:modelValue', 'change', 'focus', 'blur'],
   setup(props, { emit, expose }) {
@@ -116,6 +123,7 @@ export const EditKitEditor = defineComponent({
         historyDepth: props.historyDepth,
         extensions: props.extensions,
         customToolbarItems: props.customToolbarItems,
+        sanitize: props.sanitize,
         onUpdate: (ed) => {
           const html = ed.getHTML();
           emit('update:modelValue', html);

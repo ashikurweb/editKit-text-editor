@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@editkit/*` packages) are documented here. All packages share one version number.
+
+## Unreleased
+
+### Security
+
+- **HTML is now sanitized by default** with a DOMPurify-based EditKit policy. This covers initial `content`, `setContent()`, `value` / `v-model` updates, clipboard paste, drag-and-drop, `insertPanel()` content and undo/redo snapshots. It blocks scripts, event handlers, unsafe URLs (`javascript:`, `data:` documents, SVG data images), CSS `url()` / `expression()`, mutation XSS, DOM clobbering and unsafe SVG. Iframes are kept only from YouTube, Vimeo, Loom and Figma, and always sandboxed.
+- New `sanitize` option (`true` | config object | function | `false`), plus `editor.sanitize()`, `sanitizeHTML()`, `createSanitizer()` and `sanitizeStyle()` exports with configurable tag, attribute, URL-scheme, CSS-property and embed-host allowlists.
+- HTML dragged into the editor from other pages was previously inserted by the browser without sanitization. It now goes through the same path as paste.
+- `insertPanel(type, initialContent)` no longer inserts `initialContent` unsanitized.
+- Core editing works on pages that enforce Trusted Types (`trusted-types dompurify`).
+
+### Changed
+
+- `@editkit/core` now depends on `dompurify` (MPL-2.0 OR Apache-2.0).
+- **Behavior change:** markup outside the policy (scripts, inline handlers, `position` styles, iframes from other hosts) is removed from loaded content. Pass `sanitize: false` to keep the previous trusted-HTML behavior, or extend the allowlists.
+- Paste and drop commit pending typing to history first, so undo removes only the pasted content.
+
+## 1.0.9 — 2026-08-29
+
+- Maintenance release.
+
+## 1.0.8 — 2026-08-28
+
+- Light theme support for more editor UI components.
+- Table resize handles are marked transient and excluded from saved HTML, JSON and undo history.
+
+## 1.0.7 — 2026-08-28
+
+- Responsive document preview modal with device switcher, print and copy.
+- Refreshed editor UI design tokens, font support and component styling.
+- Pasted content: colors and table dimensions are normalized.
+- Table floating menu: visibility clipping and scroll-aware positioning.
+- ESM/CommonJS export compatibility, `use client` directive for React, and improved UI resource cleanup.
+
+## 1.0.6 — 2026-08-27
+
+- Panels/callouts and an insert-elements menu in the toolbar.
+- Divider, decorative divider, crop, signature and math modals.
+- Section headings, pull quotes, button blocks, FAQ blocks, multi-column layouts, hero banners and feature rows.
+- Table cell background, border, alignment and striping tools.
+- Bubble menu alignment dropdown and font size controls; improved image floating menu with ALT text.
+- Updated color picker.
+
+## 1.0.0 – 1.0.5 — 2026-08-25
+
+- First public releases: core editor engine, UI toolbar, and React, Vue and Svelte integrations.
+- Configurable toolbar feature flags and undo/redo state.
+- Package READMEs, MIT license and npm metadata.

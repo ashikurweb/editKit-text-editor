@@ -1,0 +1,107 @@
+# EditKit Modernization Roadmap
+
+Repository audit and implementation checklist for bringing EditKit to production-grade, non-AI feature parity with modern hosted editors. AI features are out of scope.
+
+Status legend: ✅ works · 🧪 implemented and covered by automated tests · ⚠️ incomplete or needs rework · ❌ missing
+
+Last audit: 2026-11-30.
+
+## Architecture summary
+
+| Area | Finding |
+| :--- | :--- |
+| Packages | `@editkit/core` (engine), `@editkit/ui` (toolbar, menus, modals, CSS), `@editkit/react`, `@editkit/vue`, `@editkit/svelte`, umbrella `editkit-text-editor`. Turborepo + tsup, ESM + CJS. |
+| Document model | The DOM is the source of truth (`contenteditable`). `getJSON()` derives a JSON tree; there is no JSON import and no schema validation. |
+| History | Snapshot-based: full `innerHTML` per step (debounced 300 ms for typing). Simple and reliable, but memory/CPU grows with document size. |
+| Commands | Imperative `editor.commands.*`; no chaining, no `can()` per command beyond undo/redo/table. |
+| Deprecated APIs | `document.execCommand` used in 9 places (inline formatting, `insertText`, `createLink`, `unlink`, `removeFormat`, two `insertHTML` block inserts). |
+| Extensions | `Extension` class: commands, keyboard shortcuts, toolbar items, lifecycle hooks. |
+| Tests | `node --test` + jsdom: dropdown transitions, content hydration, security regression suite, package smoke test. CI runs `pnpm verify`. No cross-browser, e2e or accessibility tests yet. |
+
+## Phase 1 — Security (done)
+
+| Item | Status |
+| :--- | :--- |
+| DOMPurify-based sanitizer, secure by default | 🧪 |
+| Sanitize initial content, `setContent`, framework value sync | 🧪 |
+| Sanitize clipboard paste | 🧪 |
+| Sanitize drag-and-drop (previously inserted by the browser unsanitized) | 🧪 |
+| Re-sanitize undo/redo snapshots | 🧪 |
+| `insertPanel` initial content sanitized | 🧪 |
+| File attachment card: file name XSS fixed | 🧪 |
+| Tag / attribute / URL-scheme / CSS-property / embed-host allowlists | 🧪 |
+| mXSS, DOM clobbering, SVG vectors, `data:` URL restrictions | 🧪 |
+| Iframes limited to trusted hosts and sandboxed | 🧪 |
+| Trusted Types: core content + editing commands | 🧪 (verified in headless Chrome with enforced CSP) |
+| Trusted Types: `@editkit/ui` icon rendering | ❌ UI still assigns HTML strings |
+| Server-side sanitization guide (Node/jsdom, Laravel) | ✅ README |
+| HTML source editor sanitization | ❌ (source editor does not exist yet, Phase 3) |
+
+## Phase 2 — Editor engine reliability
+
+| Item | Status |
+| :--- | :--- |
+| Transaction API (single undo step for programmatic changes) | ❌ |
+| History grouping beyond typing debounce; selection restore audit | ⚠️ |
+| Paste/drop commit pending typing before inserting | 🧪 |
+| Replace `execCommand` for formatting, links, `insertHTML` | ❌ |
+| JSON import (`setJSON`) with versioned schema + validation/normalization | ❌ |
+| RTL / `dir` handling, Bengali & Arabic input, IME edge cases | ⚠️ IME composition is respected; no `dir` controls |
+| Command chaining and per-command `can()` | ❌ |
+| Typed event map for all lifecycle events | ⚠️ partial (`EditKitEvents`) |
+
+## Phase 3 — Advanced HTML editing
+
+HTML source editor with highlighting and validation, split view, device preview (✅ preview modal exists), import/copy/download, sandboxed HTML canvas blocks — ❌ (except preview).
+
+## Phase 4 — Tables
+
+| Item | Status |
+| :--- | :--- |
+| Insert/delete rows & columns, header row/column toggles | ✅ |
+| Cell background, borders, alignment, striping, full width, column width | ✅ |
+| Column/row resize handles, floating table menu | ✅ |
+| Tab navigation between cells | ✅ |
+| Merge/split cells, multi-cell selection | ❌ |
+| Duplicate row/column, right-click context menu | ❌ |
+| Spreadsheet (Excel/Sheets) clipboard paste | ⚠️ pasted tables are normalized, not mapped cell-by-cell |
+| Cell padding control | ❌ |
+
+## Phase 5 — Editing experience
+
+Slash-command menu, block drag handles, block duplicate/move, find & replace, Markdown shortcuts, word/character count, full-screen mode, table of contents, collapsible blocks, keyboard-shortcut dialog, configurable toolbar modes (sticky ✅ / floating / inline) — ❌ unless marked. Task lists ✅, nested lists via indent ✅, code blocks ⚠️ (plain `<pre>`, no highlighting/language/copy).
+
+## Phase 6 — Media & files
+
+| Item | Status |
+| :--- | :--- |
+| Image insert, crop, resize, alt text, floating menu | ✅ |
+| Upload adapter (async, progress, cancel, retry) | ❌ current "upload" is a simulated progress bar that inserts data URLs |
+| File attachment blocks | ⚠️ card has no stored file; download link is `href="#"` |
+| Embeds (YouTube, Vimeo, Loom, Figma) | ⚠️ sanitizer allows sandboxed iframes; no insertion UI |
+| URL preview cards (with SSRF-safe server endpoint) | ❌ |
+| Size/type validation, Laravel/S3 examples | ❌ |
+
+## Phase 7 — Content blocks
+
+Callouts ✅, dividers ✅, columns ✅, buttons/CTA ✅, FAQ ✅, section headings ✅, pull quotes ✅, signature ✅, math ⚠️ (subset renderer), charts ⚠️ (fixed sample data, no dataset editor), embedded HTML blocks ❌. Cross-cutting: consistent selection/duplication/deletion for all blocks ⚠️.
+
+## Phase 8 — Import & export
+
+HTML ✅ (`getHTML`), JSON export ✅ / import ❌, plain text ✅, Markdown ❌, PDF ⚠️ (print from preview), DOCX ❌, email HTML ❌, Word/Google Docs paste normalization ⚠️.
+
+## Phase 9 — Collaboration
+
+Comments, mentions, version history, autosave, persistence adapters, real-time collaboration — ❌ (requires Phase 2 transactions first). The `comment` and `versionHistory` toolbar flags are reserved and render nothing.
+
+## Phase 10 — DX, i18n, a11y, performance, release
+
+| Item | Status |
+| :--- | :--- |
+| Multiple instances without shared state | ✅ (per-instance listeners; Toast is a shared singleton ⚠️) |
+| Locale / translations | ❌ UI strings are English literals |
+| WCAG 2.2 AA audit, keyboard navigation of all menus | ⚠️ |
+| Cross-browser (Chromium, Firefox, WebKit) and e2e tests | ❌ |
+| Benchmarks (init, typing latency, large docs, memory, bundle) | ⚠️ bundle size measured: core 16 KB gz + DOMPurify 12 KB gz |
+| CI | ✅ `pnpm verify` on push/PR |
+| npm release workflow | ❌ manual (`docs/PUBLISHING.md`) |

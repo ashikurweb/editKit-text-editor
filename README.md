@@ -1,7 +1,7 @@
-# EditKit Text Editor — TypeScript Rich Text & WYSIWYG Editor
+# EditKit Text Editor — Rich Text & WYSIWYG Text Editor for React, Vue, Svelte & JavaScript
 
 <p align="center">
-  <strong>Open-source rich text editor for React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Angular, Laravel, and JavaScript</strong>
+  <strong>Open-source text editor npm package — a TypeScript rich text editor for React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Angular, Laravel, and JavaScript</strong>
 </p>
 
 <p align="center">
@@ -329,18 +329,77 @@ document.querySelector('#bold')?.addEventListener('click', () => {
 
 ## Content safety
 
-`content`, `value`, `defaultValue`, `modelValue`, and `editor.setContent()` are trusted-HTML APIs. EditKit does not sanitize arbitrary HTML supplied through those APIs. Sanitize content from users, APIs, databases, Markdown converters, or other untrusted sources before passing it to the editor, and apply the same policy when rendering saved HTML elsewhere.
+EditKit is **secure by default**. All HTML that enters the editor is sanitized with an EditKit policy built on [DOMPurify](https://github.com/cure53/DOMPurify) before it touches the DOM. That covers `content`, `value`, `defaultValue`, `modelValue`, `setContent()`, clipboard paste, drag-and-drop, panel content and undo/redo snapshots.
+
+The default policy:
+
+- removes scripts, event handlers (`on*`), `<style>`, `<form>` and form controls (task-list checkboxes are kept), `<object>`, `<embed>`, `<base>`, `<meta>`, MathML, and the SVG elements used for attacks (`<use>`, `<foreignObject>`, animations)
+- allows `http:`, `https:`, `mailto:` and `tel:` links, plus relative URLs and fragments. `http:`, `https:` and `blob:` media are allowed, as are base64 raster `data:image/*` sources. `javascript:`, `vbscript:` and other `data:` URLs are removed.
+- filters inline CSS through a property allowlist and drops values containing `url()`, `expression()`, escapes or `@import`; `position` is not allowed
+- keeps iframes only from YouTube, Vimeo, Loom and Figma, always `sandbox`ed and lazy-loaded
+- protects against mutation XSS and DOM clobbering (`name` attributes and clobbering `id`s are removed)
+- keeps EditKit formatting, tables, task lists, panels, charts, math, columns, buttons and other blocks
+
+### Configure the policy
 
 ```ts
-import DOMPurify from 'dompurify';
+import { createEditKit } from 'editkit-text-editor';
 
-const editkit = createEditKit({
+createEditKit({
   element: '#editor',
-  content: DOMPurify.sanitize(untrustedHTML),
+  content: savedHTML,
+  sanitize: {
+    allowedTags: ['mark'],
+    forbiddenTags: ['iframe'],
+    allowedAttributes: ['data-user-id'],
+    linkSchemes: ['https', 'mailto'],
+    mediaSchemes: ['https'],
+    allowDataImages: false,
+    extraStyleProperties: ['letter-spacing'],
+    embedHosts: ['www.youtube-nocookie.com'],
+    transform(fragment) {
+      fragment.querySelectorAll('a').forEach((a) => a.setAttribute('rel', 'nofollow noopener'));
+    },
+  },
 });
 ```
 
-`dompurify` is an example and is not bundled with EditKit. Configure any sanitizer according to the HTML elements and attributes your application permits.
+| `sanitize` value | Behavior |
+| :--- | :--- |
+| omitted / `true` | EditKit default policy |
+| object | Default policy with your allowlists (`allowedTags`, `forbiddenTags`, `allowedAttributes`, `forbiddenAttributes`, `linkSchemes`, `mediaSchemes`, `allowDataImages`, `styleProperties`, `extraStyleProperties`, `allowCustomProperties`, `embedHosts`, `transform`) |
+| function `(html) => string` | Your own sanitizer |
+| `false` | No sanitization (trusted HTML only; the pre-1.1 behavior) |
+
+`editor.sanitize(html)` applies the editor's policy to any string, and `sanitizeHTML()` / `createSanitizer()` are exported for use elsewhere in your app (for example before rendering saved HTML outside the editor).
+
+### Server-side sanitization
+
+Always sanitize again on the server before storing or rendering HTML. A browser can be bypassed. In Node.js, pass a DOM window from [jsdom](https://github.com/jsdom/jsdom):
+
+```ts
+import { JSDOM } from 'jsdom';
+import { createSanitizer } from '@editkit/core';
+
+const sanitize = createSanitizer({}, new JSDOM('').window);
+
+app.post('/posts', (req, res) => {
+  const html = sanitize(req.body.html);
+  // store html…
+});
+```
+
+`sanitizeHTML()` throws if no DOM is available, rather than returning unsanitized input. In other server languages, use a maintained sanitizer with an equivalent allowlist. In Laravel, for example, use `mews/purifier` (HTML Purifier) configured for the tags, attributes and URL schemes above.
+
+### Content Security Policy and Trusted Types
+
+EditKit does not use `eval`, inline scripts or `new Function`. When the page enforces Trusted Types (`require-trusted-types-for 'script'`), the editor writes content through DOMPurify's `dompurify` Trusted Types policy, so allow that policy name:
+
+```http
+Content-Security-Policy: require-trusted-types-for 'script'; trusted-types dompurify
+```
+
+The core editor (content loading, editing commands, paste, undo/redo) works under enforced Trusted Types when sanitization is on. The bundled toolbar and menus (`@editkit/ui`) still render their icons with HTML strings and are not yet Trusted Types compatible.
 
 ## Lifecycle and output
 
@@ -364,6 +423,36 @@ import '@editkit/ui/styles';
 ```
 
 See each package README for manual lifecycle guidance.
+
+## FAQ
+
+### What is the best way to add a text editor to a React or Next.js app?
+
+Install `editkit-text-editor` with `react` and `react-dom`, import `EditKitEditor` from `editkit-text-editor/react`, and import `editkit-text-editor/styles` once. In the Next.js App Router, put the editor in a `'use client'` component. See [React and Next.js](#react-and-nextjs).
+
+### Is there a Vue 3 and Nuxt text editor component?
+
+Yes. `editkit-text-editor/vue` exports an `EditKitEditor` component with `v-model` support and a `useEditKitEditor()` composable. In Nuxt, wrap it in `<ClientOnly>`. See [Vue 3 and Nuxt](#vue-3-and-nuxt).
+
+### Does it work with Svelte, SvelteKit, Angular and Laravel?
+
+Yes. Svelte and SvelteKit use the `use:editkit` action. Angular and Laravel Blade mount the framework-agnostic `createEditKit()` API. Laravel Inertia uses the React or Vue entry. See [Framework setup](#framework-setup).
+
+### Is EditKit a free and open-source text editor npm package?
+
+Yes. It is MIT licensed, and the editing engine and UI are maintained in this repository without a third-party editor engine.
+
+### Does the text editor support tables, images and dark mode?
+
+Yes. Interactive tables, image tools, links, colors, lists, math, panels, content blocks, document preview and light/dark themes are included in the default UI.
+
+### How do I get the HTML from the editor?
+
+Call `editor.getHTML()` for HTML, `editor.getText()` for plain text or `editor.getJSON()` for EditKit's document structure. The React and Vue components also report changes through `onChange` and `v-model`.
+
+### Is the editor safe against XSS?
+
+Yes, by default. Content loaded, pasted or dropped into the editor is sanitized with a DOMPurify-based allowlist. Also sanitize on your server before storing or rendering HTML. See [Content safety](#content-safety).
 
 ## Development
 
