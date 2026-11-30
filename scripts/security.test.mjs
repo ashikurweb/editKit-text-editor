@@ -362,12 +362,6 @@ test('file attachment cards escape malicious file names', async () => {
     if (tag === 'input') fileInput = el;
     return el;
   };
-  let inserted = '';
-  const realExec = window.document.execCommand;
-  window.document.execCommand = (command, _ui, value) => {
-    if (command === 'insertHTML') inserted = value;
-    return true;
-  };
   try {
     toolbar._triggerFileUpload();
     const file = new window.File(['data'], '<img src=x onerror=alert(1)>.pdf', { type: 'application/pdf' });
@@ -375,11 +369,29 @@ test('file attachment cards escape malicious file names', async () => {
     fileInput.onchange();
   } finally {
     window.document.createElement = realCreate;
-    window.document.execCommand = realExec;
   }
-  assert.ok(inserted.includes('editkit-file-card'), 'card was inserted');
-  const fragment = assertSafe(inserted, 'file name');
-  assert.equal(fragment.querySelector('.editkit-file-card-name').textContent, '<img src=x onerror=alert(1)>.pdf');
+  const card = editor.contentEl.querySelector('.editkit-file-card');
+  assert.ok(card, 'card was inserted');
+  assert.equal(card.querySelector('.editkit-file-card-name').textContent, '<img src=x onerror=alert(1)>.pdf');
+  assert.equal(card.querySelector('.editkit-file-card-name img'), null, 'file name must stay text');
   toolbar.destroy();
+  editor.destroy();
+});
+
+test('setJSON sanitizes htmlBlock nodes before insertion', () => {
+  const editor = new EditKitEditor({ content: '<p>x</p>' });
+  window.document.body.appendChild(editor.root);
+  editor.setJSON({
+    type: 'doc',
+    version: 2,
+    content: [{
+      type: 'htmlBlock',
+      attrs: { html: '<div onclick="alert(1)"><img src=x onerror="alert(2)">safe</div>' },
+    }],
+  });
+  const html = editor.getHTML();
+  assertSafe(html, 'htmlBlock');
+  assert.equal(html.includes('onerror'), false);
+  assert.equal(html.includes('onclick'), false);
   editor.destroy();
 });

@@ -22,6 +22,9 @@ export type {
 export type {
   EditKitConfig,
   EditKitEvents,
+  TransactionEventPayload,
+  HistoryChangeEventPayload,
+  ContentErrorEventPayload,
   EditorJSON,
   NodeJSON,
   MarkJSON,

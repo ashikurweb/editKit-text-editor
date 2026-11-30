@@ -41,14 +41,14 @@ Last audit: 2026-11-30.
 
 | Item | Status |
 | :--- | :--- |
-| Transaction API (single undo step for programmatic changes) | ❌ |
-| History grouping beyond typing debounce; selection restore audit | ⚠️ |
-| Paste/drop commit pending typing before inserting | 🧪 |
-| Replace `execCommand` for formatting, links, `insertHTML` | ❌ |
-| JSON import (`setJSON`) with versioned schema + validation/normalization | ❌ |
-| RTL / `dir` handling, Bengali & Arabic input, IME edge cases | ⚠️ IME composition is respected; no `dir` controls |
-| Command chaining and per-command `can()` | ❌ |
-| Typed event map for all lifecycle events | ⚠️ partial (`EditKitEvents`) |
+| Transaction API (single undo step for programmatic changes) | ✅ |
+| History grouping beyond typing debounce; selection restore audit | ⚠️ grouping ✅; full selection audit still open |
+| Paste/drop commit pending typing before inserting | ✅ |
+| Replace `execCommand` for formatting, links, `insertHTML` | ✅ |
+| JSON import (`setJSON`) with versioned schema + validation/normalization | ✅ |
+| RTL / `dir` handling, Bengali & Arabic input, IME edge cases | ✅ `dir` config/command + opt-in toolbar dropdown; IME composition respected |
+| Command chaining and per-command `can()` | ✅ |
+| Typed event map for all lifecycle events | ✅ (`transaction`, `historyChange`, `contentError` added) |
 
 ## Phase 3 — Advanced HTML editing
 

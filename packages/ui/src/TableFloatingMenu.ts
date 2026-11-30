@@ -596,8 +596,7 @@ export class TableFloatingMenu {
         cleanupDragListeners();
 
         if (this._isDestroyed) return;
-        (this.editor as any)._saveHistory?.();
-        (this.editor as any)._emitUpdate?.();
+        this.editor.transact(() => {});
 
         this._updatePositionsOnly();
       }
@@ -677,8 +676,7 @@ export class TableFloatingMenu {
         cleanupDragListeners();
 
         if (this._isDestroyed) return;
-        (this.editor as any)._saveHistory?.();
-        (this.editor as any)._emitUpdate?.();
+        this.editor.transact(() => {});
 
         this._updatePositionsOnly();
       }
@@ -768,8 +766,7 @@ export class TableFloatingMenu {
         cleanupDragListeners();
 
         if (this._isDestroyed) return;
-        (this.editor as any)._saveHistory?.();
-        (this.editor as any)._emitUpdate?.();
+        this.editor.transact(() => {});
 
         this._updatePositionsOnly();
       }
@@ -806,8 +803,7 @@ export class TableFloatingMenu {
       refRow.parentNode!.insertBefore(newRow, refRow.nextSibling);
     }
 
-    (this.editor as any)._saveHistory?.();
-    (this.editor as any)._emitUpdate?.();
+    this.editor.transact(() => {});
     this._updateOverlay();
   }
 

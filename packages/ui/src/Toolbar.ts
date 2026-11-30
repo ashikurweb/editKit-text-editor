@@ -32,10 +32,6 @@ import { hydrateCommonBlocks, markTransient, setRuntimeEditable } from './Conten
 
 const TOOLBAR_DROPDOWN_OPEN_CLASS = 'editkit-tb-dropdown-wrap--open';
 
-function escapeHTML(text: string): string {
-  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
-}
-
 export interface ToolbarFeaturesConfig {
   history?: boolean;
   undo?: boolean;
@@ -47,6 +43,8 @@ export interface ToolbarFeaturesConfig {
   format?: boolean;
   color?: boolean;
   align?: boolean;
+  /** Text direction (LTR / RTL / auto) dropdown. Default off. */
+  direction?: boolean;
   lists?: boolean;
   image?: boolean;
   table?: boolean;
@@ -285,6 +283,7 @@ export class EditKitToolbar {
     // Group 5: Alignment & Lists
     const group5: HTMLElement[] = [];
     if (isEnabled('align')) group5.push(this._createAlignDropdown());
+    if (isEnabled('direction', false)) group5.push(this._createDirectionDropdown());
     if (isEnabled('lists')) group5.push(this._createListDropdown());
     if (group5.length > 0) sections.push(group5);
 
@@ -778,6 +777,65 @@ export class EditKitToolbar {
     trigger.addEventListener('mousedown', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      this._toggleDropdown(wrap);
+    });
+
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
+    return wrap;
+  }
+
+  // ── Text direction dropdown (feature flag: direction) ──
+  private _createDirectionDropdown(): HTMLElement {
+    const wrap = document.createElement('div');
+    wrap.classList.add('editkit-tb-dropdown-wrap');
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.classList.add('editkit-tb-btn', 'editkit-tb-btn--chevron');
+    trigger.setAttribute('data-editkit-tooltip', 'Text Direction');
+    trigger.setAttribute('aria-label', 'Text Direction');
+    trigger.setAttribute('aria-haspopup', 'menu');
+
+    const icon = document.createElement('span');
+    icon.innerHTML = icons.textDirection;
+    const chevron = document.createElement('span');
+    chevron.classList.add('editkit-tb-chevron-sm');
+    chevron.innerHTML = icons.chevronDown;
+
+    trigger.appendChild(icon);
+    trigger.appendChild(chevron);
+
+    const menu = document.createElement('div');
+    menu.classList.add('editkit-tb-dropdown-menu');
+    menu.setAttribute('role', 'menu');
+
+    const directions: Array<{ id: 'ltr' | 'rtl' | 'auto'; label: string }> = [
+      { id: 'ltr', label: 'Left to right' },
+      { id: 'rtl', label: 'Right to left' },
+      { id: 'auto', label: 'Automatic' },
+    ];
+
+    for (const direction of directions) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.classList.add('editkit-tb-menu-item');
+      item.setAttribute('role', 'menuitem');
+      item.setAttribute('data-direction-id', direction.id);
+      item.textContent = direction.label;
+      item.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.editor.commands.setTextDirection(direction.id);
+        this._syncStates();
+        this._closeDropdown();
+      });
+      menu.appendChild(item);
+    }
+
+    trigger.addEventListener('mousedown', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
       this._toggleDropdown(wrap);
     });
 
@@ -1493,34 +1551,88 @@ export class EditKitToolbar {
     input.type = 'file';
     input.onchange = () => {
       const file = input.files?.[0];
-      if (file) {
-        const sizeStr = file.size > 1024 * 1024 ? `${(file.size / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(file.size / 1024)} KB`;
-        const html = `
-          <div class="editkit-file-card" contenteditable="false" data-editkit-runtime-attrs>
-            <span class="editkit-file-card-icon">${icons.paperclip}</span>
-            <div class="editkit-file-card-info">
-              <span class="editkit-file-card-name">${escapeHTML(file.name)}</span>
-              <span class="editkit-file-card-size">${sizeStr}</span>
-            </div>
-            <a href="#" class="editkit-file-card-download" title="Download">↓</a>
-          </div><p><br></p>`;
-        document.execCommand('insertHTML', false, this.editor.sanitize(html));
-      }
+      if (!file) return;
+
+      const sizeStr = file.size > 1024 * 1024
+        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.round(file.size / 1024)} KB`;
+
+      const card = document.createElement('div');
+      card.classList.add('editkit-file-card');
+      setRuntimeEditable(card, false);
+
+      const icon = document.createElement('span');
+      icon.classList.add('editkit-file-card-icon');
+      icon.innerHTML = icons.paperclip;
+
+      const info = document.createElement('div');
+      info.classList.add('editkit-file-card-info');
+
+      const name = document.createElement('span');
+      name.classList.add('editkit-file-card-name');
+      name.textContent = file.name;
+
+      const size = document.createElement('span');
+      size.classList.add('editkit-file-card-size');
+      size.textContent = sizeStr;
+
+      const download = document.createElement('a');
+      download.classList.add('editkit-file-card-download');
+      download.href = '#';
+      download.title = 'Download';
+      download.textContent = '↓';
+
+      info.appendChild(name);
+      info.appendChild(size);
+      card.appendChild(icon);
+      card.appendChild(info);
+      card.appendChild(download);
+
+      this.editor.insertBlockNode(card);
     };
     input.click();
   }
 
   private _insertSignatureBlock(): void {
-    const html = `
-      <div class="editkit-signature-card" contenteditable="false" data-editkit-runtime-attrs>
-        <div class="editkit-signature-draw"><span class="editkit-signature-symbol">✎</span> <span class="editkit-signature-placeholder">Sign here</span></div>
-        <div class="editkit-signature-line"></div>
-        <div class="editkit-signature-meta">
-          <span class="editkit-signature-name" contenteditable="true" data-editkit-runtime-attrs>Authorized Signatory</span>
-          <span class="editkit-signature-date" contenteditable="true" data-editkit-runtime-attrs>Date: ${new Date().toLocaleDateString()}</span>
-        </div>
-      </div><p><br></p>`;
-    document.execCommand('insertHTML', false, this.editor.sanitize(html));
+    const card = document.createElement('div');
+    card.classList.add('editkit-signature-card');
+    setRuntimeEditable(card, false);
+
+    const draw = document.createElement('div');
+    draw.classList.add('editkit-signature-draw');
+    const symbol = document.createElement('span');
+    symbol.classList.add('editkit-signature-symbol');
+    symbol.textContent = '✎';
+    const placeholder = document.createElement('span');
+    placeholder.classList.add('editkit-signature-placeholder');
+    placeholder.textContent = 'Sign here';
+    draw.appendChild(symbol);
+    draw.appendChild(document.createTextNode(' '));
+    draw.appendChild(placeholder);
+
+    const line = document.createElement('div');
+    line.classList.add('editkit-signature-line');
+
+    const meta = document.createElement('div');
+    meta.classList.add('editkit-signature-meta');
+
+    const name = document.createElement('span');
+    name.classList.add('editkit-signature-name');
+    name.textContent = 'Authorized Signatory';
+    setRuntimeEditable(name, true);
+
+    const date = document.createElement('span');
+    date.classList.add('editkit-signature-date');
+    date.textContent = `Date: ${new Date().toLocaleDateString()}`;
+    setRuntimeEditable(date, true);
+
+    meta.appendChild(name);
+    meta.appendChild(date);
+    card.appendChild(draw);
+    card.appendChild(line);
+    card.appendChild(meta);
+
+    this.editor.insertBlockNode(card);
   }
 
   private _insertDecorativeDivider(): void {

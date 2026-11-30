@@ -69,6 +69,8 @@ export interface EditKitConfig {
   editable?: boolean;
   /** Theme: 'light' | 'dark' | 'system' */
   theme?: 'light' | 'dark' | 'system';
+  /** Default text direction for the editable area. */
+  direction?: 'ltr' | 'rtl' | 'auto';
   /** Placeholder text when editor is empty */
   placeholder?: string;
   /** Auto-focus on mount */
@@ -144,11 +146,35 @@ export type BulletListStyle = 'default' | 'circle' | 'square';
 /** Numbered list style variants */
 export type NumberedListStyle = 'decimal' | 'lower-alpha' | 'lower-roman';
 
+/** Payload for a committed programmatic transaction. */
+export interface TransactionEventPayload {
+  editor: any;
+  /** Number of command steps executed inside the transaction. */
+  steps: number;
+}
+
+/** Payload after the undo/redo stack changed. */
+export interface HistoryChangeEventPayload {
+  editor: any;
+  canUndo: boolean;
+  canRedo: boolean;
+}
+
+/** Payload for recoverable content errors (invalid JSON, failed insertion). */
+export interface ContentErrorEventPayload {
+  editor: any;
+  message: string;
+  error?: unknown;
+}
+
 /** Editor event types */
 export interface EditKitEvents {
   create: { editor: any };
   contentSet: { editor: any };
   update: { editor: any };
+  transaction: TransactionEventPayload;
+  historyChange: HistoryChangeEventPayload;
+  contentError: ContentErrorEventPayload;
   selectionUpdate: { editor: any };
   focus: { editor: any; event: FocusEvent };
   blur: { editor: any; event: FocusEvent };

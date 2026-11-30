@@ -218,9 +218,10 @@ export class TableCellColorModal extends Modal {
     applyBtn.addEventListener('click', (e) => {
       e.preventDefault();
       if (this.targetCell) {
-        this.targetCell.style.backgroundColor = this.currentHex;
-        (this.editor as any)._saveHistory?.();
-        (this.editor as any)._emitUpdate?.();
+        const cell = this.targetCell;
+        this.editor.transact(() => {
+          cell.style.backgroundColor = this.currentHex;
+        });
       } else {
         this.editor.commands.setCellBackground(this.currentHex);
       }

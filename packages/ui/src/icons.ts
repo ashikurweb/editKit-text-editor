@@ -41,6 +41,7 @@ export const icons: Record<string, string> = {
   highlightColor: svg('<path d="m14 12-8.5 8.5a2.12 2.12 0 0 1-3-3L11 9"></path><path d="M18 11l-4-4"></path><path d="m15 2 7 7-3 3-7-7 3-3Z"></path>'),
 
   // ── Alignment ──
+  textDirection: svg('<line x1="21" y1="6" x2="3" y2="6"></line><line x1="21" y1="12" x2="9" y2="12"></line><line x1="21" y1="18" x2="3" y2="18"></line>'),
   alignLeft: svg('<line x1="21" y1="6" x2="3" y2="6"></line><line x1="15" y1="12" x2="3" y2="12"></line><line x1="17" y1="18" x2="3" y2="18"></line>'),
   alignCenter: svg('<line x1="21" y1="6" x2="3" y2="6"></line><line x1="18" y1="12" x2="6" y2="12"></line><line x1="18" y1="18" x2="6" y2="18"></line>'),
   alignRight: svg('<line x1="21" y1="6" x2="3" y2="6"></line><line x1="21" y1="12" x2="9" y2="12"></line><line x1="21" y1="18" x2="7" y2="18"></line>'),

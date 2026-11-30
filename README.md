@@ -327,6 +327,25 @@ document.querySelector('#bold')?.addEventListener('click', () => {
 });
 ```
 
+### Transactions, chaining and JSON
+
+```ts
+// Group programmatic edits into one undo step.
+editkit.editor.transact(() => {
+  document.querySelector('#title')?.replaceChildren(document.createTextNode('New title'));
+  editkit.editor.commands.insertText(' — updated');
+});
+
+// Chain commands; run() commits one history entry.
+editkit.editor.chain().focus().bold().setLink({ url: 'https://example.com' }).run();
+
+// Import/export a versioned document.
+const doc = editkit.editor.getJSON();
+editkit.editor.setJSON(doc);
+```
+
+Use `editor.can().bold()` / `editor.can().link()` to enable custom controls, and listen to `transaction`, `historyChange` and `contentError` for state changes. Bidirectional text can be set globally with `direction: 'rtl'` in `EditKitConfig` or per block with `editor.commands.setTextDirection('rtl')`; the toolbar dropdown is enabled with `features: { direction: true }`.
+
 ## Content safety
 
 EditKit is **secure by default**. All HTML that enters the editor is sanitized with an EditKit policy built on [DOMPurify](https://github.com/cure53/DOMPurify) before it touches the DOM. That covers `content`, `value`, `defaultValue`, `modelValue`, `setContent()`, clipboard paste, drag-and-drop, panel content and undo/redo snapshots.

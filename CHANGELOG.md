@@ -18,6 +18,19 @@ All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@edit
 - **Behavior change:** markup outside the policy (scripts, inline handlers, `position` styles, iframes from other hosts) is removed from loaded content. Pass `sanitize: false` to keep the previous trusted-HTML behavior, or extend the allowlists.
 - Paste and drop commit pending typing to history first, so undo removes only the pasted content.
 
+### Added
+
+- `editor.transact(fn)` groups DOM mutations into one undo step and one `update` event; nested calls are merged.
+- `editor.chain()` runs commands in a single transaction (`.focus().bold().setLink(...).run()`), and `editor.can()` now reports bold/italic/link/list/heading availability.
+- `editor.setJSON()` imports version 1/2 documents with validation and normalization; invalid input emits `contentError`. `getJSON()` now emits version 2 documents covering links, images, panels, task items and tables.
+- `setTextDirection('ltr' | 'rtl' | 'auto')` command plus a `direction` config option and an opt-in toolbar direction dropdown (feature flag `direction`, default off).
+- Typed `transaction`, `historyChange` and `contentError` events in `EditKitEvents`.
+
+### Changed
+
+- Formatting, link and `insertHTML` commands were rewritten with DOM/Range operations; no core command uses `document.execCommand` anymore. Emoji, symbol and file/signature inserts go through new transactional DOM commands.
+- Core command logic moved into small command, history and JSON modules without changing the public editor API.
+
 ## 1.0.9 — 2026-08-29
 
 - Maintenance release.
