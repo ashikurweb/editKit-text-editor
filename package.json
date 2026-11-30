@@ -1,7 +1,7 @@
 {
   "name": "editkit-text-editor",
-  "version": "1.0.9",
-  "description": "Text editor for React, Vue, Svelte, Angular, Laravel and JavaScript \u2014 a fast, customizable TypeScript rich text (WYSIWYG) editor npm package with tables, toolbar, bubble menu and themes. Works with Next.js, Nuxt, SvelteKit and Inertia.js.",
+  "version": "1.1.0",
+  "description": "Text editor for React, Vue, Svelte, Angular, Laravel and JavaScript — a fast, customizable TypeScript rich text (WYSIWYG) editor npm package with tables, toolbar, bubble menu and themes. Works with Next.js, Nuxt, SvelteKit and Inertia.js.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
