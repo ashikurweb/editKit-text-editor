@@ -366,6 +366,10 @@ Charts are editable (bar/line/pie with a label/value table) and render as inline
 
 The toolbar's **HTML source** control opens a source editor with validation, pretty-print, split preview (desktop/tablet/mobile), file import, copy and download. Applying source always sanitizes the markup through `setContent()` as one undo step and lists anything that will be removed.
 
+### Import & export
+
+Install `@editkit/export` for Markdown (GFM), clean/email HTML, plain text, JSON, DOCX and PDF helpers. Heavy dependencies such as `docx` are dynamically imported only when used, so the core bundle is unaffected.
+
 ## Content safety
 
 EditKit is **secure by default**. All HTML that enters the editor is sanitized with an EditKit policy built on [DOMPurify](https://github.com/cure53/DOMPurify) before it touches the DOM. That covers `content`, `value`, `defaultValue`, `modelValue`, `setContent()`, clipboard paste, drag-and-drop, panel content and undo/redo snapshots.

@@ -11,6 +11,7 @@ const publicPackageFiles = [
   '../packages/react/package.json',
   '../packages/vue/package.json',
   '../packages/svelte/package.json',
+  '../packages/export/package.json',
 ];
 
 const publicPackages = await Promise.all(
@@ -28,6 +29,7 @@ const entries = [
   { esm: '../dist/react.js', cjs: '../dist/react.cjs', exports: ['EditKitEditor', 'useEditKitEditor'] },
   { esm: '../dist/vue.js', cjs: '../dist/vue.cjs', exports: ['EditKitEditor', 'useEditKitEditor'] },
   { esm: '../dist/svelte.js', cjs: '../dist/svelte.cjs', exports: ['editkit'] },
+  { esm: '../packages/export/dist/index.js', cjs: '../packages/export/dist/index.cjs', exports: ['toMarkdown', 'fromMarkdown', 'toCleanHtml', 'toEmailHtml', 'toPlainText'] },
 ];
 
 for (const entry of entries) {

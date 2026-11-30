@@ -69,6 +69,11 @@ All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@edit
 - Split view with a live sanitized preview and desktop/tablet/mobile widths; import `.html`, copy and download controls.
 - Applying source uses `setContent` inside one transaction and reports removed elements before the change.
 
+### Added (Phase 8 — import & export)
+
+- New optional `@editkit/export` package: GFM Markdown import/export, clean semantic HTML, email-compatible table layout, structure-aware plain text, versioned JSON helpers, DOCX export (optional dynamic `docx` dependency), PDF print/adapter helpers and Word/Google Docs paste normalization.
+- Golden tests cover every format; the core bundle is unchanged because all heavy paths stay in the optional package.
+
 ## 1.0.9 — 2026-08-29
 
 - Maintenance release.

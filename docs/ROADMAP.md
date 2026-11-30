@@ -88,7 +88,7 @@ Callouts ✅, dividers ✅, columns ✅, buttons/CTA ✅, FAQ ✅, section headi
 
 ## Phase 8 — Import & export
 
-HTML ✅ (`getHTML`), JSON export ✅ / import ❌, plain text ✅, Markdown ❌, PDF ⚠️ (print from preview), DOCX ❌, email HTML ❌, Word/Google Docs paste normalization ⚠️.
+Optional `@editkit/export` package: Markdown import/export ✅, clean semantic HTML ✅, email-compatible HTML ✅, structure-aware plain text ✅, JSON export/import ✅ (via Phase 2 `setJSON`), DOCX export ✅ (optional dynamic `docx` dependency), PDF via print stylesheet/adapter ✅, Word/Google Docs paste normalization ✅. Core bundle remains unchanged.
 
 ## Phase 9 — Collaboration
 
