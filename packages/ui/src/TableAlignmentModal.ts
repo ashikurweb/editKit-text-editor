@@ -96,7 +96,7 @@ export class TableAlignmentModal extends Modal {
         if (this.mode === 'table') {
           this.editor.commands.setTableAlignment(opt.id, this.targetTable || undefined);
         } else {
-          this.editor.commands.setCellAlignment(opt.id, undefined, this.targetCell || undefined, this.targetTable || undefined);
+          this.editor.commands.setCellAlignment(opt.id, undefined, this.targetCell || undefined, this.targetTable || undefined, this.editor.getSelectedTableCells());
         }
       });
 
@@ -140,7 +140,7 @@ export class TableAlignmentModal extends Modal {
         e.preventDefault();
         this.currentVAlign = opt.id;
         this._updateCards();
-        this.editor.commands.setCellAlignment(undefined, opt.id, this.targetCell || undefined, this.targetTable || undefined);
+        this.editor.commands.setCellAlignment(undefined, opt.id, this.targetCell || undefined, this.targetTable || undefined, this.editor.getSelectedTableCells());
       });
 
       this.vCards.set(opt.id, card);

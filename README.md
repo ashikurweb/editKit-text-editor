@@ -350,6 +350,10 @@ Use `editor.can().bold()` / `editor.can().link()` to enable custom controls, and
 
 The toolbar can enable a slash menu (`features.slash`), find & replace (`features.find`), a word/character status bar (`features.statusBar`), full-screen mode (`features.fullscreen`), a shortcut reference (`features.shortcuts`), tables of contents (`features.toc`) and collapsible blocks (`features.collapsible`). `editor.getStats()` returns word, character, paragraph and reading-time counts. Markdown shortcuts (`# `, `- `, `**bold**`, etc.) and Ctrl/Cmd+F, Ctrl/Cmd+H, Ctrl/Cmd+Shift+F and Ctrl/Cmd+/ work while typing.
 
+### Advanced tables
+
+Select multiple cells by dragging or with Shift+Click/Shift+Arrow, then merge/split, duplicate rows or columns, clear cells or change padding from the table context menu (right-click or Shift+F10). Pasting tab- or spreadsheet-copied data fills cells from the caret and creates a table when no table is active. Wide tables scroll horizontally on small screens without changing the saved markup.
+
 ## Content safety
 
 EditKit is **secure by default**. All HTML that enters the editor is sanitized with an EditKit policy built on [DOMPurify](https://github.com/cure53/DOMPurify) before it touches the DOM. That covers `content`, `value`, `defaultValue`, `modelValue`, `setContent()`, clipboard paste, drag-and-drop, panel content and undo/redo snapshots.

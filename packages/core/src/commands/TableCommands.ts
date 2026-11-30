@@ -5,6 +5,7 @@
 // ============================================================
 
 import { focusElementContents } from '../internal/dom';
+import { buildGrid, gridBounds, gridCellAt, gridPositionOf, rectangularCells } from '../internal/TableGrid';
 import type {
   TableBorderOptions,
   TableCellInfo,
@@ -114,6 +115,7 @@ export class TableCommands {
 
     const nextRow = (info.row.nextElementSibling || info.row.previousElementSibling) as HTMLTableRowElement | null;
     info.row.remove();
+    this._fillGrid(info.table);
 
     if (nextRow && nextRow.cells.length > 0) {
       focusElementContents(nextRow.cells[0], 'end');
@@ -139,8 +141,9 @@ export class TableCommands {
       return;
     }
 
-    for (const row of Array.from(info.table.rows)) {
-      row.cells[info.colIndex]?.remove();
+    const grid = buildGrid(info.table);
+    for (const row of Array.from(grid.rows)) {
+      row[info.colIndex]?.remove();
     }
 
     this._redistributeFullWidth(info.table);
@@ -205,10 +208,10 @@ export class TableCommands {
     this.host.commit();
   }
 
-  setCellBackground(color: string, cell?: HTMLTableCellElement): void {
+  setCellBackground(color: string, cell?: HTMLTableCellElement, cells?: HTMLTableCellElement[]): void {
     const target = cell || this.host.resolveTableInfo()?.cell;
-    if (!target) return;
-    target.style.backgroundColor = color;
+    if (!target && !cells?.length) return;
+    for (const item of cells?.length ? cells : [target!]) item.style.backgroundColor = color;
     this.host.commit();
   }
 
@@ -327,15 +330,18 @@ export class TableCommands {
     vertical?: TableVerticalAlign,
     cell?: HTMLTableCellElement,
     table?: HTMLTableElement,
+    cells?: HTMLTableCellElement[],
   ): void {
     const resolved = this.host.resolveTableInfo(table, cell);
-    if (!resolved) return;
+    if (!resolved && !cells?.length) return;
 
-    const targetCells = cell
-      ? [cell]
-      : resolved.cell
-        ? [resolved.cell]
-        : Array.from(resolved.table.querySelectorAll('td, th')) as HTMLTableCellElement[];
+    const targetCells = cells?.length
+      ? cells
+      : cell
+        ? [cell]
+        : resolved?.cell
+          ? [resolved.cell]
+          : Array.from(resolved!.table.querySelectorAll('td, th')) as HTMLTableCellElement[];
 
     for (const target of targetCells) {
       if (horizontal) target.style.textAlign = horizontal;
@@ -427,12 +433,175 @@ export class TableCommands {
     }
   }
 
+  mergeCells(table?: HTMLTableElement, cells?: HTMLTableCellElement[]): void {
+    const info = this.host.resolveTableInfo(table);
+    if (!info) return;
+    const selected = cells?.length ? cells : this._selectedCells(info.table);
+    const grid = buildGrid(info.table);
+    const bounds = gridBounds(grid, selected);
+    if (!bounds) return;
+
+    const targets = rectangularCells(grid, bounds);
+    if (targets.length < 2) return;
+    const anchor = targets[0];
+    anchor.rowSpan = bounds.bottom - bounds.top + 1;
+    anchor.colSpan = bounds.right - bounds.left + 1;
+
+    for (const cell of targets.slice(1)) {
+      const br = document.createElement('br');
+      anchor.appendChild(br);
+      while (cell.firstChild) anchor.appendChild(cell.firstChild);
+      cell.remove();
+    }
+    focusElementContents(anchor, 'start');
+    this.host.commit();
+  }
+
+  splitCell(table?: HTMLTableElement, cell?: HTMLTableCellElement): void {
+    const info = this.host.resolveTableInfo(table, cell);
+    if (!info) return;
+    const target = cell || info.cell;
+    if (!target || (target.colSpan <= 1 && target.rowSpan <= 1)) return;
+
+    const grid = buildGrid(info.table);
+    const position = gridPositionOf(grid, target);
+    if (!position) return;
+
+    const rowSpan = target.rowSpan;
+    const colSpan = target.colSpan;
+    target.removeAttribute('rowspan');
+    target.removeAttribute('colspan');
+
+    const rebuilt = buildGrid(info.table);
+    for (let col = position.col + 1; col < position.col + colSpan; col++) {
+      const newCell = document.createElement(target.tagName === 'TH' ? 'th' : 'td');
+      this.host.setHTML(newCell, '<br>');
+      this._insertCellAt(info.table.rows[position.row], col, newCell, rebuilt);
+    }
+    for (let row = position.row + 1; row < position.row + rowSpan; row++) {
+      const targetRow = info.table.rows[row];
+      if (!targetRow) continue;
+      for (let col = position.col; col < position.col + colSpan; col++) {
+        const updated = buildGrid(info.table);
+        if (gridCellAt(updated, row, col)) continue;
+        const newCell = document.createElement('td');
+        this.host.setHTML(newCell, '<br>');
+        this._insertCellAt(targetRow, col, newCell, updated);
+      }
+    }
+    focusElementContents(target, 'start');
+    this.host.commit();
+  }
+
+  duplicateRow(table?: HTMLTableElement, cell?: HTMLTableCellElement): void {
+    const info = this.host.resolveTableInfo(table, cell);
+    if (!info) return;
+    const clone = info.row.cloneNode(true) as HTMLTableRowElement;
+    info.row.parentNode!.insertBefore(clone, info.row.nextSibling);
+    const first = clone.cells[0];
+    if (first) focusElementContents(first, 'start');
+    this.host.commit();
+  }
+
+  duplicateColumn(table?: HTMLTableElement, cell?: HTMLTableCellElement): void {
+    const info = this.host.resolveTableInfo(table, cell);
+    if (!info) return;
+    const grid = buildGrid(info.table);
+    const seen = new Set<HTMLTableCellElement>();
+    for (const row of Array.from(info.table.rows)) {
+      let source: HTMLTableCellElement | null = null;
+      for (let col = 0; col < grid.rows.length && col < (grid.rows[0]?.length || 0); col++) {
+        const candidate = gridCellAt(grid, row.rowIndex, col);
+        if (candidate && col <= info.colIndex && col + candidate.colSpan - 1 >= info.colIndex) {
+          source = candidate;
+          break;
+        }
+      }
+      if (!source || seen.has(source)) continue;
+      seen.add(source);
+      const clone = document.createElement(source.tagName === 'TH' ? 'th' : 'td');
+      this.host.setHTML(clone, '<br>');
+      this._insertCellAt(row, info.colIndex + 1, clone, buildGrid(info.table));
+    }
+    this._redistributeFullWidth(info.table);
+    this.host.commit();
+  }
+
+  setCellPadding(value: string, table?: HTMLTableElement): void {
+    const info = this.host.resolveTableInfo(table);
+    if (!info) return;
+    const normalized = ['compact', 'normal', 'relaxed'].includes(value) ? value : 'normal';
+    info.table.setAttribute('data-padding', normalized);
+    this.host.commit();
+  }
+
+  clearCells(table?: HTMLTableElement, cells?: HTMLTableCellElement[]): void {
+    const info = this.host.resolveTableInfo(table);
+    if (!info) return;
+    const targets = cells?.length ? cells : this._selectedCells(info.table);
+    if (targets.length === 0 && info.cell) targets.push(info.cell);
+    for (const cell of targets) this.host.setHTML(cell, '<br>');
+    this.host.commit();
+  }
+
+  pasteTableData(data: string[][], table?: HTMLTableElement, cell?: HTMLTableCellElement): void {
+    const resolved = table || cell || this.host.resolveTableInfo()?.table;
+    const target = resolved as HTMLTableElement | undefined;
+    if (!target) return;
+    const info = this.host.resolveTableInfo(target, cell);
+    const grid = buildGrid(target);
+    const startRow = info?.rowIndex ?? 0;
+    const startCol = info?.colIndex ?? 0;
+    const maxCols = Math.max(startCol, ...data.map(row => row.length));
+
+    for (let r = 0; r < data.length; r++) {
+      let rowIndex = startRow + r;
+      while (target.rows.length <= rowIndex) {
+        const row = document.createElement('tr');
+        for (let c = 0; c < maxCols; c++) {
+          const td = document.createElement('td');
+          this.host.setHTML(td, '<br>');
+          row.appendChild(td);
+        }
+        target.appendChild(row);
+      }
+      const row = target.rows[rowIndex];
+      for (let c = 0; c < data[r].length; c++) {
+        const col = startCol + c;
+        let cell = gridCellAt(buildGrid(target), rowIndex, col);
+        if (!cell) {
+          cell = document.createElement('td');
+          this.host.setHTML(cell, '<br>');
+          this._insertCellAt(row, col, cell, buildGrid(target));
+          cell = gridCellAt(buildGrid(target), rowIndex, col) || cell;
+        }
+        cell.textContent = data[r][c];
+      }
+    }
+    this._redistributeFullWidth(target);
+    this.host.commit();
+  }
+
+  private _selectedCells(table: HTMLTableElement): HTMLTableCellElement[] {
+    return Array.from(table.querySelectorAll('td.editkit-cell-selected, th.editkit-cell-selected')) as HTMLTableCellElement[];
+  }
+
+  private _insertCellAt(row: HTMLTableRowElement, col: number, cell: HTMLTableCellElement, grid = buildGrid(row.closest('table') as HTMLTableElement)): void {
+    const reference = grid.rows[row.rowIndex]?.find(candidate => {
+      const position = gridPositionOf(grid, candidate);
+      return Boolean(position && position.col > col);
+    });
+    if (reference) row.insertBefore(cell, reference);
+    else row.appendChild(cell);
+  }
+
   private _addRow(position: 'above' | 'below', table?: HTMLTableElement, cell?: HTMLTableCellElement): void {
     const info = this.host.resolveTableInfo(table, cell);
     if (!info) return;
 
     const newRow = document.createElement('tr');
-    for (let c = 0; c < info.totalCols; c++) {
+    const width = this._gridWidth(info.table);
+    for (let c = 0; c < width; c++) {
       const td = document.createElement('td');
       this.host.setHTML(td, '<br>');
       newRow.appendChild(td);
@@ -444,7 +613,8 @@ export class TableCommands {
       info.row.parentNode!.insertBefore(newRow, info.row.nextSibling);
     }
 
-    focusElementContents(newRow.cells[0], 'end');
+    this._fillGrid(info.table);
+    focusElementContents(newRow.cells[0] || newRow, 'end');
     this.host.commit();
   }
 
@@ -468,6 +638,24 @@ export class TableCommands {
 
     this._redistributeFullWidth(info.table);
     this.host.commit();
+  }
+
+  private _gridWidth(table: HTMLTableElement): number {
+    const grid = buildGrid(table);
+    return Math.max(1, ...grid.rows.map(row => row.length));
+  }
+
+  private _fillGrid(table: HTMLTableElement): void {
+    const width = this._gridWidth(table);
+    for (let rowIndex = 0; rowIndex < table.rows.length; rowIndex++) {
+      const row = table.rows[rowIndex];
+      for (let col = 0; col < width; col++) {
+        if (gridCellAt(buildGrid(table), rowIndex, col)) continue;
+        const cell = document.createElement('td');
+        this.host.setHTML(cell, '<br>');
+        this._insertCellAt(row, col, cell, buildGrid(table));
+      }
+    }
   }
 
   private _redistributeFullWidth(table: HTMLTableElement): void {

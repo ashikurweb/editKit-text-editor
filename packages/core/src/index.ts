@@ -13,6 +13,13 @@ export {
 } from './sanitize';
 export type { SanitizeConfig, SanitizeOption, Sanitizer } from './sanitize';
 export { Extension, ExtensionManager } from './Extension';
+export {
+  buildGrid,
+  gridCellAt,
+  gridPositionOf,
+  rectangularCells,
+} from './internal/TableGrid';
+export type { GridPosition, TableGrid } from './internal/TableGrid';
 export type {
   ExtensionOptions,
   ExtensionCommandMap,

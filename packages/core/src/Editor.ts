@@ -92,6 +92,8 @@ const TRANSACTIONAL_COMMANDS = new Set([
   'setTableBorder', 'toggleTableFullWidth', 'setTableFullWidth',
   'setTableAlignment', 'setCellAlignment', 'setOddRowStriping',
   'insertParagraphAboveTable', 'insertParagraphBelowTable', 'setColumnWidth',
+  'mergeCells', 'splitCell', 'duplicateRow', 'duplicateColumn', 'setCellPadding',
+  'clearCells', 'pasteTableData',
   'insertImage', 'setLink', 'unsetLink', 'insertMath', 'insertPanel',
   'insertCallout', 'insertDivider', 'insertCustomDivider', 'clearFormatting',
 ]);
@@ -618,17 +620,24 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     deleteColumn: (table?: HTMLTableElement, cell?: HTMLTableCellElement) => this._tableCommands.deleteColumn(table, cell),
     toggleHeaderRow: (table?: HTMLTableElement) => this._tableCommands.toggleHeaderRow(table),
     toggleHeaderColumn: (table?: HTMLTableElement) => this._tableCommands.toggleHeaderColumn(table),
-    setCellBackground: (color: string, cell?: HTMLTableCellElement) => this._tableCommands.setCellBackground(color, cell),
+    setCellBackground: (color: string, cell?: HTMLTableCellElement, cells?: HTMLTableCellElement[]) => this._tableCommands.setCellBackground(color, cell, cells),
     setTableBorderColor: (color: string, table?: HTMLTableElement) => this._tableCommands.setTableBorderColor(color, table),
     setTableBorder: (options: TableBorderOptions, table?: HTMLTableElement) => this._tableCommands.setTableBorder(options, table),
     toggleTableFullWidth: (table?: HTMLTableElement) => this._tableCommands.toggleTableFullWidth(table),
     setTableFullWidth: (fullWidth: boolean, table?: HTMLTableElement) => this._tableCommands.setTableFullWidth(fullWidth, table),
     setTableAlignment: (horizontal: TableHorizontalAlign, table?: HTMLTableElement) => this._tableCommands.setTableAlignment(horizontal, table),
-    setCellAlignment: (horizontal?: TableHorizontalAlign, vertical?: TableVerticalAlign, cell?: HTMLTableCellElement, table?: HTMLTableElement) => this._tableCommands.setCellAlignment(horizontal, vertical, cell, table),
+    setCellAlignment: (horizontal?: TableHorizontalAlign, vertical?: TableVerticalAlign, cell?: HTMLTableCellElement, table?: HTMLTableElement, cells?: HTMLTableCellElement[]) => this._tableCommands.setCellAlignment(horizontal, vertical, cell, table, cells),
     setOddRowStriping: (color?: string | boolean, table?: HTMLTableElement) => this._tableCommands.setOddRowStriping(color, table),
     insertParagraphAboveTable: (table?: HTMLTableElement) => this._tableCommands.insertParagraphAbove(table),
     insertParagraphBelowTable: (table?: HTMLTableElement) => this._tableCommands.insertParagraphBelow(table),
     setColumnWidth: (colIndex: number, width: number | string, table?: HTMLTableElement) => this._tableCommands.setColumnWidth(colIndex, width, table),
+    mergeCells: (table?: HTMLTableElement, cells?: HTMLTableCellElement[]) => this._tableCommands.mergeCells(table, cells),
+    splitCell: (table?: HTMLTableElement, cell?: HTMLTableCellElement) => this._tableCommands.splitCell(table, cell),
+    duplicateRow: (table?: HTMLTableElement, cell?: HTMLTableCellElement) => this._tableCommands.duplicateRow(table, cell),
+    duplicateColumn: (table?: HTMLTableElement, cell?: HTMLTableCellElement) => this._tableCommands.duplicateColumn(table, cell),
+    setCellPadding: (value: string, table?: HTMLTableElement) => this._tableCommands.setCellPadding(value, table),
+    clearCells: (table?: HTMLTableElement, cells?: HTMLTableCellElement[]) => this._tableCommands.clearCells(table, cells),
+    pasteTableData: (data: string[][], table?: HTMLTableElement, cell?: HTMLTableCellElement) => this._tableCommands.pasteTableData(data, table, cell),
 
     // ── Text & Media ──
     insertText: (text: string) => this.transact(() => {
@@ -790,6 +799,11 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     this._lastActiveCell = cell;
 
     return info;
+  }
+
+  /** Cells currently marked by the UI's multi-cell selection. */
+  getSelectedTableCells(): HTMLTableCellElement[] {
+    return Array.from(this.contentEl.querySelectorAll('td.editkit-cell-selected, th.editkit-cell-selected')) as HTMLTableCellElement[];
   }
 
   /** Check available commands. */
@@ -1309,6 +1323,32 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       return;
     }
 
+    const activeTable = this.getActiveTableCell();
+    if (activeTable) {
+      const spreadsheet = html && /<table[\s>]/i.test(html)
+        ? this._parseSpreadsheetHTML(html)
+        : null;
+      const plain = data.getData('text/plain') || '';
+      const rows = spreadsheet || (plain.includes('\t') ? plain.replace(/\r/g, '').split('\n').filter(row => row.length).map(row => row.split('\t')) : null);
+      if (rows && rows.length) {
+        this.commands.pasteTableData(rows, activeTable.table, activeTable.cell);
+        return;
+      }
+    } else if (text.includes('\t') || (html && /<table[\s>]/i.test(html))) {
+      const rows = html && /<table[\s>]/i.test(html)
+        ? this._parseSpreadsheetHTML(html)
+        : text.replace(/\r/g, '').split('\n').filter(row => row.length).map(row => row.split('\t'));
+      if (rows && rows.length) {
+        this.transact(() => {
+          const cols = Math.max(...rows.map(row => row.length));
+          this.commands.insertTable({ rows: Math.max(1, rows.length), cols, withHeaderRow: false });
+          const info = this.getActiveTableCell();
+          this.commands.pasteTableData(rows, info?.table, info?.cell);
+        });
+        return;
+      }
+    }
+
     if (html) {
       const sanitized = this._sanitizeHTML(html);
       this._insertHTML(sanitized);
@@ -1585,6 +1625,22 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
    * Clean pasted/dropped HTML: security sanitization first, then EditKit's
    * normalization (theme colors, table dimensions, legacy attributes).
    */
+  private _parseSpreadsheetHTML(html: string): string[][] | null {
+    const template = document.createElement('template');
+    template.innerHTML = this.sanitize(html);
+    const table = template.content.querySelector('table');
+    if (!table) return null;
+    const rows: string[][] = [];
+    for (const row of Array.from(table.querySelectorAll('tr'))) {
+      const values: string[] = [];
+      for (const cell of Array.from(row.querySelectorAll('td,th'))) {
+        values.push((cell.textContent || '').trim());
+      }
+      if (values.length) rows.push(values);
+    }
+    return rows.length ? rows : null;
+  }
+
   private _sanitizeHTML(html: string): string {
     const safe = this._sanitizer ? this._sanitizer(html) : html;
     // <template> parsing is inert: no scripts run and no resources load.

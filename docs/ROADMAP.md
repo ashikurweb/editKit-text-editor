@@ -62,10 +62,10 @@ HTML source editor with highlighting and validation, split view, device preview 
 | Cell background, borders, alignment, striping, full width, column width | ✅ |
 | Column/row resize handles, floating table menu | ✅ |
 | Tab navigation between cells | ✅ |
-| Merge/split cells, multi-cell selection | ❌ |
-| Duplicate row/column, right-click context menu | ❌ |
-| Spreadsheet (Excel/Sheets) clipboard paste | ⚠️ pasted tables are normalized, not mapped cell-by-cell |
-| Cell padding control | ❌ |
+| Merge/split cells, multi-cell selection | ✅ drag/Shift+Arrow/Shift+Click selection, span-aware grid map |
+| Duplicate row/column, right-click context menu | ✅ keyboard Shift+F10 / ContextMenu too |
+| Spreadsheet (Excel/Sheets) clipboard paste | ✅ TSV and HTML table paste fill cells from the caret, creating a table outside tables |
+| Cell padding control | ✅ compact/normal/relaxed via `data-padding` |
 
 ## Phase 5 — Editing experience
 

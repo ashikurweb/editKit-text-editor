@@ -41,6 +41,13 @@ All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@edit
 - Code-block language selector, copy button and a minimal highlighter loaded from a separate lazy chunk (`lazy-highlight.js`).
 - Table-of-contents blocks with stable, de-duplicated heading ids and collapsible `<details>/<summary>` blocks.
 
+### Added (Phase 4 — advanced tables)
+
+- Span-aware table grid map with rectangular multi-cell selection (drag, Shift+Click, Shift+Arrow) that is excluded from saved HTML.
+- Merge/split cells, duplicate row/column, clear cells and compact/normal/relaxed cell padding commands; right-click and Shift+F10 context menu with all table actions.
+- TSV and spreadsheet-HTML paste fill cells from the caret, add rows/columns as needed and create a table when pasted outside one.
+- Responsive horizontal scrolling for wide tables on narrow screens without changing saved HTML.
+
 ## 1.0.9 — 2026-08-29
 
 - Maintenance release.

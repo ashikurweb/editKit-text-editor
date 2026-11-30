@@ -223,7 +223,7 @@ export class TableCellColorModal extends Modal {
           cell.style.backgroundColor = this.currentHex;
         });
       } else {
-        this.editor.commands.setCellBackground(this.currentHex);
+        this.editor.commands.setCellBackground(this.currentHex, undefined, this.editor.getSelectedTableCells());
       }
       this.hide();
     });

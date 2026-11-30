@@ -9298,3 +9298,42 @@ body.editkit-row-resizing * {
   .editkit-status-bar { justify-content: center; flex-wrap: wrap; }
   .editkit-fr-actions { justify-content: stretch; }
 }
+
+/* 33 — Advanced tables */
+.editkit-content td.editkit-cell-selected,
+.editkit-content th.editkit-cell-selected {
+  outline: 2px solid var(--editkit-primary);
+  outline-offset: -2px;
+  background-image: linear-gradient(var(--editkit-primary), var(--editkit-primary));
+  background-blend-mode: soft-light;
+}
+
+.editkit-content table[data-padding="compact"] td,
+.editkit-content table[data-padding="compact"] th {
+  padding: 4px 6px;
+}
+
+.editkit-content table[data-padding="normal"] td,
+.editkit-content table[data-padding="normal"] th {
+  padding: 8px 10px;
+}
+
+.editkit-content table[data-padding="relaxed"] td,
+.editkit-content table[data-padding="relaxed"] th {
+  padding: 14px 18px;
+}
+
+.editkit-table-dropdown-menu[style*="fixed"] {
+  position: fixed;
+  z-index: 2147483647;
+}
+
+@media (max-width: 640px) {
+  .editkit-content {
+    overflow-x: auto;
+  }
+
+  .editkit-content table.editkit-table {
+    min-width: 560px;
+  }
+}

@@ -18,6 +18,9 @@ export function cloneSerializableContent(contentEl: HTMLElement): HTMLElement {
   clone.querySelectorAll(HIGHLIGHT_SELECTOR).forEach(element => {
     element.replaceWith(element.textContent || '');
   });
+  clone.querySelectorAll('.editkit-cell-selected').forEach(cell => {
+    cell.classList.remove('editkit-cell-selected');
+  });
   clone.querySelectorAll(RUNTIME_ATTRIBUTES_SELECTOR).forEach(element => {
     element.removeAttribute('contenteditable');
     element.removeAttribute('spellcheck');
