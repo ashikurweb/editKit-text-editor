@@ -87,16 +87,16 @@ const editkit = createEditKit({
 
 ## Package entry points
 
-| Use case | Import |
-| :--- | :--- |
-| Complete UI / vanilla / Angular / Laravel Blade | `editkit-text-editor` |
-| React / Next.js / Laravel Inertia React | `editkit-text-editor/react` |
-| Vue 3 / Nuxt / Laravel Inertia Vue | `editkit-text-editor/vue` |
-| Svelte / SvelteKit | `editkit-text-editor/svelte` |
-| Default stylesheet | `editkit-text-editor/styles` |
-| Modular editor engine | `@editkit/core` |
-| Modular visual components and stylesheet | `@editkit/ui`, `@editkit/ui/styles` |
-| Markdown, clean/email HTML, DOCX & PDF export | `@editkit/export` |
+| Use case | Import | npm package |
+| :--- | :--- | :--- |
+| Complete UI / vanilla / Angular / Laravel Blade | `editkit-text-editor` | [`editkit-text-editor`](https://www.npmjs.com/package/editkit-text-editor) |
+| React / Next.js / Laravel Inertia React | `editkit-text-editor/react` | [`@editkit/react`](https://www.npmjs.com/package/@editkit/react) |
+| Vue 3 / Nuxt / Laravel Inertia Vue | `editkit-text-editor/vue` | [`@editkit/vue`](https://www.npmjs.com/package/@editkit/vue) |
+| Svelte / SvelteKit | `editkit-text-editor/svelte` | [`@editkit/svelte`](https://www.npmjs.com/package/@editkit/svelte) |
+| Default stylesheet | `editkit-text-editor/styles` | [`editkit-text-editor`](https://www.npmjs.com/package/editkit-text-editor) |
+| Modular editor engine | `@editkit/core` | [`@editkit/core`](https://www.npmjs.com/package/@editkit/core) |
+| Modular visual components and stylesheet | `@editkit/ui`, `@editkit/ui/styles` | [`@editkit/ui`](https://www.npmjs.com/package/@editkit/ui) |
+| Markdown, clean/email HTML, DOCX & PDF export | `@editkit/export` | [`@editkit/export`](https://www.npmjs.com/package/@editkit/export) |
 
 The editor mounts DOM, so create it in a browser/client lifecycle. Package entry points can be imported by SSR builds, but mounting must wait until the browser is available.
 
