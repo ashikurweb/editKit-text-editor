@@ -358,6 +358,10 @@ Select multiple cells by dragging or with Shift+Click/Shift+Arrow, then merge/sp
 
 Pass an async `upload(file, { signal, onProgress })` adapter as an editor option to enable real uploads, image-progress UI and file attachments. `accept` and `maxSize` validate files before upload. Use `linkPreview: async url => ({ title, ... })` to enable preview cards, and `features.embed` / `features.linkPreview` to expose the insert controls. SSRF-safe server examples live in `docs/examples/`.
 
+### Content blocks
+
+Charts are editable (bar/line/pie with a label/value table) and render as inline SVG. Embedded HTML blocks render sanitized markup in a sandboxed iframe whose `srcdoc` is rebuilt from `data-html` and never saved. All custom blocks share one set of hover controls for select, duplicate, delete, move and drag reordering. Enable the HTML-block insert control with `features.htmlBlock`.
+
 ## Content safety
 
 EditKit is **secure by default**. All HTML that enters the editor is sanitized with an EditKit policy built on [DOMPurify](https://github.com/cure53/DOMPurify) before it touches the DOM. That covers `content`, `value`, `defaultValue`, `modelValue`, `setContent()`, clipboard paste, drag-and-drop, panel content and undo/redo snapshots.

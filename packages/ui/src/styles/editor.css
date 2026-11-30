@@ -9456,3 +9456,146 @@ body.editkit-row-resizing * {
   .editkit-link-preview-card { flex-direction: column; }
   .editkit-link-preview-card img { width: 100%; }
 }
+
+/* 35 — Content blocks */
+.editkit-chart-plot svg {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  color: var(--editkit-primary);
+}
+
+.editkit-chart-plot text {
+  fill: var(--editkit-text-muted);
+}
+
+.editkit-chart-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  user-select: none;
+}
+
+.editkit-chart-editor select,
+.editkit-chart-editor input {
+  padding: 5px 7px;
+  border: 1px solid var(--editkit-border);
+  border-radius: 6px;
+  background: var(--editkit-card-bg);
+  color: var(--editkit-text);
+  font-size: 11px;
+}
+
+.editkit-chart-editor-row {
+  display: flex;
+  gap: 6px;
+}
+
+.editkit-html-block {
+  margin: 14px 0;
+  border: 1px solid var(--editkit-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.editkit-html-block iframe {
+  display: block;
+  width: 100%;
+  min-height: 240px;
+  border: 0;
+  background: var(--editkit-content-bg);
+}
+
+.editkit-html-label,
+.editkit-html-input {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  color: var(--editkit-text-muted);
+  font-size: 13px;
+}
+
+.editkit-html-input {
+  padding: 9px 11px;
+  border: 1px solid var(--editkit-border);
+  border-radius: 8px;
+  background: var(--editkit-card-bg);
+  color: var(--editkit-text);
+  font-family: var(--editkit-font-mono);
+}
+
+.editkit-html-error { min-height: 18px; color: #f87171; font-size: 12px; }
+
+.editkit-html-insert {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--editkit-primary);
+  color: #fff;
+  cursor: pointer;
+}
+
+.editkit-math-matrix {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 2px 6px;
+  border-left: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  vertical-align: middle;
+}
+
+.editkit-math-matrix-row { display: flex; gap: 10px; }
+.editkit-math-cell { min-width: 12px; text-align: center; }
+.editkit-math-bracket { font-size: 1.15em; }
+
+.editkit-block-controls {
+  position: absolute;
+  top: -12px;
+  right: 4px;
+  z-index: 2;
+  display: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--editkit-popup-border);
+  border-radius: 8px;
+  background: var(--editkit-popup-bg);
+  box-shadow: var(--editkit-shadow-popup, 0 6px 16px rgba(0, 0, 0, 0.25));
+  user-select: none;
+}
+
+.editkit-content [data-editkit-block],
+.editkit-content .editkit-chart-block,
+.editkit-content .editkit-panel,
+.editkit-content .editkit-math-block,
+.editkit-content .editkit-signature-card {
+  position: relative;
+}
+
+.editkit-content [data-editkit-block]:hover > .editkit-block-controls,
+.editkit-content .editkit-chart-block:hover > .editkit-block-controls,
+.editkit-content .editkit-panel:hover > .editkit-block-controls,
+.editkit-content .editkit-math-block:hover > .editkit-block-controls,
+.editkit-content .editkit-signature-card:hover > .editkit-block-controls {
+  display: flex;
+}
+
+.editkit-bc-btn {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--editkit-text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.editkit-bc-btn:hover { background: var(--editkit-surface-hover); color: var(--editkit-text); }
+.editkit-block-selected { outline: 2px solid var(--editkit-primary); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .editkit-block-controls { display: flex; top: -14px; }
+}

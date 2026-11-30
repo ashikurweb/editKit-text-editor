@@ -36,6 +36,10 @@ import { hydrateCodeBlocks } from './CodeBlockTools';
 import { UploadManager } from './UploadManager';
 import { EmbedModal } from './EmbedModal';
 import { LinkPreviewModal } from './LinkPreviewModal';
+import { createChartBlock, hydrateCharts } from './ChartBlocks';
+import { HtmlBlockModal } from './HtmlBlockModal';
+import { hydrateHtmlBlocks } from './HtmlBlock';
+import { hydrateBlockControls } from './BlockControls';
 import { showToast } from './Toast';
 import { createDetailsBlock, createTocBlock, refreshToc } from './Phase3Blocks';
 
@@ -57,6 +61,7 @@ export interface ToolbarFeaturesConfig {
   lists?: boolean;
   image?: boolean;
   embed?: boolean;
+  htmlBlock?: boolean;
   linkPreview?: boolean;
   table?: boolean;
   chart?: boolean;
@@ -142,6 +147,7 @@ export class EditKitToolbar {
   private uploadManager: UploadManager;
   private embedModal: EmbedModal;
   private linkPreviewModal: LinkPreviewModal;
+  private htmlBlockModal: HtmlBlockModal;
   private statusBar: HTMLElement | null = null;
   private _fullscreenScroll: number = 0;
   private _phase3KeydownHandler?: (event: KeyboardEvent) => void;
@@ -193,6 +199,7 @@ export class EditKitToolbar {
     this.uploadManager = new UploadManager(editor);
     this.embedModal = new EmbedModal(editor);
     this.linkPreviewModal = new LinkPreviewModal(editor);
+    this.htmlBlockModal = new HtmlBlockModal(editor);
 
     TooltipManager.init();
 
@@ -258,6 +265,7 @@ export class EditKitToolbar {
     this.slashMenu.destroy();
     this.embedModal.destroy();
     this.linkPreviewModal.destroy();
+    this.htmlBlockModal.destroy();
     this.statusBar?.remove();
     document.body.classList.remove('editkit-body--fullscreen');
     TooltipManager.release();
@@ -334,6 +342,7 @@ export class EditKitToolbar {
     if (isEnabled('slash')) group6.push(this._createBtn('search', 'Insert block (/)', () => this.slashMenu.handleInput(), undefined, '/'));
     if (isEnabled('image')) group6.push(this._createImageButton());
     if (isEnabled('embed')) group6.push(this._createBtn('embed', 'Insert embed', () => this.embedModal.show()));
+    if (isEnabled('htmlBlock', false)) group6.push(this._createBtn('codeBlock', 'Insert HTML block', () => this.htmlBlockModal.show()));
     if (isEnabled('table')) group6.push(this._createTableGridDropdown());
     if (isEnabled('chart')) group6.push(this._createBtn('chart', 'Insert Chart', () => this._insertChart()));
     if (isEnabled('math')) group6.push(this._createMathDropdown());
@@ -410,6 +419,9 @@ export class EditKitToolbar {
     if (!this.editor.isEditable) return;
     hydrateCommonBlocks(this.editor);
     hydrateCodeBlocks(this.editor);
+    hydrateCharts(this.editor);
+    hydrateHtmlBlocks(this.editor);
+    hydrateBlockControls(this.editor);
     refreshToc(this.editor);
     this.faqManager.hydrateBlocks();
     this.columnBlockManager.hydrateBlocks(this.imageModal);
@@ -1253,54 +1265,9 @@ export class EditKitToolbar {
   }
 
   private _insertChart(): void {
-    const chart = document.createElement('figure');
-    chart.classList.add('editkit-chart-block');
-    chart.setAttribute('data-editkit-chart', 'bar');
-    setRuntimeEditable(chart, false);
-    chart.setAttribute('role', 'img');
-    chart.setAttribute('aria-label', 'Bar chart: Q1 42, Q2 68, Q3 54, Q4 82');
-
-    const title = document.createElement('figcaption');
-    title.classList.add('editkit-chart-title');
-    title.textContent = 'Quarterly performance';
-
-    const plot = document.createElement('div');
-    plot.classList.add('editkit-chart-plot');
-    const values = [
-      { label: 'Q1', value: 42 },
-      { label: 'Q2', value: 68 },
-      { label: 'Q3', value: 54 },
-      { label: 'Q4', value: 82 },
-    ];
-
-    for (const item of values) {
-      const column = document.createElement('div');
-      column.classList.add('editkit-chart-column');
-
-      const value = document.createElement('span');
-      value.classList.add('editkit-chart-value');
-      value.textContent = String(item.value);
-
-      const track = document.createElement('span');
-      track.classList.add('editkit-chart-track');
-      const bar = document.createElement('span');
-      bar.classList.add('editkit-chart-bar');
-      bar.style.height = `${item.value}%`;
-      track.appendChild(bar);
-
-      const label = document.createElement('span');
-      label.classList.add('editkit-chart-label');
-      label.textContent = item.label;
-
-      column.append(value, track, label);
-      plot.appendChild(column);
-    }
-
-    chart.append(title, plot);
-    this.editor.insertBlockNode(chart);
+    this.editor.insertBlockNode(createChartBlock(this.editor));
   }
 
-  // ── Callout / Alert Panels Dropdown (Info, Warning, Error, Success, Note) ──
   private _createPanelDropdown(): HTMLElement {
     const wrap = document.createElement('div');
     wrap.classList.add('editkit-tb-dropdown-wrap');

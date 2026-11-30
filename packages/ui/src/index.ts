@@ -46,3 +46,8 @@ export { UploadManager } from './UploadManager';
 export { EmbedModal, convertToEmbedUrl } from './EmbedModal';
 export { LinkPreviewModal } from './LinkPreviewModal';
 export { isSafePublicUrl } from './safeUrl';
+export { createChartBlock, hydrateCharts, renderChart, readChartDataset } from './ChartBlocks';
+export type { ChartDataset } from './ChartBlocks';
+export { createHtmlBlock, hydrateHtmlBlocks } from './HtmlBlock';
+export { HtmlBlockModal } from './HtmlBlockModal';
+export { hydrateBlockControls } from './BlockControls';

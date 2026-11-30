@@ -1,3 +1,4 @@
+import { createChartBlock } from './ChartBlocks';
 import type { EditKitEditor } from '@editkit/core';
 import { markTransient, setRuntimeEditable } from './ContentHydration';
 import { icons } from './icons';
@@ -480,52 +481,7 @@ export class SlashMenu {
   }
 
   private createChartBlock(): HTMLElement {
-    const chart = document.createElement('figure');
-    chart.classList.add('editkit-chart-block');
-    chart.setAttribute('data-editkit-chart', 'bar');
-    chart.setAttribute('role', 'img');
-    chart.setAttribute('aria-label', 'Bar chart: Q1 42, Q2 68, Q3 54, Q4 82');
-    setRuntimeEditable(chart, false);
-
-    const title = document.createElement('figcaption');
-    title.classList.add('editkit-chart-title');
-    title.textContent = 'Quarterly performance';
-
-    const plot = document.createElement('div');
-    plot.classList.add('editkit-chart-plot');
-
-    const values = [
-      { label: 'Q1', value: 42 },
-      { label: 'Q2', value: 68 },
-      { label: 'Q3', value: 54 },
-      { label: 'Q4', value: 82 },
-    ];
-
-    for (const entry of values) {
-      const column = document.createElement('div');
-      column.classList.add('editkit-chart-column');
-
-      const value = document.createElement('span');
-      value.classList.add('editkit-chart-value');
-      value.textContent = String(entry.value);
-
-      const track = document.createElement('span');
-      track.classList.add('editkit-chart-track');
-      const bar = document.createElement('span');
-      bar.classList.add('editkit-chart-bar');
-      bar.style.height = `${entry.value}%`;
-      track.appendChild(bar);
-
-      const label = document.createElement('span');
-      label.classList.add('editkit-chart-label');
-      label.textContent = entry.label;
-
-      column.append(value, track, label);
-      plot.appendChild(column);
-    }
-
-    chart.append(title, plot);
-    return chart;
+    return createChartBlock(this.editor);
   }
 
   private createSignatureBlock(): HTMLElement {

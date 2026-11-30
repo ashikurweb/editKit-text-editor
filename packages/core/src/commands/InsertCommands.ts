@@ -282,6 +282,12 @@ export class InsertCommands {
     html = html.replace(/\^([a-zA-Z0-9])/g, '<sup>$1</sup>');
     html = html.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
     html = html.replace(/_([a-zA-Z0-9])/g, '<sub>$1</sub>');
+      html = html.replace(/\\begin\{(?:p?matrix|bmatrix|Bmatrix|vmatrix|Vmatrix)\}([\s\S]*?)\\end\{(?:p?matrix|bmatrix|Bmatrix|vmatrix|Vmatrix)\}/g, (_match, body) => {
+        const rows = body.split('\\\\').filter(part => part.trim()).map(row => row.split('&').map(cell => `<span class="editkit-math-cell">${cell.trim()}</span>`));
+        return `<span class="editkit-math-matrix">${rows.map(row => `<span class="editkit-math-matrix-row">${row.join('')}</span>`).join('')}</span>`;
+      });
+      html = html.replace(/\\left([([{|.])/g, '<span class="editkit-math-bracket">$1</span>');
+      html = html.replace(/\\right([)\]}|.])/g, '<span class="editkit-math-bracket">$1</span>');
     return `<span class="editkit-math-rendered">${html}</span>`;
   }
 

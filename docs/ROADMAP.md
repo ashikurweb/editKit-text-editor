@@ -84,7 +84,7 @@ Slash-command menu ✅, find & replace ✅, word/character count ✅ (`editor.ge
 
 ## Phase 7 — Content blocks
 
-Callouts ✅, dividers ✅, columns ✅, buttons/CTA ✅, FAQ ✅, section headings ✅, pull quotes ✅, signature ✅, math ⚠️ (subset renderer), charts ⚠️ (fixed sample data, no dataset editor), embedded HTML blocks ❌. Cross-cutting: consistent selection/duplication/deletion for all blocks ⚠️.
+Callouts ✅, dividers ✅, columns ✅, buttons/CTA ✅, FAQ ✅, section headings ✅, pull quotes ✅, signature ✅, math ✅ (matrices and \left/\right added), charts ✅ (editable dataset, SVG bar/line/pie, legacy markup still renders), embedded HTML blocks ✅ (sanitized srcdoc in an empty-sandbox iframe). Cross-cutting: shared block controls ✅ select/duplicate/delete/move/drag for every custom block.
 
 ## Phase 8 — Import & export
 

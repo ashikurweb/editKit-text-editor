@@ -56,6 +56,13 @@ All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@edit
 - Embed insert modal converting YouTube/Vimeo/Loom/Figma URLs to official sandboxed embed URLs.
 - `linkPreview` adapter, preview cards, and an SSRF-safe Node metadata example with DNS/IP, decimal/hex IP, redirect, timeout and 1 MB guards. Laravel and Express/S3 upload examples are in `docs/examples/`.
 
+### Added (Phase 6 — content blocks)
+
+- Chart blocks now store an editable dataset (`data-chart-data`) and render bar/line/pie charts as SVG without external libraries; legacy fixed-data chart HTML still renders.
+- Embedded HTML blocks keep sanitized markup in `data-html`, render it in a transient iframe with an empty `sandbox`, and never persist `srcdoc`.
+- Math rendering covers matrices and `\left`/`\right` delimiters in both the modal preview and stored blocks; `data-math` remains the source of truth.
+- One shared transient BlockControls component provides select, duplicate, delete, move and drag reordering for every custom block, with each action in a single transaction.
+
 ## 1.0.9 — 2026-08-29
 
 - Maintenance release.

@@ -408,3 +408,19 @@ test('details/summary blocks survive while ontoggle is removed', () => {
   assertSafe(html, 'details block');
   editor.destroy();
 });
+
+test('embedded HTML blocks sanitize srcdoc and keep an empty sandbox', async () => {
+  const { createHtmlBlock } = await import('../packages/ui/dist/index.js');
+  const editor = new EditKitEditor({ content: '<p>x</p>' });
+  window.document.body.appendChild(editor.root);
+  const block = createHtmlBlock(editor, '<div onclick="alert(1)"><script>alert(2)</script><img src=x onerror="alert(3)">ok</div>');
+  editor.insertBlockNode(block);
+  const iframe = editor.contentEl.querySelector('iframe');
+  assert.ok(iframe, 'iframe should be rendered');
+  assert.equal(iframe.getAttribute('sandbox'), '', 'HTML block iframe must have an empty sandbox');
+  assert.equal(iframe.srcdoc.includes('onclick'), false);
+  assert.equal(iframe.srcdoc.includes('onerror'), false);
+  assert.equal(iframe.srcdoc.includes('<script'), false);
+  assert.equal(editor.getHTML().includes('srcdoc='), false, 'srcdoc must not be saved as HTML');
+  editor.destroy();
+});
