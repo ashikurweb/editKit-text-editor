@@ -1,6 +1,6 @@
 {
   "name": "@editkit/vue",
-  "version": "1.0.10",
+  "version": "2.0.0",
   "description": "Vue text editor — rich text (WYSIWYG) editor component and composable for Vue 3 and Nuxt with tables, toolbar, bubble menu and color picker. TypeScript alternative to TipTap and Quill.",
   "type": "module",
   "main": "./dist/index.cjs",

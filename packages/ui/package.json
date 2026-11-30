@@ -1,6 +1,6 @@
 {
   "name": "@editkit/ui",
-  "version": "1.0.10",
+  "version": "2.0.0",
   "description": "Text editor UI kit \u2014 toolbar, floating bubble menu, table menu, color picker and light/dark themes for the EditKit rich text (WYSIWYG) editor.",
   "type": "module",
   "main": "./dist/index.cjs",
