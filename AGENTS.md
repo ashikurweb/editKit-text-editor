@@ -16,6 +16,7 @@ Tests import the built `dist` output, so build a package (`pnpm --filter @editki
 - `packages/react`, `packages/vue`, `packages/svelte`: framework integrations
 - `src`, `types`: the umbrella `editkit-text-editor` package (types are hand-written; keep them in sync)
 - `docs/ROADMAP.md`: audit and feature checklist. Update statuses when you ship something.
+- `docs/AI_TASK_PROMPTS.md`: phase-by-phase task prompts and verification checklists.
 
 ## Rules
 
