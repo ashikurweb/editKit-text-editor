@@ -69,7 +69,7 @@ HTML source editor with highlighting and validation, split view, device preview 
 
 ## Phase 5 — Editing experience
 
-Slash-command menu, block drag handles, block duplicate/move, find & replace, Markdown shortcuts, word/character count, full-screen mode, table of contents, collapsible blocks, keyboard-shortcut dialog, configurable toolbar modes (sticky ✅ / floating / inline) — ❌ unless marked. Task lists ✅, nested lists via indent ✅, code blocks ⚠️ (plain `<pre>`, no highlighting/language/copy).
+Slash-command menu ✅, find & replace ✅, word/character count ✅ (`editor.getStats()`, opt-in status bar), full-screen mode ✅, keyboard-shortcut dialog ✅, Markdown shortcuts ✅, table of contents ✅, collapsible `<details>` blocks ✅, code blocks ✅ (language selector, copy button, lazy built-in highlighting). Still open: block drag handles, block duplicate/move, configurable toolbar modes (sticky ✅ / floating / inline). Task lists ✅, nested lists via indent ✅. These prompt-Phase-3 features live under this ROADMAP section.
 
 ## Phase 6 — Media & files
 

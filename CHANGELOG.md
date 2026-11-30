@@ -31,6 +31,16 @@ All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@edit
 - Formatting, link and `insertHTML` commands were rewritten with DOM/Range operations; no core command uses `document.execCommand` anymore. Emoji, symbol and file/signature inserts go through new transactional DOM commands.
 - Core command logic moved into small command, history and JSON modules without changing the public editor API.
 
+### Added (Phase 3 — everyday editing)
+
+- Slash-command menu (`/`), with searchable, keyboard-navigable built-in items and a new `defineSlashCommands()` extension hook.
+- Find & replace dialog (Ctrl/Cmd+F / Ctrl/Cmd+H) with case/whole-word options, match counter, navigation and single-undo replace-all; matches are highlighted with the CSS Custom Highlight API when available.
+- `editor.getStats()` (English/Bengali/Arabic/CJK via `Intl.Segmenter`) and an opt-in `statusBar` toolbar flag.
+- Full-screen mode (Ctrl/Cmd+Shift+F, Escape to exit) and a keyboard-shortcut dialog (Ctrl/Cmd+/).
+- Markdown shortcuts for headings/lists/quotes/code/rules and inline bold/italic/code/strike; undo reverts to the typed characters.
+- Code-block language selector, copy button and a minimal highlighter loaded from a separate lazy chunk (`lazy-highlight.js`).
+- Table-of-contents blocks with stable, de-duplicated heading ids and collapsible `<details>/<summary>` blocks.
+
 ## 1.0.9 — 2026-08-29
 
 - Maintenance release.

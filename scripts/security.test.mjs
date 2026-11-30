@@ -395,3 +395,16 @@ test('setJSON sanitizes htmlBlock nodes before insertion', () => {
   assert.equal(html.includes('onclick'), false);
   editor.destroy();
 });
+
+test('details/summary blocks survive while ontoggle is removed', () => {
+  const editor = new EditKitEditor({
+    content: '<details open ontoggle="alert(1)"><summary>Title</summary><p>Body</p></details>',
+  });
+  window.document.body.appendChild(editor.root);
+  const html = editor.getHTML();
+  assert.ok(html.includes('<details'), `details was removed: ${html}`);
+  assert.ok(html.includes('<summary>Title</summary>'), `summary was removed: ${html}`);
+  assert.equal(html.includes('ontoggle'), false);
+  assertSafe(html, 'details block');
+  editor.destroy();
+});

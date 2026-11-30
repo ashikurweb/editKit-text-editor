@@ -97,6 +97,14 @@ export interface EditKitConfig {
   onBlur?: (editor: any) => void;
 }
 
+export interface EditorStats {
+  words: number;
+  characters: number;
+  charactersWithoutSpaces: number;
+  paragraphs: number;
+  readingTimeMinutes: number;
+}
+
 /** JSON representation of an editor document */
 export interface EditorJSON {
   type: 'doc';

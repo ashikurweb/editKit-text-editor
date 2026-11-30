@@ -10,6 +10,7 @@ import { resolveSanitizer, type Sanitizer } from './sanitize';
 import type {
   EditKitConfig,
   EditKitEvents,
+  EditorStats,
   EditorJSON,
   SavedSelection,
   HistoryEntry,
@@ -34,6 +35,7 @@ import { TableCommands } from './commands/TableCommands';
 import { InsertCommands } from './commands/InsertCommands';
 import type { CommandContext } from './commands/CommandContext';
 import { MARK_TAG_MAP, TABLE_LAYOUT_TAGS } from './internal/constants';
+import { matchBlockShortcut, matchInlineShortcut } from './internal/MarkdownShortcuts';
 import {
   captureSelection,
   cloneSerializableContent,
@@ -309,6 +311,31 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
   /** Get plain text content */
   getText(): string {
     return (this.contentEl.innerText || '').trim();
+  }
+
+  /** Word, character, paragraph and reading-time statistics. */
+  getStats(): EditorStats {
+    const clone = cloneSerializableContent(this.contentEl);
+    const blocks = Array.from(clone.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,blockquote,pre'));
+    const text = (blocks.length ? blocks.map(block => block.textContent || '').join(' ') : clone.textContent || '').replace(/\u200b/g, '');
+    const Segmenter = (globalThis as typeof globalThis & { Intl: typeof Intl & { Segmenter?: any } }).Intl.Segmenter;
+    let words = 0;
+    if (Segmenter) {
+      const segmenter = new Segmenter(undefined, { granularity: 'word' });
+      for (const part of segmenter.segment(text)) {
+        if (part.isWordLike) words++;
+      }
+    } else {
+      words = (text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) || []).length;
+    }
+
+    return {
+      words,
+      characters: text.length,
+      charactersWithoutSpaces: text.replace(/\s/g, '').length,
+      paragraphs: clone.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,blockquote,pre').length,
+      readingTimeMinutes: words === 0 ? 0 : Math.max(1, Math.ceil(words / 200)),
+    };
   }
 
   /** Toolbar items supplied directly or by registered extensions. */
@@ -901,6 +928,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
   private _handleKeydown(e: KeyboardEvent): void {
     if (this._isComposing) return;
+    if (this._handleMarkdownKeydown(e)) return;
 
     // Custom extension shortcuts
     const extShortcuts = this.extensionManager.getAllKeyboardShortcuts();
@@ -1078,6 +1106,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
   private _handleInput(): void {
     if (this._isComposing) return;
+    if (this._handleMarkdownInput()) return;
 
     if (this._historyDebounce) clearTimeout(this._historyDebounce);
     this._historyDebounce = setTimeout(() => {
@@ -1085,6 +1114,89 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     }, 300);
 
     this._emitUpdate();
+  }
+
+  private _handleMarkdownKeydown(e: KeyboardEvent): boolean {
+    if (e.key !== ' ' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return false;
+    if (!this._config.editable) return false;
+
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || !selection.isCollapsed) return false;
+    if (selection.anchorNode?.nodeType !== Node.TEXT_NODE) return false;
+
+    const block = this._getActiveBlock();
+    if (!block || block.tagName === 'PRE') return false;
+
+    let typed = '';
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(block);
+      range.setEnd(selection.anchorNode, selection.anchorOffset);
+      typed = range.toString();
+    } catch {
+      return false;
+    }
+
+    const shortcut = matchBlockShortcut(typed);
+    if (!shortcut) return false;
+    e.preventDefault();
+
+    this.transact(() => {
+      const range = document.createRange();
+      range.selectNodeContents(block);
+      range.setEnd(selection.anchorNode!, selection.anchorOffset);
+      range.deleteContents();
+      focusElementContents(block, 'start');
+
+      switch (shortcut.kind) {
+        case 'heading': this.commands.heading(shortcut.level); break;
+        case 'bulletList': this.commands.bulletList(); break;
+        case 'orderedList': this.commands.orderedList(); break;
+        case 'taskList': this.commands.taskList(); break;
+        case 'blockquote': this.commands.blockquote(); break;
+        case 'codeBlock': this.commands.codeBlock(); break;
+        case 'horizontalRule': this.commands.horizontalRule(); break;
+      }
+      this._commit();
+    });
+    return true;
+  }
+
+  private _handleMarkdownInput(): boolean {
+    if (!this._config.editable) return false;
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || !selection.isCollapsed) return false;
+    const node = selection.anchorNode;
+    if (node?.nodeType !== Node.TEXT_NODE) return false;
+
+    const shortcut = matchInlineShortcut((node as Text).data.slice(0, selection.anchorOffset));
+    if (!shortcut) return false;
+
+    if (this._historyDebounce) {
+      clearTimeout(this._historyDebounce);
+      this._historyDebounce = null;
+    }
+    this._saveHistory();
+
+    const start = selection.anchorOffset - shortcut.full.length;
+    this.transact(() => {
+      const range = document.createRange();
+      range.setStart(node, start);
+      range.setEnd(node, selection.anchorOffset);
+      range.deleteContents();
+
+      const wrapper = document.createElement(shortcut.tag);
+      wrapper.textContent = shortcut.text;
+      range.insertNode(wrapper);
+
+      const after = document.createRange();
+      after.setStartAfter(wrapper);
+      after.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(after);
+      this._commit();
+    });
+    return true;
   }
 
   private _handlePaste(e: ClipboardEvent): void {

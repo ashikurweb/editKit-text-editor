@@ -17,6 +17,15 @@ export interface KeyboardShortcutMap {
   [keyCombo: string]: (editor: EditKitEditor, event: KeyboardEvent) => boolean | void;
 }
 
+export interface SlashCommand {
+  id: string;
+  label: string;
+  category: string;
+  keywords?: string[];
+  icon?: string;
+  run: (editor: EditKitEditor) => void;
+}
+
 export interface CustomToolbarItem {
   id: string;
   label: string;
@@ -69,6 +78,8 @@ export abstract class Extension<Options extends ExtensionOptions = ExtensionOpti
 
   /** Register custom toolbar items */
   defineToolbarItems?(): CustomToolbarItem[];
+
+  defineSlashCommands?(): SlashCommand[];
 }
 
 export class ExtensionManager {
@@ -152,6 +163,16 @@ export class ExtensionManager {
       }
     }
     return map;
+  }
+
+  getAllSlashCommands(): SlashCommand[] {
+    const items: SlashCommand[] = [];
+    for (const ext of this.extensions.values()) {
+      if (ext.defineSlashCommands) {
+        items.push(...ext.defineSlashCommands());
+      }
+    }
+    return items;
   }
 
   getAllToolbarItems(): CustomToolbarItem[] {

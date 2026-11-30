@@ -29,6 +29,11 @@ import { PreviewModal } from './PreviewModal';
 import { TooltipManager } from './Tooltip';
 import { closeDropdown, openDropdown } from './DropdownTransition';
 import { hydrateCommonBlocks, markTransient, setRuntimeEditable } from './ContentHydration';
+import { FindReplaceModal } from './FindReplaceModal';
+import { ShortcutModal } from './ShortcutModal';
+import { SlashMenu } from './SlashMenu';
+import { hydrateCodeBlocks } from './CodeBlockTools';
+import { createDetailsBlock, createTocBlock, refreshToc } from './Phase3Blocks';
 
 const TOOLBAR_DROPDOWN_OPEN_CLASS = 'editkit-tb-dropdown-wrap--open';
 
@@ -60,6 +65,13 @@ export interface ToolbarFeaturesConfig {
   selectAll?: boolean;
   clearAll?: boolean;
   preview?: boolean;
+  slash?: boolean;
+  find?: boolean;
+  statusBar?: boolean;
+  fullscreen?: boolean;
+  shortcuts?: boolean;
+  toc?: boolean;
+  collapsible?: boolean;
   /** @deprecated Reserved for a future collaboration plugin; no button is rendered. */
   comment?: boolean;
   /** @deprecated Reserved for a future history plugin; no button is rendered. */
@@ -118,6 +130,13 @@ export class EditKitToolbar {
   private faqManager: FAQBlockManager;
   private columnBlockManager: ColumnBlockManager;
   private previewModal: PreviewModal;
+  private findModal: FindReplaceModal;
+  private shortcutModal: ShortcutModal;
+  private slashMenu: SlashMenu;
+  private statusBar: HTMLElement | null = null;
+  private _fullscreenScroll: number = 0;
+  private _phase3KeydownHandler?: (event: KeyboardEvent) => void;
+  private _editorInputHandler?: () => void;
   private openDropdown: HTMLElement | null = null;
   private _unsubscribers: (() => void)[] = [];
   private _isDestroyed: boolean = false;
@@ -159,6 +178,9 @@ export class EditKitToolbar {
     this.faqManager = new FAQBlockManager(editor);
     this.columnBlockManager = new ColumnBlockManager(editor);
     this.previewModal = new PreviewModal(editor);
+    this.findModal = new FindReplaceModal(editor);
+    this.shortcutModal = new ShortcutModal(editor);
+    this.slashMenu = new SlashMenu(editor);
 
     TooltipManager.init();
 
@@ -170,6 +192,7 @@ export class EditKitToolbar {
     this._buildToolbar();
     this._hydratePersistedBlocks();
     this._syncStates();
+    this._setupPhase3Features();
 
     // Selection & update listeners
     const unsub1 = editor.on('selectionUpdate', () => this._syncStates());
@@ -218,6 +241,11 @@ export class EditKitToolbar {
     this.faqManager.destroy();
     this.columnBlockManager.destroy();
     this.previewModal.destroy();
+    this.findModal.destroy();
+    this.shortcutModal.destroy();
+    this.slashMenu.destroy();
+    this.statusBar?.remove();
+    document.body.classList.remove('editkit-body--fullscreen');
     TooltipManager.release();
     this.element.remove();
   }
@@ -289,6 +317,7 @@ export class EditKitToolbar {
 
     // Group 6: Media & Embeds (Image, Table, Chart, Math, Link, Emoji, Symbol, Bookmark)
     const group6: HTMLElement[] = [];
+    if (isEnabled('slash')) group6.push(this._createBtn('search', 'Insert block (/)', () => this.slashMenu.handleInput(), undefined, '/'));
     if (isEnabled('image')) group6.push(this._createImageButton());
     if (isEnabled('table')) group6.push(this._createTableGridDropdown());
     if (isEnabled('chart')) group6.push(this._createBtn('chart', 'Insert Chart', () => this._insertChart()));
@@ -303,10 +332,25 @@ export class EditKitToolbar {
     if (isEnabled('insertElements')) {
       group6.push(this._createInsertElementsDropdown());
     }
+    if (isEnabled('toc')) {
+      group6.push(this._createBtn('toc', 'Insert table of contents', () => this._insertToc()));
+    }
+    if (isEnabled('collapsible')) {
+      group6.push(this._createBtn('collapsible', 'Insert collapsible block', () => this._insertCollapsible()));
+    }
     if (group6.length > 0) sections.push(group6);
 
     // Group 7: Secondary Utilities (View Preview, Select All, Clear All)
     const group7: HTMLElement[] = [];
+    if (isEnabled('find')) {
+      group7.push(this._createBtn('search', 'Find and replace', () => this.findModal.show(), undefined, '⌘F'));
+    }
+    if (isEnabled('fullscreen')) {
+      group7.push(this._createBtn('fullscreen', 'Full screen', () => this._toggleFullscreen(), undefined, '⌘⇧F'));
+    }
+    if (isEnabled('shortcuts')) {
+      group7.push(this._createBtn('keyboard', 'Keyboard shortcuts', () => this.shortcutModal.show(), undefined, '⌘/'));
+    }
     if (isEnabled('preview', true)) {
       group7.push(this._createBtn('eye', 'View Preview', () => this.previewModal.show(), undefined, '⌘P'));
     }
@@ -347,6 +391,8 @@ export class EditKitToolbar {
   private _hydratePersistedBlocks(): void {
     if (!this.editor.isEditable) return;
     hydrateCommonBlocks(this.editor);
+    hydrateCodeBlocks(this.editor);
+    refreshToc(this.editor);
     this.faqManager.hydrateBlocks();
     this.columnBlockManager.hydrateBlocks(this.imageModal);
     this.buttonBlockMenu.hydrateBlocks();
@@ -2010,6 +2056,95 @@ export class EditKitToolbar {
   }
 
   // ── Sync Active States ──
+  private _isFeatureEnabled(key: keyof ToolbarFeaturesConfig, fallback: boolean = true): boolean {
+    const value = this.config.features?.[key];
+    return value === undefined ? fallback : !!value;
+  }
+
+  private _setupPhase3Features(): void {
+    this._editorInputHandler = () => {
+      if (!this._isDestroyed) this.slashMenu.handleInput();
+    };
+    this.editor.contentEl.addEventListener('input', this._editorInputHandler);
+    this._unsubscribers.push(() => {
+      if (this._editorInputHandler) this.editor.contentEl.removeEventListener('input', this._editorInputHandler);
+    });
+
+    this._phase3KeydownHandler = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && this.editor.root.classList.contains('editkit--fullscreen')) {
+        this._exitFullscreen();
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (this._isDestroyed) return;
+
+      const mod = event.metaKey || event.ctrlKey;
+      const key = event.key.toLowerCase();
+      if (mod && event.shiftKey && key === 'f') {
+        event.preventDefault();
+        this._toggleFullscreen();
+      } else if (mod && key === 'f') {
+        event.preventDefault();
+        this.slashMenu.close();
+        this.findModal.show();
+      } else if (mod && key === 'h') {
+        event.preventDefault();
+        this.slashMenu.close();
+        this.findModal.show();
+      } else if (mod && key === '/') {
+        event.preventDefault();
+        this.shortcutModal.show();
+      }
+    };
+    document.addEventListener('keydown', this._phase3KeydownHandler);
+    this._unsubscribers.push(() => {
+      if (this._phase3KeydownHandler) document.removeEventListener('keydown', this._phase3KeydownHandler);
+    });
+
+    if (this._isFeatureEnabled('statusBar', false)) {
+      this.statusBar = document.createElement('div');
+      this.statusBar.className = 'editkit-status-bar';
+      this.statusBar.setAttribute('data-editkit-status', '');
+      this.editor.root.appendChild(this.statusBar);
+      this._updateStatusBar();
+      this._unsubscribers.push(this.editor.on('update', () => this._updateStatusBar()));
+      this._unsubscribers.push(this.editor.on('selectionUpdate', () => this._updateStatusBar()));
+    }
+  }
+
+  private _updateStatusBar(): void {
+    if (!this.statusBar) return;
+    const stats = this.editor.getStats();
+    this.statusBar.textContent = `${stats.words} words · ${stats.characters} characters · ${stats.readingTimeMinutes} min read`;
+  }
+
+  private _insertToc(): void {
+    this.editor.insertBlockNode(createTocBlock(this.editor));
+  }
+
+  private _insertCollapsible(): void {
+    this.editor.insertBlockNode(createDetailsBlock());
+  }
+
+  private _toggleFullscreen(): void {
+    if (this.editor.root.classList.contains('editkit--fullscreen')) {
+      this._exitFullscreen();
+      return;
+    }
+    this._fullscreenScroll = window.scrollY || 0;
+    this.editor.root.classList.add('editkit--fullscreen');
+    document.body.classList.add('editkit-body--fullscreen');
+    this.editor.focus('end');
+  }
+
+  private _exitFullscreen(): void {
+    this.editor.root.classList.remove('editkit--fullscreen');
+    document.body.classList.remove('editkit-body--fullscreen');
+    window.scrollTo?.(0, this._fullscreenScroll);
+    this.editor.focus('end');
+  }
+
   private _syncStates(): void {
     // 0. Sync Undo & Redo disabled/enabled states
     if (this.undoBtn) {

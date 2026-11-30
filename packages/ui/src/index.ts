@@ -35,3 +35,10 @@ export { PreviewModal } from './PreviewModal';
 export { TooltipManager } from './Tooltip';
 export { icons } from './icons';
 
+export { FindReplaceModal } from './FindReplaceModal';
+export { ShortcutModal } from './ShortcutModal';
+export type { ShortcutEntry } from './ShortcutModal';
+export { SlashMenu } from './SlashMenu';
+export type { SlashMenuItem } from './SlashMenu';
+export { hydrateCodeBlocks } from './CodeBlockTools';
+export { createTocBlock, createDetailsBlock, refreshToc } from './Phase3Blocks';

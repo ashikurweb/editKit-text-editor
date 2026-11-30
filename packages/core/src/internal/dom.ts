@@ -5,6 +5,7 @@
 
 import {
   BLOCK_TAGS,
+  HIGHLIGHT_SELECTOR,
   RUNTIME_ATTRIBUTES_SELECTOR,
   TRANSIENT_CONTENT_SELECTOR,
 } from './constants';
@@ -14,6 +15,9 @@ import type { SavedSelection } from '../types';
 export function cloneSerializableContent(contentEl: HTMLElement): HTMLElement {
   const clone = contentEl.cloneNode(true) as HTMLElement;
   clone.querySelectorAll(TRANSIENT_CONTENT_SELECTOR).forEach(element => element.remove());
+  clone.querySelectorAll(HIGHLIGHT_SELECTOR).forEach(element => {
+    element.replaceWith(element.textContent || '');
+  });
   clone.querySelectorAll(RUNTIME_ATTRIBUTES_SELECTOR).forEach(element => {
     element.removeAttribute('contenteditable');
     element.removeAttribute('spellcheck');

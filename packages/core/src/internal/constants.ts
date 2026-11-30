@@ -7,6 +7,7 @@ export const BLOCK_TAGS = new Set([
   'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
   'BLOCKQUOTE', 'PRE', 'UL', 'OL', 'LI', 'HR',
   'DIV', 'TABLE', 'TR', 'TD', 'TH', 'THEAD', 'TBODY',
+  'DETAILS', 'SUMMARY', 'FIGURE', 'FIGCAPTION', 'NAV',
 ]);
 
 /** Table elements whose copied dimensions should not control pasted layout. */
@@ -55,3 +56,5 @@ export const TAG_MARK_MAP: Record<string, string> = {
   SUB: 'subscript',
   SUP: 'superscript',
 };
+
+export const HIGHLIGHT_SELECTOR = '[data-editkit-highlight]';

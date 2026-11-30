@@ -18,6 +18,7 @@ export type {
   ExtensionCommandMap,
   KeyboardShortcutMap,
   CustomToolbarItem,
+  SlashCommand,
 } from './Extension';
 export type {
   EditKitConfig,
@@ -25,6 +26,7 @@ export type {
   TransactionEventPayload,
   HistoryChangeEventPayload,
   ContentErrorEventPayload,
+  EditorStats,
   EditorJSON,
   NodeJSON,
   MarkJSON,
