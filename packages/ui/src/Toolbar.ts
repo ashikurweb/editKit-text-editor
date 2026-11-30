@@ -29,12 +29,22 @@ import { PreviewModal } from './PreviewModal';
 import { TooltipManager } from './Tooltip';
 import { closeDropdown, openDropdown } from './DropdownTransition';
 import { hydrateCommonBlocks, markTransient, setRuntimeEditable } from './ContentHydration';
+import { FindReplaceModal } from './FindReplaceModal';
+import { ShortcutModal } from './ShortcutModal';
+import { SlashMenu } from './SlashMenu';
+import { hydrateCodeBlocks } from './CodeBlockTools';
+import { UploadManager } from './UploadManager';
+import { EmbedModal } from './EmbedModal';
+import { LinkPreviewModal } from './LinkPreviewModal';
+import { createChartBlock, hydrateCharts } from './ChartBlocks';
+import { HtmlBlockModal } from './HtmlBlockModal';
+import { hydrateHtmlBlocks } from './HtmlBlock';
+import { hydrateBlockControls } from './BlockControls';
+import { SourceEditorModal } from './SourceEditorModal';
+import { showToast } from './Toast';
+import { createDetailsBlock, createTocBlock, refreshToc } from './Phase3Blocks';
 
 const TOOLBAR_DROPDOWN_OPEN_CLASS = 'editkit-tb-dropdown-wrap--open';
-
-function escapeHTML(text: string): string {
-  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
-}
 
 export interface ToolbarFeaturesConfig {
   history?: boolean;
@@ -47,8 +57,13 @@ export interface ToolbarFeaturesConfig {
   format?: boolean;
   color?: boolean;
   align?: boolean;
+  /** Text direction (LTR / RTL / auto) dropdown. Default off. */
+  direction?: boolean;
   lists?: boolean;
   image?: boolean;
+  embed?: boolean;
+  htmlBlock?: boolean;
+  linkPreview?: boolean;
   table?: boolean;
   chart?: boolean;
   math?: boolean;
@@ -62,6 +77,14 @@ export interface ToolbarFeaturesConfig {
   selectAll?: boolean;
   clearAll?: boolean;
   preview?: boolean;
+  source?: boolean;
+  slash?: boolean;
+  find?: boolean;
+  statusBar?: boolean;
+  fullscreen?: boolean;
+  shortcuts?: boolean;
+  toc?: boolean;
+  collapsible?: boolean;
   /** @deprecated Reserved for a future collaboration plugin; no button is rendered. */
   comment?: boolean;
   /** @deprecated Reserved for a future history plugin; no button is rendered. */
@@ -120,6 +143,18 @@ export class EditKitToolbar {
   private faqManager: FAQBlockManager;
   private columnBlockManager: ColumnBlockManager;
   private previewModal: PreviewModal;
+  private findModal: FindReplaceModal;
+  private shortcutModal: ShortcutModal;
+  private slashMenu: SlashMenu;
+  private uploadManager: UploadManager;
+  private embedModal: EmbedModal;
+  private linkPreviewModal: LinkPreviewModal;
+  private htmlBlockModal: HtmlBlockModal;
+  private sourceModal: SourceEditorModal;
+  private statusBar: HTMLElement | null = null;
+  private _fullscreenScroll: number = 0;
+  private _phase3KeydownHandler?: (event: KeyboardEvent) => void;
+  private _editorInputHandler?: () => void;
   private openDropdown: HTMLElement | null = null;
   private _unsubscribers: (() => void)[] = [];
   private _isDestroyed: boolean = false;
@@ -161,6 +196,14 @@ export class EditKitToolbar {
     this.faqManager = new FAQBlockManager(editor);
     this.columnBlockManager = new ColumnBlockManager(editor);
     this.previewModal = new PreviewModal(editor);
+    this.findModal = new FindReplaceModal(editor);
+    this.shortcutModal = new ShortcutModal(editor);
+    this.slashMenu = new SlashMenu(editor);
+    this.uploadManager = new UploadManager(editor);
+    this.embedModal = new EmbedModal(editor);
+    this.linkPreviewModal = new LinkPreviewModal(editor);
+    this.htmlBlockModal = new HtmlBlockModal(editor);
+    this.sourceModal = new SourceEditorModal(editor);
 
     TooltipManager.init();
 
@@ -172,6 +215,7 @@ export class EditKitToolbar {
     this._buildToolbar();
     this._hydratePersistedBlocks();
     this._syncStates();
+    this._setupPhase3Features();
 
     // Selection & update listeners
     const unsub1 = editor.on('selectionUpdate', () => this._syncStates());
@@ -220,6 +264,15 @@ export class EditKitToolbar {
     this.faqManager.destroy();
     this.columnBlockManager.destroy();
     this.previewModal.destroy();
+    this.findModal.destroy();
+    this.shortcutModal.destroy();
+    this.slashMenu.destroy();
+    this.embedModal.destroy();
+    this.linkPreviewModal.destroy();
+    this.htmlBlockModal.destroy();
+    this.sourceModal.destroy();
+    this.statusBar?.remove();
+    document.body.classList.remove('editkit-body--fullscreen');
     TooltipManager.release();
     this.element.remove();
   }
@@ -285,12 +338,16 @@ export class EditKitToolbar {
     // Group 5: Alignment & Lists
     const group5: HTMLElement[] = [];
     if (isEnabled('align')) group5.push(this._createAlignDropdown());
+    if (isEnabled('direction', false)) group5.push(this._createDirectionDropdown());
     if (isEnabled('lists')) group5.push(this._createListDropdown());
     if (group5.length > 0) sections.push(group5);
 
     // Group 6: Media & Embeds (Image, Table, Chart, Math, Link, Emoji, Symbol, Bookmark)
     const group6: HTMLElement[] = [];
+    if (isEnabled('slash')) group6.push(this._createBtn('search', 'Insert block (/)', () => this.slashMenu.handleInput(), undefined, '/'));
     if (isEnabled('image')) group6.push(this._createImageButton());
+    if (isEnabled('embed')) group6.push(this._createBtn('embed', 'Insert embed', () => this.embedModal.show()));
+    if (isEnabled('htmlBlock', false)) group6.push(this._createBtn('codeBlock', 'Insert HTML block', () => this.htmlBlockModal.show()));
     if (isEnabled('table')) group6.push(this._createTableGridDropdown());
     if (isEnabled('chart')) group6.push(this._createBtn('chart', 'Insert Chart', () => this._insertChart()));
     if (isEnabled('math')) group6.push(this._createMathDropdown());
@@ -304,10 +361,31 @@ export class EditKitToolbar {
     if (isEnabled('insertElements')) {
       group6.push(this._createInsertElementsDropdown());
     }
+    if (isEnabled('toc')) {
+      group6.push(this._createBtn('toc', 'Insert table of contents', () => this._insertToc()));
+    }
+    if (isEnabled('collapsible')) {
+      group6.push(this._createBtn('collapsible', 'Insert collapsible block', () => this._insertCollapsible()));
+    }
     if (group6.length > 0) sections.push(group6);
 
     // Group 7: Secondary Utilities (View Preview, Select All, Clear All)
     const group7: HTMLElement[] = [];
+    if (isEnabled('linkPreview', false)) {
+      group7.push(this._createBtn('link', 'Insert link preview', () => this.linkPreviewModal.show()));
+    }
+    if (isEnabled('find')) {
+      group7.push(this._createBtn('search', 'Find and replace', () => this.findModal.show(), undefined, '⌘F'));
+    }
+    if (isEnabled('fullscreen')) {
+      group7.push(this._createBtn('fullscreen', 'Full screen', () => this._toggleFullscreen(), undefined, '⌘⇧F'));
+    }
+    if (isEnabled('shortcuts')) {
+      group7.push(this._createBtn('keyboard', 'Keyboard shortcuts', () => this.shortcutModal.show(), undefined, '⌘/'));
+    }
+    if (isEnabled('source')) {
+      group7.push(this._createBtn('codeBlock', 'HTML source', () => this.sourceModal.show()));
+    }
     if (isEnabled('preview', true)) {
       group7.push(this._createBtn('eye', 'View Preview', () => this.previewModal.show(), undefined, '⌘P'));
     }
@@ -348,6 +426,11 @@ export class EditKitToolbar {
   private _hydratePersistedBlocks(): void {
     if (!this.editor.isEditable) return;
     hydrateCommonBlocks(this.editor);
+    hydrateCodeBlocks(this.editor);
+    hydrateCharts(this.editor);
+    hydrateHtmlBlocks(this.editor);
+    hydrateBlockControls(this.editor);
+    refreshToc(this.editor);
     this.faqManager.hydrateBlocks();
     this.columnBlockManager.hydrateBlocks(this.imageModal);
     this.buttonBlockMenu.hydrateBlocks();
@@ -786,6 +869,65 @@ export class EditKitToolbar {
     return wrap;
   }
 
+  // ── Text direction dropdown (feature flag: direction) ──
+  private _createDirectionDropdown(): HTMLElement {
+    const wrap = document.createElement('div');
+    wrap.classList.add('editkit-tb-dropdown-wrap');
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.classList.add('editkit-tb-btn', 'editkit-tb-btn--chevron');
+    trigger.setAttribute('data-editkit-tooltip', 'Text Direction');
+    trigger.setAttribute('aria-label', 'Text Direction');
+    trigger.setAttribute('aria-haspopup', 'menu');
+
+    const icon = document.createElement('span');
+    icon.innerHTML = icons.textDirection;
+    const chevron = document.createElement('span');
+    chevron.classList.add('editkit-tb-chevron-sm');
+    chevron.innerHTML = icons.chevronDown;
+
+    trigger.appendChild(icon);
+    trigger.appendChild(chevron);
+
+    const menu = document.createElement('div');
+    menu.classList.add('editkit-tb-dropdown-menu');
+    menu.setAttribute('role', 'menu');
+
+    const directions: Array<{ id: 'ltr' | 'rtl' | 'auto'; label: string }> = [
+      { id: 'ltr', label: 'Left to right' },
+      { id: 'rtl', label: 'Right to left' },
+      { id: 'auto', label: 'Automatic' },
+    ];
+
+    for (const direction of directions) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.classList.add('editkit-tb-menu-item');
+      item.setAttribute('role', 'menuitem');
+      item.setAttribute('data-direction-id', direction.id);
+      item.textContent = direction.label;
+      item.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.editor.commands.setTextDirection(direction.id);
+        this._syncStates();
+        this._closeDropdown();
+      });
+      menu.appendChild(item);
+    }
+
+    trigger.addEventListener('mousedown', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      this._toggleDropdown(wrap);
+    });
+
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
+    return wrap;
+  }
+
   // ── 6. Lists Dropdown with nested submenus as in Screenshot 3 ──
   private _createListDropdown(): HTMLElement {
     const wrap = document.createElement('div');
@@ -1131,54 +1273,9 @@ export class EditKitToolbar {
   }
 
   private _insertChart(): void {
-    const chart = document.createElement('figure');
-    chart.classList.add('editkit-chart-block');
-    chart.setAttribute('data-editkit-chart', 'bar');
-    setRuntimeEditable(chart, false);
-    chart.setAttribute('role', 'img');
-    chart.setAttribute('aria-label', 'Bar chart: Q1 42, Q2 68, Q3 54, Q4 82');
-
-    const title = document.createElement('figcaption');
-    title.classList.add('editkit-chart-title');
-    title.textContent = 'Quarterly performance';
-
-    const plot = document.createElement('div');
-    plot.classList.add('editkit-chart-plot');
-    const values = [
-      { label: 'Q1', value: 42 },
-      { label: 'Q2', value: 68 },
-      { label: 'Q3', value: 54 },
-      { label: 'Q4', value: 82 },
-    ];
-
-    for (const item of values) {
-      const column = document.createElement('div');
-      column.classList.add('editkit-chart-column');
-
-      const value = document.createElement('span');
-      value.classList.add('editkit-chart-value');
-      value.textContent = String(item.value);
-
-      const track = document.createElement('span');
-      track.classList.add('editkit-chart-track');
-      const bar = document.createElement('span');
-      bar.classList.add('editkit-chart-bar');
-      bar.style.height = `${item.value}%`;
-      track.appendChild(bar);
-
-      const label = document.createElement('span');
-      label.classList.add('editkit-chart-label');
-      label.textContent = item.label;
-
-      column.append(value, track, label);
-      plot.appendChild(column);
-    }
-
-    chart.append(title, plot);
-    this.editor.insertBlockNode(chart);
+    this.editor.insertBlockNode(createChartBlock(this.editor));
   }
 
-  // ── Callout / Alert Panels Dropdown (Info, Warning, Error, Success, Note) ──
   private _createPanelDropdown(): HTMLElement {
     const wrap = document.createElement('div');
     wrap.classList.add('editkit-tb-dropdown-wrap');
@@ -1489,38 +1586,88 @@ export class EditKitToolbar {
   // ── Helper Insert Actions ──
 
   private _triggerFileUpload(): void {
+    const adapter = this.editor.config.upload;
     const input = document.createElement('input');
     input.type = 'file';
+    if (typeof adapter === 'function') {
+      input.accept = adapter.accept?.join(',') || '';
+      input.onchange = async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        const error = this.uploadManager.validate(file);
+        if (error) {
+          showToast(this.editor, { message: error, type: 'error' });
+          return;
+        }
+        const controller = new AbortController();
+        showToast(this.editor, { message: `Uploading ${file.name}...`, type: 'info' });
+        try {
+          const result = await this.uploadManager.upload(file, () => {}, controller.signal);
+          const card = this.uploadManager.createAttachment(result, file);
+          setRuntimeEditable(card, false);
+          this.editor.insertBlockNode(card);
+          showToast(this.editor, { message: `${file.name} uploaded`, type: 'success' });
+        } catch (uploadError) {
+          showToast(this.editor, {
+            message: uploadError instanceof Error ? uploadError.message : 'Upload failed',
+            type: 'error',
+          });
+        }
+      };
+      input.click();
+      return;
+    }
+
     input.onchange = () => {
       const file = input.files?.[0];
-      if (file) {
-        const sizeStr = file.size > 1024 * 1024 ? `${(file.size / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(file.size / 1024)} KB`;
-        const html = `
-          <div class="editkit-file-card" contenteditable="false" data-editkit-runtime-attrs>
-            <span class="editkit-file-card-icon">${icons.paperclip}</span>
-            <div class="editkit-file-card-info">
-              <span class="editkit-file-card-name">${escapeHTML(file.name)}</span>
-              <span class="editkit-file-card-size">${sizeStr}</span>
-            </div>
-            <a href="#" class="editkit-file-card-download" title="Download">↓</a>
-          </div><p><br></p>`;
-        document.execCommand('insertHTML', false, this.editor.sanitize(html));
-      }
+      if (!file) return;
+      const card = this.uploadManager.createAttachment({ url: '#', name: file.name, size: file.size, mimeType: file.type }, file);
+      setRuntimeEditable(card, false);
+      this.editor.insertBlockNode(card);
     };
     input.click();
   }
 
   private _insertSignatureBlock(): void {
-    const html = `
-      <div class="editkit-signature-card" contenteditable="false" data-editkit-runtime-attrs>
-        <div class="editkit-signature-draw"><span class="editkit-signature-symbol">✎</span> <span class="editkit-signature-placeholder">Sign here</span></div>
-        <div class="editkit-signature-line"></div>
-        <div class="editkit-signature-meta">
-          <span class="editkit-signature-name" contenteditable="true" data-editkit-runtime-attrs>Authorized Signatory</span>
-          <span class="editkit-signature-date" contenteditable="true" data-editkit-runtime-attrs>Date: ${new Date().toLocaleDateString()}</span>
-        </div>
-      </div><p><br></p>`;
-    document.execCommand('insertHTML', false, this.editor.sanitize(html));
+    const card = document.createElement('div');
+    card.classList.add('editkit-signature-card');
+    setRuntimeEditable(card, false);
+
+    const draw = document.createElement('div');
+    draw.classList.add('editkit-signature-draw');
+    const symbol = document.createElement('span');
+    symbol.classList.add('editkit-signature-symbol');
+    symbol.textContent = '✎';
+    const placeholder = document.createElement('span');
+    placeholder.classList.add('editkit-signature-placeholder');
+    placeholder.textContent = 'Sign here';
+    draw.appendChild(symbol);
+    draw.appendChild(document.createTextNode(' '));
+    draw.appendChild(placeholder);
+
+    const line = document.createElement('div');
+    line.classList.add('editkit-signature-line');
+
+    const meta = document.createElement('div');
+    meta.classList.add('editkit-signature-meta');
+
+    const name = document.createElement('span');
+    name.classList.add('editkit-signature-name');
+    name.textContent = 'Authorized Signatory';
+    setRuntimeEditable(name, true);
+
+    const date = document.createElement('span');
+    date.classList.add('editkit-signature-date');
+    date.textContent = `Date: ${new Date().toLocaleDateString()}`;
+    setRuntimeEditable(date, true);
+
+    meta.appendChild(name);
+    meta.appendChild(date);
+    card.appendChild(draw);
+    card.appendChild(line);
+    card.appendChild(meta);
+
+    this.editor.insertBlockNode(card);
   }
 
   private _insertDecorativeDivider(): void {
@@ -1898,6 +2045,95 @@ export class EditKitToolbar {
   }
 
   // ── Sync Active States ──
+  private _isFeatureEnabled(key: keyof ToolbarFeaturesConfig, fallback: boolean = true): boolean {
+    const value = this.config.features?.[key];
+    return value === undefined ? fallback : !!value;
+  }
+
+  private _setupPhase3Features(): void {
+    this._editorInputHandler = () => {
+      if (!this._isDestroyed) this.slashMenu.handleInput();
+    };
+    this.editor.contentEl.addEventListener('input', this._editorInputHandler);
+    this._unsubscribers.push(() => {
+      if (this._editorInputHandler) this.editor.contentEl.removeEventListener('input', this._editorInputHandler);
+    });
+
+    this._phase3KeydownHandler = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && this.editor.root.classList.contains('editkit--fullscreen')) {
+        this._exitFullscreen();
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (this._isDestroyed) return;
+
+      const mod = event.metaKey || event.ctrlKey;
+      const key = event.key.toLowerCase();
+      if (mod && event.shiftKey && key === 'f') {
+        event.preventDefault();
+        this._toggleFullscreen();
+      } else if (mod && key === 'f') {
+        event.preventDefault();
+        this.slashMenu.close();
+        this.findModal.show();
+      } else if (mod && key === 'h') {
+        event.preventDefault();
+        this.slashMenu.close();
+        this.findModal.show();
+      } else if (mod && key === '/') {
+        event.preventDefault();
+        this.shortcutModal.show();
+      }
+    };
+    document.addEventListener('keydown', this._phase3KeydownHandler);
+    this._unsubscribers.push(() => {
+      if (this._phase3KeydownHandler) document.removeEventListener('keydown', this._phase3KeydownHandler);
+    });
+
+    if (this._isFeatureEnabled('statusBar', false)) {
+      this.statusBar = document.createElement('div');
+      this.statusBar.className = 'editkit-status-bar';
+      this.statusBar.setAttribute('data-editkit-status', '');
+      this.editor.root.appendChild(this.statusBar);
+      this._updateStatusBar();
+      this._unsubscribers.push(this.editor.on('update', () => this._updateStatusBar()));
+      this._unsubscribers.push(this.editor.on('selectionUpdate', () => this._updateStatusBar()));
+    }
+  }
+
+  private _updateStatusBar(): void {
+    if (!this.statusBar) return;
+    const stats = this.editor.getStats();
+    this.statusBar.textContent = `${stats.words} words · ${stats.characters} characters · ${stats.readingTimeMinutes} min read`;
+  }
+
+  private _insertToc(): void {
+    this.editor.insertBlockNode(createTocBlock(this.editor));
+  }
+
+  private _insertCollapsible(): void {
+    this.editor.insertBlockNode(createDetailsBlock());
+  }
+
+  private _toggleFullscreen(): void {
+    if (this.editor.root.classList.contains('editkit--fullscreen')) {
+      this._exitFullscreen();
+      return;
+    }
+    this._fullscreenScroll = window.scrollY || 0;
+    this.editor.root.classList.add('editkit--fullscreen');
+    document.body.classList.add('editkit-body--fullscreen');
+    this.editor.focus('end');
+  }
+
+  private _exitFullscreen(): void {
+    this.editor.root.classList.remove('editkit--fullscreen');
+    document.body.classList.remove('editkit-body--fullscreen');
+    window.scrollTo?.(0, this._fullscreenScroll);
+    this.editor.focus('end');
+  }
+
   private _syncStates(): void {
     // 0. Sync Undo & Redo disabled/enabled states
     if (this.undoBtn) {

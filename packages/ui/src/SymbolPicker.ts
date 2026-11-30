@@ -745,7 +745,7 @@ export class SymbolPicker {
   private _selectSymbol(item: SymbolItem): void {
     this._saveRecent(item);
     this._restoreEditorSelection();
-    document.execCommand('insertText', false, item.char);
+    this.editor.commands.insertText(item.char);
     this.savedEditorRange = null;
     this.onSelect?.(item.char);
   }

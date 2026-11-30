@@ -1173,7 +1173,7 @@ export class EmojiPicker {
   private _selectEmoji(item: EmojiItem): void {
     this._saveRecent(item);
     this._restoreEditorSelection();
-    document.execCommand('insertText', false, item.char);
+    this.editor.commands.insertText(item.char);
     this.savedEditorRange = null;
     this.onSelect?.(item.char);
   }

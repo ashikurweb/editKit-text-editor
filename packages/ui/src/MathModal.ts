@@ -426,6 +426,13 @@ export function formatMathFormula(latex: string): string {
   // 7. Math functions: \sin, \cos, \tan, \log, \ln, \exp
   html = html.replace(/\\(sin|cos|tan|log|ln|exp)/g, '<span class="editkit-math-func">$1</span>');
 
+  html = html.replace(/\\begin\{(?:p?matrix|bmatrix|Bmatrix|vmatrix|Vmatrix)\}([\s\S]*?)\\end\{(?:p?matrix|bmatrix|Bmatrix|vmatrix|Vmatrix)\}/g, (_match, body: string) => {
+    const rows = body.split('\\\\').filter(part => part.trim()).map(row => row.split('&').map(cell => `<span class="editkit-math-cell">${cell.trim()}</span>`));
+    return `<span class="editkit-math-matrix">${rows.map(row => `<span class="editkit-math-matrix-row">${row.join('')}</span>`).join('')}</span>`;
+  });
+  html = html.replace(/\\left([([{|.])/g, '<span class="editkit-math-bracket">$1</span>');
+  html = html.replace(/\\right([)\]}|.])/g, '<span class="editkit-math-bracket">$1</span>');
+
   return `<span class="editkit-math-rendered">${html}</span>`;
 }
 

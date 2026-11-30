@@ -18,6 +18,62 @@ All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@edit
 - **Behavior change:** markup outside the policy (scripts, inline handlers, `position` styles, iframes from other hosts) is removed from loaded content. Pass `sanitize: false` to keep the previous trusted-HTML behavior, or extend the allowlists.
 - Paste and drop commit pending typing to history first, so undo removes only the pasted content.
 
+### Added
+
+- `editor.transact(fn)` groups DOM mutations into one undo step and one `update` event; nested calls are merged.
+- `editor.chain()` runs commands in a single transaction (`.focus().bold().setLink(...).run()`), and `editor.can()` now reports bold/italic/link/list/heading availability.
+- `editor.setJSON()` imports version 1/2 documents with validation and normalization; invalid input emits `contentError`. `getJSON()` now emits version 2 documents covering links, images, panels, task items and tables.
+- `setTextDirection('ltr' | 'rtl' | 'auto')` command plus a `direction` config option and an opt-in toolbar direction dropdown (feature flag `direction`, default off).
+- Typed `transaction`, `historyChange` and `contentError` events in `EditKitEvents`.
+
+### Changed
+
+- Formatting, link and `insertHTML` commands were rewritten with DOM/Range operations; no core command uses `document.execCommand` anymore. Emoji, symbol and file/signature inserts go through new transactional DOM commands.
+- Core command logic moved into small command, history and JSON modules without changing the public editor API.
+
+### Added (Phase 3 — everyday editing)
+
+- Slash-command menu (`/`), with searchable, keyboard-navigable built-in items and a new `defineSlashCommands()` extension hook.
+- Find & replace dialog (Ctrl/Cmd+F / Ctrl/Cmd+H) with case/whole-word options, match counter, navigation and single-undo replace-all; matches are highlighted with the CSS Custom Highlight API when available.
+- `editor.getStats()` (English/Bengali/Arabic/CJK via `Intl.Segmenter`) and an opt-in `statusBar` toolbar flag.
+- Full-screen mode (Ctrl/Cmd+Shift+F, Escape to exit) and a keyboard-shortcut dialog (Ctrl/Cmd+/).
+- Markdown shortcuts for headings/lists/quotes/code/rules and inline bold/italic/code/strike; undo reverts to the typed characters.
+- Code-block language selector, copy button and a minimal highlighter loaded from a separate lazy chunk (`lazy-highlight.js`).
+- Table-of-contents blocks with stable, de-duplicated heading ids and collapsible `<details>/<summary>` blocks.
+
+### Added (Phase 4 — advanced tables)
+
+- Span-aware table grid map with rectangular multi-cell selection (drag, Shift+Click, Shift+Arrow) that is excluded from saved HTML.
+- Merge/split cells, duplicate row/column, clear cells and compact/normal/relaxed cell padding commands; right-click and Shift+F10 context menu with all table actions.
+- TSV and spreadsheet-HTML paste fill cells from the caret, add rows/columns as needed and create a table when pasted outside one.
+- Responsive horizontal scrolling for wide tables on narrow screens without changing saved HTML.
+
+### Added (Phase 5 — media and files)
+
+- `upload` adapter on `EditKitConfig` with `accept`/`maxSize`, real progress, AbortController cancellation, retry and validation; clipboard/drop images and image-modal uploads use it, with the old data-URL behavior as a fallback.
+- File attachment cards now store URL, name, size and MIME type and use a real `download` link; legacy `href="#"` cards remain loadable.
+- Image controls: default aspect-ratio-locked resizing, transactional alignment and `<figure>/<figcaption>` captions.
+- Embed insert modal converting YouTube/Vimeo/Loom/Figma URLs to official sandboxed embed URLs.
+- `linkPreview` adapter, preview cards, and an SSRF-safe Node metadata example with DNS/IP, decimal/hex IP, redirect, timeout and 1 MB guards. Laravel and Express/S3 upload examples are in `docs/examples/`.
+
+### Added (Phase 6 — content blocks)
+
+- Chart blocks now store an editable dataset (`data-chart-data`) and render bar/line/pie charts as SVG without external libraries; legacy fixed-data chart HTML still renders.
+- Embedded HTML blocks keep sanitized markup in `data-html`, render it in a transient iframe with an empty `sandbox`, and never persist `srcdoc`.
+- Math rendering covers matrices and `\left`/`\right` delimiters in both the modal preview and stored blocks; `data-math` remains the source of truth.
+- One shared transient BlockControls component provides select, duplicate, delete, move and drag reordering for every custom block, with each action in a single transaction.
+
+### Added (Phase 7 — HTML source editor)
+
+- Source mode with light syntax overlay, format button, unclosed-tag/attribute validation and a list of markup that sanitization will remove.
+- Split view with a live sanitized preview and desktop/tablet/mobile widths; import `.html`, copy and download controls.
+- Applying source uses `setContent` inside one transaction and reports removed elements before the change.
+
+### Added (Phase 8 — import & export)
+
+- New optional `@editkit/export` package: GFM Markdown import/export, clean semantic HTML, email-compatible table layout, structure-aware plain text, versioned JSON helpers, DOCX export (optional dynamic `docx` dependency), PDF print/adapter helpers and Word/Google Docs paste normalization.
+- Golden tests cover every format; the core bundle is unchanged because all heavy paths stay in the optional package.
+
 ## 1.0.9 — 2026-08-29
 
 - Maintenance release.

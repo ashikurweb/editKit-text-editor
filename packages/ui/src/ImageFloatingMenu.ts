@@ -240,16 +240,16 @@ export class ImageFloatingMenu {
         // Corner Handles (tl, tr, bl, br) -> Change both (Proportional if Shift is held)
         else if (pos === 'br') {
           newWidth = Math.max(40, startWidth + deltaX);
-          newHeight = moveEvent.shiftKey ? (newWidth / aspectRatio) : Math.max(30, startHeight + deltaY);
+          newHeight = moveEvent.shiftKey ? Math.max(30, startHeight + deltaY) : (newWidth / aspectRatio);
         } else if (pos === 'bl') {
           newWidth = Math.max(40, startWidth - deltaX);
-          newHeight = moveEvent.shiftKey ? (newWidth / aspectRatio) : Math.max(30, startHeight + deltaY);
+          newHeight = moveEvent.shiftKey ? Math.max(30, startHeight + deltaY) : (newWidth / aspectRatio);
         } else if (pos === 'tr') {
           newWidth = Math.max(40, startWidth + deltaX);
-          newHeight = moveEvent.shiftKey ? (newWidth / aspectRatio) : Math.max(30, startHeight - deltaY);
+          newHeight = moveEvent.shiftKey ? Math.max(30, startHeight - deltaY) : (newWidth / aspectRatio);
         } else if (pos === 'tl') {
           newWidth = Math.max(40, startWidth - deltaX);
-          newHeight = moveEvent.shiftKey ? (newWidth / aspectRatio) : Math.max(30, startHeight - deltaY);
+          newHeight = moveEvent.shiftKey ? Math.max(30, startHeight - deltaY) : (newWidth / aspectRatio);
         }
 
         img.style.width = `${Math.round(newWidth)}px`;
@@ -331,25 +331,31 @@ export class ImageFloatingMenu {
     // 3. Align Left
     this.toolbar.appendChild(createBtn(icons.alignImageLeft, 'Align Left', () => {
       if (!this.activeImg) return;
-      this.activeImg.style.display = 'inline-block';
-      this.activeImg.style.float = 'left';
-      this.activeImg.style.margin = '0 16px 12px 0';
+      this.editor.transact(() => {
+        this.activeImg!.style.display = 'inline-block';
+        this.activeImg!.style.float = 'left';
+        this.activeImg!.style.margin = '0 16px 12px 0';
+      });
     }));
 
     // 4. Align Center
     this.toolbar.appendChild(createBtn(icons.alignImageCenter, 'Align Center', () => {
       if (!this.activeImg) return;
-      this.activeImg.style.display = 'block';
-      this.activeImg.style.float = 'none';
-      this.activeImg.style.margin = '1em auto';
+      this.editor.transact(() => {
+        this.activeImg!.style.display = 'block';
+        this.activeImg!.style.float = 'none';
+        this.activeImg!.style.margin = '1em auto';
+      });
     }));
 
     // 5. Align Right
     this.toolbar.appendChild(createBtn(icons.alignImageRight, 'Align Right', () => {
       if (!this.activeImg) return;
-      this.activeImg.style.display = 'inline-block';
-      this.activeImg.style.float = 'right';
-      this.activeImg.style.margin = '0 0 12px 16px';
+      this.editor.transact(() => {
+        this.activeImg!.style.display = 'inline-block';
+        this.activeImg!.style.float = 'right';
+        this.activeImg!.style.margin = '0 0 12px 16px';
+      });
     }));
 
     addDivider();
@@ -357,15 +363,26 @@ export class ImageFloatingMenu {
     // 6. Caption Toggle [T]
     this.toolbar.appendChild(createBtn(icons.caption, 'Toggle Caption', () => {
       if (!this.activeImg) return;
-      const nextEl = this.activeImg.nextElementSibling;
-      if (nextEl && nextEl.classList.contains('editkit-image-caption')) {
-        nextEl.remove();
+      const figure = this.activeImg.closest('figure.editkit-image-figure') as HTMLElement | null;
+      const existing = (figure || this.activeImg.parentElement)?.querySelector(':scope > .editkit-image-caption');
+      if (existing) {
+        existing.remove();
       } else {
-        const cap = document.createElement('figcaption');
-        cap.classList.add('editkit-image-caption');
-        cap.textContent = this.activeImg.alt || 'Add image caption...';
-        cap.setAttribute('contenteditable', 'true');
-        this.activeImg.insertAdjacentElement('afterend', cap);
+        this.editor.transact(() => {
+          let container = this.activeImg!.closest('figure.editkit-image-figure') as HTMLElement | null;
+          if (!container) {
+            container = document.createElement('figure');
+            container.className = 'editkit-image-figure';
+            this.activeImg!.replaceWith(container);
+            container.appendChild(this.activeImg!);
+          }
+          const cap = document.createElement('figcaption');
+          cap.classList.add('editkit-image-caption');
+          cap.textContent = this.activeImg!.alt || 'Add image caption...';
+          cap.setAttribute('data-editkit-runtime-attrs', '');
+          cap.setAttribute('contenteditable', 'true');
+          container.appendChild(cap);
+        });
       }
     }));
 

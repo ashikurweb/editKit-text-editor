@@ -1,7 +1,7 @@
 {
   "name": "editkit-text-editor",
   "version": "1.0.9",
-  "description": "Text editor for React, Vue, Svelte, Angular, Laravel and JavaScript — a fast, customizable TypeScript rich text (WYSIWYG) editor npm package with tables, toolbar, bubble menu and themes. Works with Next.js, Nuxt, SvelteKit and Inertia.js.",
+  "description": "Text editor for React, Vue, Svelte, Angular, Laravel and JavaScript \u2014 a fast, customizable TypeScript rich text (WYSIWYG) editor npm package with tables, toolbar, bubble menu and themes. Works with Next.js, Nuxt, SvelteKit and Inertia.js.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -150,10 +150,18 @@
     "test:hydration": "node --test scripts/content-hydration.test.mjs",
     "test:package": "node scripts/package-smoke.mjs",
     "typecheck": "tsc --noEmit --project tsconfig.json",
-    "verify": "pnpm typecheck && pnpm test:dropdown && pnpm build && pnpm test:hydration && pnpm test:security && pnpm test:package",
+    "verify": "pnpm typecheck && pnpm test:dropdown && pnpm build && pnpm test:hydration && pnpm test:engine && pnpm test:phase3 && pnpm test:phase4 && pnpm test:ssrf && pnpm test:phase5 && pnpm test:phase6 && pnpm test:phase7 && pnpm test:export && pnpm test:security && pnpm test:package",
     "playground": "pnpm --filter @editkit/playground dev",
     "clean": "turbo run clean",
-    "test:security": "node --test scripts/security.test.mjs"
+    "test:security": "node --test scripts/security.test.mjs",
+    "test:engine": "node --test scripts/engine-transactions.test.mjs",
+    "test:phase3": "node --test scripts/phase3.test.mjs",
+    "test:phase4": "node --test scripts/phase4.test.mjs",
+    "test:ssrf": "node --test scripts/ssrf.test.mjs",
+    "test:phase5": "node --test scripts/phase5.test.mjs",
+    "test:phase6": "node --test scripts/phase6.test.mjs",
+    "test:phase7": "node --test scripts/phase7.test.mjs",
+    "test:export": "node --test scripts/export.test.mjs"
   },
   "dependencies": {
     "@editkit/core": "workspace:*",

@@ -14,6 +14,7 @@ import { TableCellColorModal } from './TableCellColorModal';
 import { TableBorderModal } from './TableBorderModal';
 import { TableAlignmentModal } from './TableAlignmentModal';
 import { TableStripingModal } from './TableStripingModal';
+import { TableSelection } from './TableSelection';
 
 export class TableFloatingMenu {
   readonly element: HTMLElement;
@@ -41,6 +42,7 @@ export class TableFloatingMenu {
   private tableBorderModal: TableBorderModal;
   private tableAlignModal: TableAlignmentModal;
   private tableStripingModal: TableStripingModal;
+  private tableSelection: TableSelection;
 
   // Resizer States
   private isResizing: boolean = false;
@@ -66,6 +68,7 @@ export class TableFloatingMenu {
     this.tableBorderModal = new TableBorderModal(editor);
     this.tableAlignModal = new TableAlignmentModal(editor);
     this.tableStripingModal = new TableStripingModal(editor);
+    this.tableSelection = new TableSelection(editor);
 
     // Root overlay container
     this.element = document.createElement('div');
@@ -246,9 +249,32 @@ export class TableFloatingMenu {
     window.addEventListener('resize', onScroll);
     window.addEventListener('scroll', onScroll, true);
 
+    const onContextMenu = (e: MouseEvent) => {
+      const cell = this._cellFromEvent(e);
+      if (!cell) return;
+      e.preventDefault();
+      this.activeTable = cell.closest('table') as HTMLTableElement;
+      this.activeCell = cell;
+      this.show();
+      this._openContextMenu(e.clientX, e.clientY);
+    };
+
+    const onTableKey = (e: KeyboardEvent) => {
+      if (!this.activeCell) return;
+      if (e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')) return;
+      e.preventDefault();
+      const rect = this.activeCell.getBoundingClientRect();
+      this._openContextMenu(rect.left, rect.bottom);
+    };
+
+    this.editor.contentEl.addEventListener('contextmenu', onContextMenu);
+    document.addEventListener('keydown', onTableKey);
+
     this._unsubscribers.push(() => {
       this.editor.contentEl.removeEventListener('mousemove', onContentMouseMove);
       this.editor.contentEl.removeEventListener('scroll', onScroll);
+      this.editor.contentEl.removeEventListener('contextmenu', onContextMenu);
+      document.removeEventListener('keydown', onTableKey);
       this.element.removeEventListener('wheel', onWheel);
       document.removeEventListener('mousedown', onDocClick);
       window.removeEventListener('resize', onScroll);
@@ -596,8 +622,7 @@ export class TableFloatingMenu {
         cleanupDragListeners();
 
         if (this._isDestroyed) return;
-        (this.editor as any)._saveHistory?.();
-        (this.editor as any)._emitUpdate?.();
+        this.editor.transact(() => {});
 
         this._updatePositionsOnly();
       }
@@ -677,8 +702,7 @@ export class TableFloatingMenu {
         cleanupDragListeners();
 
         if (this._isDestroyed) return;
-        (this.editor as any)._saveHistory?.();
-        (this.editor as any)._emitUpdate?.();
+        this.editor.transact(() => {});
 
         this._updatePositionsOnly();
       }
@@ -768,8 +792,7 @@ export class TableFloatingMenu {
         cleanupDragListeners();
 
         if (this._isDestroyed) return;
-        (this.editor as any)._saveHistory?.();
-        (this.editor as any)._emitUpdate?.();
+        this.editor.transact(() => {});
 
         this._updatePositionsOnly();
       }
@@ -806,12 +829,43 @@ export class TableFloatingMenu {
       refRow.parentNode!.insertBefore(newRow, refRow.nextSibling);
     }
 
-    (this.editor as any)._saveHistory?.();
-    (this.editor as any)._emitUpdate?.();
+    this.editor.transact(() => {});
     this._updateOverlay();
   }
 
   // ── Dropdown Menu (Image 2 exact match) ──
+  private _cellFromEvent(event: Event): HTMLTableCellElement | null {
+    const target = event.target as Node | null;
+    const element = target?.nodeType === Node.ELEMENT_NODE ? target as HTMLElement : target?.parentElement;
+    const cell = element?.closest('td,th') as HTMLTableCellElement | null;
+    return cell && this.editor.contentEl.contains(cell) ? cell : null;
+  }
+
+  private _openContextMenu(x: number, y: number): void {
+    const trigger = {
+      getBoundingClientRect: () => ({ bottom: y, top: y, left: x, right: x }),
+    } as HTMLElement;
+    this._toggleDropdown(trigger);
+    if (this.dropdownMenuEl) {
+      this.dropdownMenuEl.style.position = 'fixed';
+      this.dropdownMenuEl.style.top = `${Math.min(y, window.innerHeight - 260)}px`;
+      this.dropdownMenuEl.style.left = `${Math.min(x, window.innerWidth - 220)}px`;
+    }
+  }
+
+  private _runTableCommand(command: 'mergeCells' | 'splitCell' | 'duplicateRow' | 'duplicateColumn' | 'clearCells', ...args: unknown[]): void {
+    const table = this.activeTable || undefined;
+    const cell = this.activeCell || undefined;
+    const selected = this.tableSelection.selectedCells.slice();
+    const commands = this.editor.commands as unknown as Record<string, (...values: unknown[]) => void>;
+    if (command === 'mergeCells') commands[command](table, selected);
+    else if (command === 'clearCells') commands[command](table, selected);
+    else commands[command](table, cell);
+    this.tableSelection.clear();
+    for (const arg of args) void arg;
+    this._updateOverlay();
+  }
+
   private _toggleDropdown(triggerEl: HTMLElement): void {
     if (this.dropdownMenuEl) {
       this._closeDropdown();
@@ -947,6 +1001,15 @@ export class TableFloatingMenu {
       this.editor.commands.toggleHeaderColumn(this.activeTable || undefined);
       this._updateOverlay();
     });
+
+    addItem('Merge cells', () => this._runTableCommand('mergeCells'));
+    addItem('Split cell', () => this._runTableCommand('splitCell'));
+    addItem('Duplicate row', () => this._runTableCommand('duplicateRow'));
+    addItem('Duplicate column', () => this._runTableCommand('duplicateColumn'));
+    addItem('Clear cells', () => this._runTableCommand('clearCells'));
+    addItem('Padding: compact', () => this.editor.commands.setCellPadding('compact', this.activeTable || undefined));
+    addItem('Padding: normal', () => this.editor.commands.setCellPadding('normal', this.activeTable || undefined));
+    addItem('Padding: relaxed', () => this.editor.commands.setCellPadding('relaxed', this.activeTable || undefined));
 
     // Position Dropdown below trigger
     const triggerRect = triggerEl.getBoundingClientRect();

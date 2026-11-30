@@ -327,6 +327,49 @@ document.querySelector('#bold')?.addEventListener('click', () => {
 });
 ```
 
+### Transactions, chaining and JSON
+
+```ts
+// Group programmatic edits into one undo step.
+editkit.editor.transact(() => {
+  document.querySelector('#title')?.replaceChildren(document.createTextNode('New title'));
+  editkit.editor.commands.insertText(' — updated');
+});
+
+// Chain commands; run() commits one history entry.
+editkit.editor.chain().focus().bold().setLink({ url: 'https://example.com' }).run();
+
+// Import/export a versioned document.
+const doc = editkit.editor.getJSON();
+editkit.editor.setJSON(doc);
+```
+
+Use `editor.can().bold()` / `editor.can().link()` to enable custom controls, and listen to `transaction`, `historyChange` and `contentError` for state changes. Bidirectional text can be set globally with `direction: 'rtl'` in `EditKitConfig` or per block with `editor.commands.setTextDirection('rtl')`; the toolbar dropdown is enabled with `features: { direction: true }`.
+
+### Everyday editing tools
+
+The toolbar can enable a slash menu (`features.slash`), find & replace (`features.find`), a word/character status bar (`features.statusBar`), full-screen mode (`features.fullscreen`), a shortcut reference (`features.shortcuts`), tables of contents (`features.toc`) and collapsible blocks (`features.collapsible`). `editor.getStats()` returns word, character, paragraph and reading-time counts. Markdown shortcuts (`# `, `- `, `**bold**`, etc.) and Ctrl/Cmd+F, Ctrl/Cmd+H, Ctrl/Cmd+Shift+F and Ctrl/Cmd+/ work while typing.
+
+### Advanced tables
+
+Select multiple cells by dragging or with Shift+Click/Shift+Arrow, then merge/split, duplicate rows or columns, clear cells or change padding from the table context menu (right-click or Shift+F10). Pasting tab- or spreadsheet-copied data fills cells from the caret and creates a table when no table is active. Wide tables scroll horizontally on small screens without changing the saved markup.
+
+### Uploads, embeds and link previews
+
+Pass an async `upload(file, { signal, onProgress })` adapter as an editor option to enable real uploads, image-progress UI and file attachments. `accept` and `maxSize` validate files before upload. Use `linkPreview: async url => ({ title, ... })` to enable preview cards, and `features.embed` / `features.linkPreview` to expose the insert controls. SSRF-safe server examples live in `docs/examples/`.
+
+### Content blocks
+
+Charts are editable (bar/line/pie with a label/value table) and render as inline SVG. Embedded HTML blocks render sanitized markup in a sandboxed iframe whose `srcdoc` is rebuilt from `data-html` and never saved. All custom blocks share one set of hover controls for select, duplicate, delete, move and drag reordering. Enable the HTML-block insert control with `features.htmlBlock`.
+
+### HTML source mode
+
+The toolbar's **HTML source** control opens a source editor with validation, pretty-print, split preview (desktop/tablet/mobile), file import, copy and download. Applying source always sanitizes the markup through `setContent()` as one undo step and lists anything that will be removed.
+
+### Import & export
+
+Install `@editkit/export` for Markdown (GFM), clean/email HTML, plain text, JSON, DOCX and PDF helpers. Heavy dependencies such as `docx` are dynamically imported only when used, so the core bundle is unaffected.
+
 ## Content safety
 
 EditKit is **secure by default**. All HTML that enters the editor is sanitized with an EditKit policy built on [DOMPurify](https://github.com/cure53/DOMPurify) before it touches the DOM. That covers `content`, `value`, `defaultValue`, `modelValue`, `setContent()`, clipboard paste, drag-and-drop, panel content and undo/redo snapshots.

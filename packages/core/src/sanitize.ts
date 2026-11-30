@@ -178,7 +178,7 @@ export function createSanitizer(config: SanitizeConfig = {}, win?: Window | null
   const purifyConfig: PurifyConfig = {
     USE_PROFILES: { html: true, svg: true, svgFilters: false, mathMl: false },
     ADD_TAGS: ['iframe', ...allowedTags],
-    ADD_ATTR: ['contenteditable', 'target', 'allowfullscreen', 'loading', 'referrerpolicy', 'frameborder', 'allow', ...(config.allowedAttributes ?? [])],
+    ADD_ATTR: ['contenteditable', 'target', 'allowfullscreen', 'loading', 'referrerpolicy', 'frameborder', 'allow', 'download', ...(config.allowedAttributes ?? [])],
     FORBID_TAGS: forbiddenTags,
     FORBID_ATTR: [...ALWAYS_FORBIDDEN_ATTRIBUTES, ...(config.forbiddenAttributes ?? [])],
     ALLOW_DATA_ATTR: true,

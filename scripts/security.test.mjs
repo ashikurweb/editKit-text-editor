@@ -362,12 +362,6 @@ test('file attachment cards escape malicious file names', async () => {
     if (tag === 'input') fileInput = el;
     return el;
   };
-  let inserted = '';
-  const realExec = window.document.execCommand;
-  window.document.execCommand = (command, _ui, value) => {
-    if (command === 'insertHTML') inserted = value;
-    return true;
-  };
   try {
     toolbar._triggerFileUpload();
     const file = new window.File(['data'], '<img src=x onerror=alert(1)>.pdf', { type: 'application/pdf' });
@@ -375,11 +369,58 @@ test('file attachment cards escape malicious file names', async () => {
     fileInput.onchange();
   } finally {
     window.document.createElement = realCreate;
-    window.document.execCommand = realExec;
   }
-  assert.ok(inserted.includes('editkit-file-card'), 'card was inserted');
-  const fragment = assertSafe(inserted, 'file name');
-  assert.equal(fragment.querySelector('.editkit-file-card-name').textContent, '<img src=x onerror=alert(1)>.pdf');
+  const card = editor.contentEl.querySelector('.editkit-file-card');
+  assert.ok(card, 'card was inserted');
+  assert.equal(card.querySelector('.editkit-file-card-name').textContent, '<img src=x onerror=alert(1)>.pdf');
+  assert.equal(card.querySelector('.editkit-file-card-name img'), null, 'file name must stay text');
   toolbar.destroy();
+  editor.destroy();
+});
+
+test('setJSON sanitizes htmlBlock nodes before insertion', () => {
+  const editor = new EditKitEditor({ content: '<p>x</p>' });
+  window.document.body.appendChild(editor.root);
+  editor.setJSON({
+    type: 'doc',
+    version: 2,
+    content: [{
+      type: 'htmlBlock',
+      attrs: { html: '<div onclick="alert(1)"><img src=x onerror="alert(2)">safe</div>' },
+    }],
+  });
+  const html = editor.getHTML();
+  assertSafe(html, 'htmlBlock');
+  assert.equal(html.includes('onerror'), false);
+  assert.equal(html.includes('onclick'), false);
+  editor.destroy();
+});
+
+test('details/summary blocks survive while ontoggle is removed', () => {
+  const editor = new EditKitEditor({
+    content: '<details open ontoggle="alert(1)"><summary>Title</summary><p>Body</p></details>',
+  });
+  window.document.body.appendChild(editor.root);
+  const html = editor.getHTML();
+  assert.ok(html.includes('<details'), `details was removed: ${html}`);
+  assert.ok(html.includes('<summary>Title</summary>'), `summary was removed: ${html}`);
+  assert.equal(html.includes('ontoggle'), false);
+  assertSafe(html, 'details block');
+  editor.destroy();
+});
+
+test('embedded HTML blocks sanitize srcdoc and keep an empty sandbox', async () => {
+  const { createHtmlBlock } = await import('../packages/ui/dist/index.js');
+  const editor = new EditKitEditor({ content: '<p>x</p>' });
+  window.document.body.appendChild(editor.root);
+  const block = createHtmlBlock(editor, '<div onclick="alert(1)"><script>alert(2)</script><img src=x onerror="alert(3)">ok</div>');
+  editor.insertBlockNode(block);
+  const iframe = editor.contentEl.querySelector('iframe');
+  assert.ok(iframe, 'iframe should be rendered');
+  assert.equal(iframe.getAttribute('sandbox'), '', 'HTML block iframe must have an empty sandbox');
+  assert.equal(iframe.srcdoc.includes('onclick'), false);
+  assert.equal(iframe.srcdoc.includes('onerror'), false);
+  assert.equal(iframe.srcdoc.includes('<script'), false);
+  assert.equal(editor.getHTML().includes('srcdoc='), false, 'srcdoc must not be saved as HTML');
   editor.destroy();
 });

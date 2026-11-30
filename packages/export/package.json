@@ -1,0 +1,40 @@
+{
+  "name": "@editkit/export",
+  "version": "1.0.9",
+  "description": "Optional import/export package for EditKit: Markdown, clean/email HTML, plain text, JSON, DOCX and PDF adapters.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:ashikurweb/editKit-text-editor.git"
+  },
+  "license": "MIT",
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --clean --target es2022",
+    "prepublishOnly": "node ../../scripts/ensure-pnpm-publish.mjs",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}
