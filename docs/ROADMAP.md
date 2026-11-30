@@ -52,7 +52,7 @@ Last audit: 2026-11-30.
 
 ## Phase 3 — Advanced HTML editing
 
-HTML source editor with highlighting and validation, split view, device preview (✅ preview modal exists), import/copy/download, sandboxed HTML canvas blocks — ❌ (except preview).
+HTML source editor ✅ (light syntax overlay, pretty-print, validation and stripped-attribute list), split view with desktop/tablet/mobile widths ✅, import/copy/download ✅, applying source goes through `setContent` as one undo step ✅. Sandboxed HTML canvas blocks are covered by the Phase 6 embedded HTML block ✅.
 
 ## Phase 4 — Tables
 

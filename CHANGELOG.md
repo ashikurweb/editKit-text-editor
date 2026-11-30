@@ -63,6 +63,12 @@ All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@edit
 - Math rendering covers matrices and `\left`/`\right` delimiters in both the modal preview and stored blocks; `data-math` remains the source of truth.
 - One shared transient BlockControls component provides select, duplicate, delete, move and drag reordering for every custom block, with each action in a single transaction.
 
+### Added (Phase 7 — HTML source editor)
+
+- Source mode with light syntax overlay, format button, unclosed-tag/attribute validation and a list of markup that sanitization will remove.
+- Split view with a live sanitized preview and desktop/tablet/mobile widths; import `.html`, copy and download controls.
+- Applying source uses `setContent` inside one transaction and reports removed elements before the change.
+
 ## 1.0.9 — 2026-08-29
 
 - Maintenance release.

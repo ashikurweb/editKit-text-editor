@@ -51,3 +51,5 @@ export type { ChartDataset } from './ChartBlocks';
 export { createHtmlBlock, hydrateHtmlBlocks } from './HtmlBlock';
 export { HtmlBlockModal } from './HtmlBlockModal';
 export { hydrateBlockControls } from './BlockControls';
+export { SourceEditorModal, validateSource, formatSource } from './SourceEditorModal';
+export type { SourceValidation } from './SourceEditorModal';

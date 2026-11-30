@@ -40,6 +40,7 @@ import { createChartBlock, hydrateCharts } from './ChartBlocks';
 import { HtmlBlockModal } from './HtmlBlockModal';
 import { hydrateHtmlBlocks } from './HtmlBlock';
 import { hydrateBlockControls } from './BlockControls';
+import { SourceEditorModal } from './SourceEditorModal';
 import { showToast } from './Toast';
 import { createDetailsBlock, createTocBlock, refreshToc } from './Phase3Blocks';
 
@@ -76,6 +77,7 @@ export interface ToolbarFeaturesConfig {
   selectAll?: boolean;
   clearAll?: boolean;
   preview?: boolean;
+  source?: boolean;
   slash?: boolean;
   find?: boolean;
   statusBar?: boolean;
@@ -148,6 +150,7 @@ export class EditKitToolbar {
   private embedModal: EmbedModal;
   private linkPreviewModal: LinkPreviewModal;
   private htmlBlockModal: HtmlBlockModal;
+  private sourceModal: SourceEditorModal;
   private statusBar: HTMLElement | null = null;
   private _fullscreenScroll: number = 0;
   private _phase3KeydownHandler?: (event: KeyboardEvent) => void;
@@ -200,6 +203,7 @@ export class EditKitToolbar {
     this.embedModal = new EmbedModal(editor);
     this.linkPreviewModal = new LinkPreviewModal(editor);
     this.htmlBlockModal = new HtmlBlockModal(editor);
+    this.sourceModal = new SourceEditorModal(editor);
 
     TooltipManager.init();
 
@@ -266,6 +270,7 @@ export class EditKitToolbar {
     this.embedModal.destroy();
     this.linkPreviewModal.destroy();
     this.htmlBlockModal.destroy();
+    this.sourceModal.destroy();
     this.statusBar?.remove();
     document.body.classList.remove('editkit-body--fullscreen');
     TooltipManager.release();
@@ -377,6 +382,9 @@ export class EditKitToolbar {
     }
     if (isEnabled('shortcuts')) {
       group7.push(this._createBtn('keyboard', 'Keyboard shortcuts', () => this.shortcutModal.show(), undefined, '⌘/'));
+    }
+    if (isEnabled('source')) {
+      group7.push(this._createBtn('codeBlock', 'HTML source', () => this.sourceModal.show()));
     }
     if (isEnabled('preview', true)) {
       group7.push(this._createBtn('eye', 'View Preview', () => this.previewModal.show(), undefined, '⌘P'));
