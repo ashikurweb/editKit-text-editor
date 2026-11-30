@@ -42,3 +42,7 @@ export { SlashMenu } from './SlashMenu';
 export type { SlashMenuItem } from './SlashMenu';
 export { hydrateCodeBlocks } from './CodeBlockTools';
 export { createTocBlock, createDetailsBlock, refreshToc } from './Phase3Blocks';
+export { UploadManager } from './UploadManager';
+export { EmbedModal, convertToEmbedUrl } from './EmbedModal';
+export { LinkPreviewModal } from './LinkPreviewModal';
+export { isSafePublicUrl } from './safeUrl';

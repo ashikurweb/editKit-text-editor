@@ -150,13 +150,15 @@
     "test:hydration": "node --test scripts/content-hydration.test.mjs",
     "test:package": "node scripts/package-smoke.mjs",
     "typecheck": "tsc --noEmit --project tsconfig.json",
-    "verify": "pnpm typecheck && pnpm test:dropdown && pnpm build && pnpm test:hydration && pnpm test:engine && pnpm test:phase3 && pnpm test:phase4 && pnpm test:security && pnpm test:package",
+    "verify": "pnpm typecheck && pnpm test:dropdown && pnpm build && pnpm test:hydration && pnpm test:engine && pnpm test:phase3 && pnpm test:phase4 && pnpm test:ssrf && pnpm test:phase5 && pnpm test:security && pnpm test:package",
     "playground": "pnpm --filter @editkit/playground dev",
     "clean": "turbo run clean",
     "test:security": "node --test scripts/security.test.mjs",
     "test:engine": "node --test scripts/engine-transactions.test.mjs",
     "test:phase3": "node --test scripts/phase3.test.mjs",
-    "test:phase4": "node --test scripts/phase4.test.mjs"
+    "test:phase4": "node --test scripts/phase4.test.mjs",
+    "test:ssrf": "node --test scripts/ssrf.test.mjs",
+    "test:phase5": "node --test scripts/phase5.test.mjs"
   },
   "dependencies": {
     "@editkit/core": "workspace:*",

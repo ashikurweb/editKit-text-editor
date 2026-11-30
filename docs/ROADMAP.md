@@ -77,9 +77,9 @@ Slash-command menu ✅, find & replace ✅, word/character count ✅ (`editor.ge
 | :--- | :--- |
 | Image insert, crop, resize, alt text, floating menu | ✅ |
 | Upload adapter (async, progress, cancel, retry) | ❌ current "upload" is a simulated progress bar that inserts data URLs |
-| File attachment blocks | ⚠️ card has no stored file; download link is `href="#"` |
-| Embeds (YouTube, Vimeo, Loom, Figma) | ⚠️ sanitizer allows sandboxed iframes; no insertion UI |
-| URL preview cards (with SSRF-safe server endpoint) | ❌ |
+| File attachment blocks | ✅ stores URL/name/size/type with real `download` link (legacy cards still render) |
+| Embeds (YouTube, Vimeo, Loom, Figma) ✅ insert modal converts URLs to official sandboxed embed URLs |
+| URL preview cards (with SSRF-safe server endpoint) ✅ adapter + Node example with DNS/IP/redirect guards (`docs/examples/`) |
 | Size/type validation, Laravel/S3 examples | ❌ |
 
 ## Phase 7 — Content blocks

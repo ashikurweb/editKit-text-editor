@@ -6,6 +6,7 @@
 import type { EditKitEditor } from '@editkit/core';
 import { Modal } from './Modal';
 import { icons } from './icons';
+import { UploadManager } from './UploadManager';
 
 interface StagedImage {
   id: string;
@@ -26,6 +27,7 @@ export class ImageModal extends Modal {
   private uploadInterval: ReturnType<typeof setInterval> | null = null;
   private uploadCompletionTimeout: ReturnType<typeof setTimeout> | null = null;
   private focusTimeout: ReturnType<typeof setTimeout> | null = null;
+  private uploadController: AbortController | null = null;
 
   constructor(editor: EditKitEditor) {
     super(editor, {
@@ -289,8 +291,66 @@ export class ImageModal extends Modal {
     this.bodyEl.appendChild(actionCenter);
   }
 
+  private async _startRealUpload(btn: HTMLElement, bar: HTMLElement | null, text: HTMLElement | null): Promise<void> {
+    this.isUploading = true;
+    btn.classList.add('editkit-img-upload-btn--loading');
+    const manager = new UploadManager(this.editor);
+    const controller = new AbortController();
+    this.uploadController = controller;
+
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'editkit-img-upload-cancel';
+    cancel.textContent = 'Cancel';
+    btn.parentNode?.appendChild(cancel);
+    const onCancel = () => controller.abort();
+    cancel.addEventListener('click', onCancel);
+
+    try {
+      for (const item of this.stagedImages) {
+        if (controller.signal.aborted) break;
+        const result = await manager.upload(item.file, percent => {
+          if (bar) bar.style.width = `${percent}%`;
+          if (text) text.textContent = `Uploading ${Math.round(percent)}%`;
+        }, controller.signal);
+        this._handleInsertImage(result.url, item.alt || result.name || item.name);
+      }
+      this.isUploading = false;
+      this.stagedImages = [];
+      this.hide();
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        const message = document.createElement('div');
+        message.className = 'editkit-img-upload-error';
+        message.setAttribute('role', 'alert');
+        message.textContent = error instanceof Error ? error.message : 'Upload failed';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'editkit-img-upload-retry';
+        retry.textContent = 'Retry';
+        retry.addEventListener('click', () => {
+          message.remove();
+          void this._startRealUpload(btn, bar, text);
+        });
+        message.appendChild(retry);
+        btn.parentNode?.appendChild(message);
+      }
+      this.isUploading = false;
+    } finally {
+      cancel.removeEventListener('click', onCancel);
+      cancel.remove();
+      this.uploadController = null;
+    }
+  }
+
   private _startUploadAnimation(btn: HTMLElement): void {
     if (this.isUploading || this.stagedImages.length === 0) return;
+    if (typeof this.editor.config.upload === 'function') {
+      const bar = btn.querySelector('.editkit-img-upload-bar') as HTMLElement | null;
+      const text = btn.querySelector('.editkit-img-upload-text') as HTMLElement | null;
+      void this._startRealUpload(btn, bar, text);
+      return;
+    }
     this.isUploading = true;
     btn.classList.add('editkit-img-upload-btn--loading');
 
@@ -323,7 +383,24 @@ export class ImageModal extends Modal {
   }
 
   private _stageFiles(files: File[]): void {
-    const valid = files.filter(f => f.type.startsWith('image/'));
+    const manager = new UploadManager(this.editor);
+    const rejected: string[] = [];
+    const valid = files.filter(file => {
+      if (!file.type.startsWith('image/')) return false;
+      const error = manager.validate(file);
+      if (error) {
+        rejected.push(error);
+        return false;
+      }
+      return true;
+    });
+    if (rejected.length) {
+      const message = document.createElement('div');
+      message.className = 'editkit-img-upload-error';
+      message.setAttribute('role', 'alert');
+      message.textContent = rejected.join(' ');
+      this.bodyEl.appendChild(message);
+    }
     if (valid.length === 0) return;
 
     let loaded = 0;
@@ -443,6 +520,7 @@ export class ImageModal extends Modal {
 
   override destroy(): void {
     if (this._isDestroyed) return;
+    this.uploadController?.abort();
     if (this.pasteHandler) {
       document.removeEventListener('paste', this.pasteHandler);
       this.pasteHandler = null;

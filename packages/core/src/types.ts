@@ -83,6 +83,10 @@ export interface EditKitConfig {
   historyDepth?: number;
   /** Custom extensions / plugins */
   extensions?: Extension[];
+  /** Optional async upload adapter for images and file attachments. */
+  upload?: UploadAdapter;
+  /** Optional async metadata adapter used by link preview blocks. */
+  linkPreview?: LinkPreviewAdapter;
   /** Custom toolbar items registered by caller */
   customToolbarItems?: CustomToolbarItem[];
   /** Callback on content change */
@@ -104,6 +108,33 @@ export interface EditorStats {
   paragraphs: number;
   readingTimeMinutes: number;
 }
+
+export interface UploadContext {
+  signal: AbortSignal;
+  onProgress(percent: number): void;
+}
+
+export interface UploadResult {
+  url: string;
+  name?: string;
+  size?: number;
+  mimeType?: string;
+}
+
+export interface UploadAdapter {
+  (file: File, context: UploadContext): Promise<UploadResult>;
+  accept?: string[];
+  maxSize?: number;
+}
+
+export interface LinkPreviewResult {
+  title: string;
+  description?: string;
+  image?: string;
+  siteName?: string;
+}
+
+export type LinkPreviewAdapter = (url: string) => Promise<LinkPreviewResult>;
 
 /** JSON representation of an editor document */
 export interface EditorJSON {

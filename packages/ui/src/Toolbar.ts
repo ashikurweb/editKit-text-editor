@@ -33,6 +33,10 @@ import { FindReplaceModal } from './FindReplaceModal';
 import { ShortcutModal } from './ShortcutModal';
 import { SlashMenu } from './SlashMenu';
 import { hydrateCodeBlocks } from './CodeBlockTools';
+import { UploadManager } from './UploadManager';
+import { EmbedModal } from './EmbedModal';
+import { LinkPreviewModal } from './LinkPreviewModal';
+import { showToast } from './Toast';
 import { createDetailsBlock, createTocBlock, refreshToc } from './Phase3Blocks';
 
 const TOOLBAR_DROPDOWN_OPEN_CLASS = 'editkit-tb-dropdown-wrap--open';
@@ -52,6 +56,8 @@ export interface ToolbarFeaturesConfig {
   direction?: boolean;
   lists?: boolean;
   image?: boolean;
+  embed?: boolean;
+  linkPreview?: boolean;
   table?: boolean;
   chart?: boolean;
   math?: boolean;
@@ -133,6 +139,9 @@ export class EditKitToolbar {
   private findModal: FindReplaceModal;
   private shortcutModal: ShortcutModal;
   private slashMenu: SlashMenu;
+  private uploadManager: UploadManager;
+  private embedModal: EmbedModal;
+  private linkPreviewModal: LinkPreviewModal;
   private statusBar: HTMLElement | null = null;
   private _fullscreenScroll: number = 0;
   private _phase3KeydownHandler?: (event: KeyboardEvent) => void;
@@ -181,6 +190,9 @@ export class EditKitToolbar {
     this.findModal = new FindReplaceModal(editor);
     this.shortcutModal = new ShortcutModal(editor);
     this.slashMenu = new SlashMenu(editor);
+    this.uploadManager = new UploadManager(editor);
+    this.embedModal = new EmbedModal(editor);
+    this.linkPreviewModal = new LinkPreviewModal(editor);
 
     TooltipManager.init();
 
@@ -244,6 +256,8 @@ export class EditKitToolbar {
     this.findModal.destroy();
     this.shortcutModal.destroy();
     this.slashMenu.destroy();
+    this.embedModal.destroy();
+    this.linkPreviewModal.destroy();
     this.statusBar?.remove();
     document.body.classList.remove('editkit-body--fullscreen');
     TooltipManager.release();
@@ -319,6 +333,7 @@ export class EditKitToolbar {
     const group6: HTMLElement[] = [];
     if (isEnabled('slash')) group6.push(this._createBtn('search', 'Insert block (/)', () => this.slashMenu.handleInput(), undefined, '/'));
     if (isEnabled('image')) group6.push(this._createImageButton());
+    if (isEnabled('embed')) group6.push(this._createBtn('embed', 'Insert embed', () => this.embedModal.show()));
     if (isEnabled('table')) group6.push(this._createTableGridDropdown());
     if (isEnabled('chart')) group6.push(this._createBtn('chart', 'Insert Chart', () => this._insertChart()));
     if (isEnabled('math')) group6.push(this._createMathDropdown());
@@ -342,6 +357,9 @@ export class EditKitToolbar {
 
     // Group 7: Secondary Utilities (View Preview, Select All, Clear All)
     const group7: HTMLElement[] = [];
+    if (isEnabled('linkPreview', false)) {
+      group7.push(this._createBtn('link', 'Insert link preview', () => this.linkPreviewModal.show()));
+    }
     if (isEnabled('find')) {
       group7.push(this._createBtn('search', 'Find and replace', () => this.findModal.show(), undefined, '⌘F'));
     }
@@ -1593,47 +1611,43 @@ export class EditKitToolbar {
   // ── Helper Insert Actions ──
 
   private _triggerFileUpload(): void {
+    const adapter = this.editor.config.upload;
     const input = document.createElement('input');
     input.type = 'file';
+    if (typeof adapter === 'function') {
+      input.accept = adapter.accept?.join(',') || '';
+      input.onchange = async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        const error = this.uploadManager.validate(file);
+        if (error) {
+          showToast(this.editor, { message: error, type: 'error' });
+          return;
+        }
+        const controller = new AbortController();
+        showToast(this.editor, { message: `Uploading ${file.name}...`, type: 'info' });
+        try {
+          const result = await this.uploadManager.upload(file, () => {}, controller.signal);
+          const card = this.uploadManager.createAttachment(result, file);
+          setRuntimeEditable(card, false);
+          this.editor.insertBlockNode(card);
+          showToast(this.editor, { message: `${file.name} uploaded`, type: 'success' });
+        } catch (uploadError) {
+          showToast(this.editor, {
+            message: uploadError instanceof Error ? uploadError.message : 'Upload failed',
+            type: 'error',
+          });
+        }
+      };
+      input.click();
+      return;
+    }
+
     input.onchange = () => {
       const file = input.files?.[0];
       if (!file) return;
-
-      const sizeStr = file.size > 1024 * 1024
-        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-        : `${Math.round(file.size / 1024)} KB`;
-
-      const card = document.createElement('div');
-      card.classList.add('editkit-file-card');
+      const card = this.uploadManager.createAttachment({ url: '#', name: file.name, size: file.size, mimeType: file.type }, file);
       setRuntimeEditable(card, false);
-
-      const icon = document.createElement('span');
-      icon.classList.add('editkit-file-card-icon');
-      icon.innerHTML = icons.paperclip;
-
-      const info = document.createElement('div');
-      info.classList.add('editkit-file-card-info');
-
-      const name = document.createElement('span');
-      name.classList.add('editkit-file-card-name');
-      name.textContent = file.name;
-
-      const size = document.createElement('span');
-      size.classList.add('editkit-file-card-size');
-      size.textContent = sizeStr;
-
-      const download = document.createElement('a');
-      download.classList.add('editkit-file-card-download');
-      download.href = '#';
-      download.title = 'Download';
-      download.textContent = '↓';
-
-      info.appendChild(name);
-      info.appendChild(size);
-      card.appendChild(icon);
-      card.appendChild(info);
-      card.appendChild(download);
-
       this.editor.insertBlockNode(card);
     };
     input.click();

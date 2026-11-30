@@ -354,6 +354,10 @@ The toolbar can enable a slash menu (`features.slash`), find & replace (`feature
 
 Select multiple cells by dragging or with Shift+Click/Shift+Arrow, then merge/split, duplicate rows or columns, clear cells or change padding from the table context menu (right-click or Shift+F10). Pasting tab- or spreadsheet-copied data fills cells from the caret and creates a table when no table is active. Wide tables scroll horizontally on small screens without changing the saved markup.
 
+### Uploads, embeds and link previews
+
+Pass an async `upload(file, { signal, onProgress })` adapter as an editor option to enable real uploads, image-progress UI and file attachments. `accept` and `maxSize` validate files before upload. Use `linkPreview: async url => ({ title, ... })` to enable preview cards, and `features.embed` / `features.linkPreview` to expose the insert controls. SSRF-safe server examples live in `docs/examples/`.
+
 ## Content safety
 
 EditKit is **secure by default**. All HTML that enters the editor is sanitized with an EditKit policy built on [DOMPurify](https://github.com/cure53/DOMPurify) before it touches the DOM. That covers `content`, `value`, `defaultValue`, `modelValue`, `setContent()`, clipboard paste, drag-and-drop, panel content and undo/redo snapshots.

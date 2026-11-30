@@ -9337,3 +9337,122 @@ body.editkit-row-resizing * {
     min-width: 560px;
   }
 }
+
+/* 34 — Media, uploads and embeds */
+.editkit-img-upload-cancel,
+.editkit-img-upload-retry {
+  padding: 8px 12px;
+  border: 1px solid var(--editkit-border);
+  border-radius: 8px;
+  background: var(--editkit-surface-hover);
+  color: var(--editkit-text);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.editkit-img-upload-error {
+  margin-top: 10px;
+  color: #f87171;
+  font-size: 12px;
+}
+
+.editkit-embed {
+  margin: 14px 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.editkit-embed iframe {
+  display: block;
+  width: 100%;
+  min-height: 320px;
+  border: 0;
+  background: #000;
+}
+
+.editkit-embed-label,
+.editkit-link-preview-input {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--editkit-text-muted);
+  font-size: 13px;
+}
+
+.editkit-link-preview-input,
+.editkit-embed-input {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--editkit-border);
+  border-radius: 8px;
+  background: var(--editkit-card-bg);
+  color: var(--editkit-text);
+  font: inherit;
+}
+
+.editkit-embed-error,
+.editkit-link-preview-error {
+  min-height: 18px;
+  margin: 8px 0;
+  color: #f87171;
+  font-size: 12px;
+}
+
+.editkit-embed-insert,
+.editkit-link-preview-insert {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--editkit-primary);
+  color: #fff;
+  cursor: pointer;
+}
+
+.editkit-link-preview-card {
+  display: flex;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--editkit-border);
+  border-radius: 12px;
+  background: var(--editkit-card-bg);
+}
+
+.editkit-link-preview-card img {
+  width: 120px;
+  height: 80px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.editkit-link-preview-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.editkit-link-preview-site {
+  color: var(--editkit-text-dim);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.editkit-link-preview-body a {
+  color: var(--editkit-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.editkit-image-figure {
+  margin: 12px 0;
+}
+
+.editkit-image-figure .editkit-image-caption {
+  color: var(--editkit-text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .editkit-link-preview-card { flex-direction: column; }
+  .editkit-link-preview-card img { width: 100%; }
+}

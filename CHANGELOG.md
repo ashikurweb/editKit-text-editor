@@ -48,6 +48,14 @@ All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@edit
 - TSV and spreadsheet-HTML paste fill cells from the caret, add rows/columns as needed and create a table when pasted outside one.
 - Responsive horizontal scrolling for wide tables on narrow screens without changing saved HTML.
 
+### Added (Phase 5 — media and files)
+
+- `upload` adapter on `EditKitConfig` with `accept`/`maxSize`, real progress, AbortController cancellation, retry and validation; clipboard/drop images and image-modal uploads use it, with the old data-URL behavior as a fallback.
+- File attachment cards now store URL, name, size and MIME type and use a real `download` link; legacy `href="#"` cards remain loadable.
+- Image controls: default aspect-ratio-locked resizing, transactional alignment and `<figure>/<figcaption>` captions.
+- Embed insert modal converting YouTube/Vimeo/Loom/Figma URLs to official sandboxed embed URLs.
+- `linkPreview` adapter, preview cards, and an SSRF-safe Node metadata example with DNS/IP, decimal/hex IP, redirect, timeout and 1 MB guards. Laravel and Express/S3 upload examples are in `docs/examples/`.
+
 ## 1.0.9 — 2026-08-29
 
 - Maintenance release.

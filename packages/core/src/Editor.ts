@@ -115,6 +115,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
   /** Extension & Plugin Manager */
   readonly extensionManager: ExtensionManager;
 
+  readonly config: Readonly<EditKitConfig>;
   private _config: EditKitConfig;
   private _history: HistoryManager;
   private _isComposing: boolean = false;
@@ -152,6 +153,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       ...config,
     };
 
+    this.config = this._config;
     this._sanitizer = resolveSanitizer(this._config.sanitize);
     this._codec = new DocumentCodec({
       document,
@@ -1283,14 +1285,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
         if (item.type.startsWith('image/')) {
           const file = item.getAsFile();
           if (file) {
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              const dataUrl = ev.target?.result as string;
-              if (dataUrl) {
-                this.commands.insertImage({ src: dataUrl, alt: 'Pasted image' });
-              }
-            };
-            reader.readAsDataURL(file);
+            this._insertUploadedImage(file, 'Pasted image');
             return;
           }
         }
@@ -1300,12 +1295,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     if (!data.items && data.files?.length) {
       const file = Array.from(data.files).find(f => f.type.startsWith('image/'));
       if (file) {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const dataUrl = ev.target?.result as string;
-          if (dataUrl) this.commands.insertImage({ src: dataUrl, alt: file.name || 'Dropped image' });
-        };
-        reader.readAsDataURL(file);
+        this._insertUploadedImage(file, file.name || 'Dropped image');
         return;
       }
     }
@@ -1625,6 +1615,28 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
    * Clean pasted/dropped HTML: security sanitization first, then EditKit's
    * normalization (theme colors, table dimensions, legacy attributes).
    */
+  private _insertUploadedImage(file: File, fallbackAlt: string): void {
+    const adapter = this._config.upload;
+    if (typeof adapter === 'function') {
+      const controller = new AbortController();
+      Promise.resolve(adapter(file, { signal: controller.signal, onProgress: () => {} }))
+        .then(result => {
+          if (this._isDestroyed) return;
+          this.commands.insertImage({ src: result.url, alt: result.name || fallbackAlt, title: result.name });
+        })
+        .catch(error => {
+          this.emit('contentError', { editor: this, message: 'Image upload failed', error });
+        });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = ev.target?.result as string;
+      if (dataUrl && !this._isDestroyed) this.commands.insertImage({ src: dataUrl, alt: fallbackAlt });
+    };
+    reader.readAsDataURL(file);
+  }
+
   private _parseSpreadsheetHTML(html: string): string[][] | null {
     const template = document.createElement('template');
     template.innerHTML = this.sanitize(html);
