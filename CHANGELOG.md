@@ -2,6 +2,15 @@
 
 All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@editkit/*` packages) are documented here. All packages share one version number.
 
+## 2.0.1
+
+### Added
+
+- **Content stylesheet** for pages that display saved EditKit HTML without the editor: `editkit-text-editor/content.css` (also `editkit-text-editor/content`) and `@editkit/ui/content.css`. It keeps the design tokens and every rule for saved content and drops the editor chrome (toolbar, menus, modals, pickers, resize handles): 67 KB / 10 KB gzip instead of 215 KB / 31 KB. It loads no remote fonts, so displaying content no longer requests Google Fonts.
+- `content.css` is generated from `editor.css` by `scripts/build-content-css.mjs` during the `@editkit/ui` build. `scripts/content-css.test.mjs` (part of `pnpm verify`) builds every kind of content through the editor's own commands and fails if any `editor.css` rule matching it is missing from `content.css`, so the two cannot drift.
+
+No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/styles` are the same as in 2.0.0.
+
 ## Unreleased
 
 ### Security

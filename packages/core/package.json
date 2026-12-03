@@ -1,6 +1,6 @@
 {
   "name": "@editkit/core",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Framework-agnostic text editor engine — lightweight, secure-by-default TypeScript rich text (WYSIWYG) editor core for JavaScript, React, Vue, Svelte and Angular. Alternative to ProseMirror, Quill, Lexical and Slate.",
   "type": "module",
   "main": "./dist/index.cjs",

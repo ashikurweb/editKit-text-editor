@@ -1,6 +1,6 @@
 {
   "name": "@editkit/export",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Optional import/export package for EditKit: Markdown, clean/email HTML, plain text, JSON, DOCX and PDF adapters.",
   "type": "module",
   "main": "./dist/index.cjs",

@@ -49,6 +49,10 @@ for (const file of [
   '../types/styles.d.ts',
   '../packages/ui/src/styles/editor.css',
   '../packages/ui/src/styles/editor.d.ts',
+  '../src/content.css',
+  '../types/content.d.ts',
+  '../packages/ui/src/styles/content.css',
+  '../packages/ui/src/styles/content.d.ts',
 ]) {
   await readFile(new URL(file, import.meta.url), 'utf8');
 }

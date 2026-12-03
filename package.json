@@ -1,7 +1,7 @@
 {
   "name": "editkit-text-editor",
-  "version": "2.0.0",
-  "description": "Fast, XSS-safe TypeScript rich text (WYSIWYG) and Markdown editor for React, Vue, Svelte, Angular, Laravel & JavaScript — with tables, HTML source mode, toolbar, bubble menu and themes. Works with Next.js, Nuxt, SvelteKit & Inertia.js.",
+  "version": "2.0.1",
+  "description": "Text editor for React, Vue, Svelte, Angular, Laravel and JavaScript \u2014 a fast, customizable TypeScript rich text (WYSIWYG) editor npm package with tables, toolbar, bubble menu and themes. Works with Next.js, Nuxt, SvelteKit and Inertia.js.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -56,18 +56,28 @@
       "types": "./types/styles.d.ts",
       "default": "./src/styles.css"
     },
+    "./content": {
+      "types": "./types/content.d.ts",
+      "default": "./src/content.css"
+    },
+    "./content.css": {
+      "types": "./types/content.d.ts",
+      "default": "./src/content.css"
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "src/styles.css",
+    "src/content.css",
     "types",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
   ],
   "sideEffects": [
-    "./src/styles.css"
+    "./src/styles.css",
+    "./src/content.css"
   ],
   "publishConfig": {
     "access": "public"
@@ -127,7 +137,7 @@
     "test:hydration": "node --test scripts/content-hydration.test.mjs",
     "test:package": "node scripts/package-smoke.mjs",
     "typecheck": "tsc --noEmit --project tsconfig.json",
-    "verify": "pnpm typecheck && pnpm test:dropdown && pnpm build && pnpm test:hydration && pnpm test:engine && pnpm test:phase3 && pnpm test:phase4 && pnpm test:ssrf && pnpm test:phase5 && pnpm test:phase6 && pnpm test:phase7 && pnpm test:export && pnpm test:security && pnpm test:package",
+    "verify": "pnpm typecheck && pnpm test:dropdown && pnpm build && pnpm test:content-css && pnpm test:hydration && pnpm test:engine && pnpm test:phase3 && pnpm test:phase4 && pnpm test:ssrf && pnpm test:phase5 && pnpm test:phase6 && pnpm test:phase7 && pnpm test:export && pnpm test:security && pnpm test:package",
     "playground": "pnpm --filter @editkit/playground dev",
     "clean": "turbo run clean",
     "test:security": "node --test scripts/security.test.mjs",
@@ -138,7 +148,8 @@
     "test:phase5": "node --test scripts/phase5.test.mjs",
     "test:phase6": "node --test scripts/phase6.test.mjs",
     "test:phase7": "node --test scripts/phase7.test.mjs",
-    "test:export": "node --test scripts/export.test.mjs"
+    "test:export": "node --test scripts/export.test.mjs",
+    "test:content-css": "node --test scripts/content-css.test.mjs"
   },
   "dependencies": {
     "@editkit/core": "workspace:*",
