@@ -1,6 +1,6 @@
 {
   "name": "@editkit/ui",
-  "version": "1.0.9",
+  "version": "2.0.1",
   "description": "Text editor UI kit \u2014 toolbar, floating bubble menu, table menu, color picker and light/dark themes for the EditKit rich text (WYSIWYG) editor.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -25,12 +25,22 @@
     "./styles.css": {
       "types": "./src/styles/editor.d.ts",
       "default": "./src/styles/editor.css"
+    },
+    "./content": {
+      "types": "./src/styles/content.d.ts",
+      "default": "./src/styles/content.css"
+    },
+    "./content.css": {
+      "types": "./src/styles/content.d.ts",
+      "default": "./src/styles/content.css"
     }
   },
   "files": [
     "dist",
     "src/styles/editor.css",
     "src/styles/editor.d.ts",
+    "src/styles/content.css",
+    "src/styles/content.d.ts",
     "README.md",
     "LICENSE"
   ],
@@ -81,10 +91,11 @@
   "license": "MIT",
   "author": "Ashikur Rahman",
   "sideEffects": [
-    "./src/styles/editor.css"
+    "./src/styles/editor.css",
+    "./src/styles/content.css"
   ],
   "scripts": {
-    "build": "tsup src/index.ts src/lazy-highlight.ts --format esm,cjs --dts --sourcemap --clean --target es2022 --external @editkit/core",
+    "build": "node ../../scripts/build-content-css.mjs && tsup src/index.ts src/lazy-highlight.ts --format esm,cjs --dts --sourcemap --clean --target es2022 --external @editkit/core",
     "prepublishOnly": "node ../../scripts/ensure-pnpm-publish.mjs",
     "prepack": "pnpm build"
   },

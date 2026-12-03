@@ -1,6 +1,6 @@
 {
   "name": "@editkit/react",
-  "version": "1.0.9",
+  "version": "2.0.1",
   "description": "React text editor — rich text (WYSIWYG) editor component and hook for React and Next.js with tables, toolbar, bubble menu and color picker. TypeScript alternative to TipTap, Quill, Lexical and Slate.",
   "type": "module",
   "main": "./dist/index.cjs",

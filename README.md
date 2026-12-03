@@ -92,8 +92,9 @@ const editkit = createEditKit({
 | Vue 3 / Nuxt / Laravel Inertia Vue | `editkit-text-editor/vue` |
 | Svelte / SvelteKit | `editkit-text-editor/svelte` |
 | Default stylesheet | `editkit-text-editor/styles` |
+| Content stylesheet (display saved HTML, no editor) | `editkit-text-editor/content.css` |
 | Modular editor engine | `@editkit/core` |
-| Modular visual components and stylesheet | `@editkit/ui`, `@editkit/ui/styles` |
+| Modular visual components and stylesheet | `@editkit/ui`, `@editkit/ui/styles`, `@editkit/ui/content.css` |
 
 The editor mounts DOM, so create it in a browser/client lifecycle. Package entry points can be imported by SSR builds, but mounting must wait until the browser is available.
 
@@ -450,6 +451,24 @@ The core editor (content loading, editing commands, paste, undo/redo) works unde
 - React, Vue, and Svelte integrations perform their own unmount cleanup.
 - `editor.getHTML()` returns HTML, `getText()` returns plain text, and `getJSON()` returns EditKit's document representation.
 - Controlled framework values should be updated through their documented binding (`value`, `v-model`, or the Svelte action options).
+
+## Display saved content
+
+Pages that only show saved EditKit HTML (a blog post, a product page) do not need the editor. Import the content stylesheet instead of the full one and render the HTML statically:
+
+```ts
+import 'editkit-text-editor/content.css';
+```
+
+```html
+<div data-editkit-theme="light">
+  <div class="editkit-content"><!-- saved, sanitized HTML --></div>
+</div>
+```
+
+`content.css` holds the design tokens and every rule for saved content (typography, tables, task lists, panels, math, code and the content blocks) and nothing for the editor's toolbar, menus, modals or pickers. It is about a third of `styles` (10 KB gzip instead of 31 KB) and does not load the Google Fonts the editor's font picker uses, so it adds no third-party request. Set `data-editkit-theme="light"` or `"dark"` on an ancestor to choose the palette; content then looks as it did in the editor.
+
+`content.css` is generated from the editor stylesheet at build time (`scripts/build-content-css.mjs`), and a test checks that every editor rule matching saved content is kept. Sanitize the HTML before rendering it (see [Content safety](#content-safety)).
 
 ## Modular installation
 
