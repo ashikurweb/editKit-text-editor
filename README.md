@@ -21,7 +21,7 @@
 
 ## Overview
 
-`editkit-text-editor` is an open-source TypeScript rich text and WYSIWYG editor npm package for React, Next.js, Vue 3, Nuxt, Svelte, SvelteKit, Angular, Laravel, and vanilla JavaScript. It includes a complete customizable UI, interactive tables, image tools, an HTML editor output API, and dark/light themes.
+`editkit-text-editor` is an open-source, XSS-safe TypeScript rich text (WYSIWYG) and Markdown editor npm package for React, Next.js, Vue 3, Nuxt, Svelte, SvelteKit, Angular, Laravel, and vanilla JavaScript. It includes a complete customizable UI, interactive tables, image tools, HTML source mode, built-in DOMPurify sanitization, and dark/light themes.
 
 The default factory and framework integrations mount the same maintained editor UI. Feature flags, CSS variables, commands, extensions, and custom toolbar items let an application customize it without maintaining a fork.
 
@@ -29,9 +29,11 @@ Official entry points cover React/Next.js, Vue/Nuxt, Svelte/SvelteKit, and vanil
 
 ## Rich text editor features
 
-- Complete WYSIWYG toolbar, selection bubble menu, document preview, and HTML output
+- Complete WYSIWYG toolbar, floating bubble menu, document preview, and HTML source editor
+- Built-in XSS sanitization powered by DOMPurify across initial content, paste, drop, and undo/redo
 - Interactive tables with row, column, cell, resize, and contextual-menu tools
 - Images, links, colors, lists, emoji, symbols, charts, math, panels, and content blocks
+- Markdown, clean HTML, email-safe HTML, plain text, DOCX, and PDF export via `@editkit/export`
 - TypeScript types, ESM and CommonJS builds, SSR-safe imports, and responsive layouts
 - React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Angular, Laravel Vite, and vanilla JavaScript support
 - No third-party editor engine; the core editing engine and UI are maintained in this repository

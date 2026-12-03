@@ -26,9 +26,26 @@
   },
   "repository": {
     "type": "git",
-    "url": "git@github.com:ashikurweb/editKit-text-editor.git"
+    "url": "git+https://github.com/ashikurweb/editKit-text-editor.git",
+    "directory": "packages/export"
   },
+  "homepage": "https://github.com/ashikurweb/editKit-text-editor#readme",
+  "bugs": {
+    "url": "https://github.com/ashikurweb/editKit-text-editor/issues"
+  },
+  "keywords": [
+    "markdown",
+    "html to markdown",
+    "markdown to html",
+    "docx export",
+    "pdf export",
+    "email html",
+    "rich text export",
+    "editkit",
+    "@editkit/export"
+  ],
   "license": "MIT",
+  "author": "Ashikur Rahman",
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --clean --target es2022",
     "prepublishOnly": "node ../../scripts/ensure-pnpm-publish.mjs",
