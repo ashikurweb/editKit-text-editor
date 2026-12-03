@@ -27,6 +27,7 @@ assert.equal(
 const entries = [
   { esm: '../dist/index.js', cjs: '../dist/index.cjs', exports: ['EditKitEditor', 'createEditKit', 'createToolbar', 'BubbleMenu'] },
   { esm: '../dist/react.js', cjs: '../dist/react.cjs', exports: ['EditKitEditor', 'useEditKitEditor'] },
+  { esm: '../dist/react-viewer.js', cjs: '../dist/react-viewer.cjs', exports: ['EditKitContent'] },
   { esm: '../dist/vue.js', cjs: '../dist/vue.cjs', exports: ['EditKitEditor', 'useEditKitEditor'] },
   { esm: '../dist/svelte.js', cjs: '../dist/svelte.cjs', exports: ['editkit'] },
   { esm: '../packages/export/dist/index.js', cjs: '../packages/export/dist/index.cjs', exports: ['toMarkdown', 'fromMarkdown', 'toCleanHtml', 'toEmailHtml', 'toPlainText'] },
@@ -43,6 +44,9 @@ for (const entry of entries) {
 
 const reactEntry = await readFile(new URL('../dist/react.js', import.meta.url), 'utf8');
 assert.match(reactEntry, /^['"]use client['"];?/);
+
+const reactViewerEntry = await readFile(new URL('../dist/react-viewer.js', import.meta.url), 'utf8');
+assert.doesNotMatch(reactViewerEntry, /^['"]use client['"];?/);
 
 for (const file of [
   '../src/styles.css',

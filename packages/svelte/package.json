@@ -1,7 +1,7 @@
 {
   "name": "@editkit/svelte",
-  "version": "2.0.1",
-  "description": "Svelte text editor — rich text (WYSIWYG) editor action for Svelte 3, 4, 5 and SvelteKit with tables, toolbar, bubble menu and color picker.",
+  "version": "2.0.2",
+  "description": "Svelte 3/4/5 & SvelteKit rich text (WYSIWYG) editor action and bindings for EditKit — tables, slash commands, bubble menu, and light/dark themes.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

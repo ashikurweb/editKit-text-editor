@@ -1,7 +1,7 @@
 {
   "name": "@editkit/react",
-  "version": "2.0.1",
-  "description": "React text editor — rich text (WYSIWYG) editor component and hook for React and Next.js with tables, toolbar, bubble menu and color picker. TypeScript alternative to TipTap, Quill, Lexical and Slate.",
+  "version": "2.0.2",
+  "description": "React & Next.js rich text (WYSIWYG) editor component, hook, and RSC-safe content viewer — tables, slash commands, bubble menu, and light/dark themes. Lightweight alternative to TipTap, Lexical, and Quill.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -15,6 +15,16 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
+      }
+    },
+    "./viewer": {
+      "import": {
+        "types": "./dist/viewer.d.ts",
+        "default": "./dist/viewer.js"
+      },
+      "require": {
+        "types": "./dist/viewer.d.cts",
+        "default": "./dist/viewer.cjs"
       }
     }
   },
@@ -78,12 +88,15 @@
     "ckeditor alternative",
     "tinymce alternative",
     "editkit",
-    "editkit-text-editor"
+    "editkit-text-editor",
+    "react server components",
+    "rsc viewer",
+    "read only html viewer"
   ],
   "license": "MIT",
   "author": "Ashikur Rahman",
   "scripts": {
-    "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --clean --target es2022 --external @editkit/core --external @editkit/ui --external react --external react-dom",
+    "build": "tsup src/index.ts src/viewer.tsx --format esm,cjs --dts --sourcemap --clean --target es2022 --external @editkit/core --external @editkit/ui --external react --external react-dom",
     "prepublishOnly": "node ../../scripts/ensure-pnpm-publish.mjs",
     "prepack": "pnpm build"
   },

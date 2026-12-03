@@ -2,6 +2,17 @@
 
 All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@editkit/*` packages) are documented here. All packages share one version number.
 
+## 2.0.2
+
+### Added
+
+- **RSC-safe `EditKitContent` viewer** exported from `editkit-text-editor/react/viewer` and `@editkit/react/viewer`. It ships with no `'use client'` directive and zero `@editkit/core` runtime JS, pairing cleanly with `editkit-text-editor/content.css` (`@editkit/ui/content.css`) for Next.js Server Components and SSR storefronts.
+- **Package smoke coverage** verifying `EditKitContent` ESM/CJS exports and ensuring the viewer bundle stays free of `'use client'`.
+
+### Changed
+
+- Refined npm package descriptions and keywords across `editkit-text-editor` and `@editkit/*` packages for clearer framework, RSC, security, and feature discoverability.
+
 ## 2.0.1
 
 ### Added
