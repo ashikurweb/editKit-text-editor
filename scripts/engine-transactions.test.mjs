@@ -127,6 +127,26 @@ test('setContent preserves the caret when the document structure is unchanged', 
   editor.destroy();
 });
 
+test('setContent preserves the logical caret when inline structure changes', () => {
+  const editor = createEditor('<p>caret position</p>');
+  const text = editor.contentEl.querySelector('p').firstChild;
+  editor.contentEl.focus();
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  const range = document.createRange();
+  range.setStart(text, 5);
+  range.collapse(true);
+  selection.addRange(range);
+
+  editor.setContent('<p><strong>caret update</strong></p>', false);
+
+  const restored = window.getSelection();
+  assert.equal(restored.anchorNode.nodeType, Node.TEXT_NODE);
+  assert.equal(restored.anchorNode.textContent, 'caret update');
+  assert.equal(restored.anchorOffset, 5);
+  editor.destroy();
+});
+
 test('transact groups several mutations into one undo step', () => {
   const editor = createEditor();
   const paragraph = editor.contentEl.querySelector('p');

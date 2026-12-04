@@ -78,6 +78,34 @@ export function getNodeFromPath(root: Node, path: number[]): Node | null {
   return current;
 }
 
+/** Convert a DOM boundary into a logical text offset within the editor. */
+function getTextOffset(root: Node, node: Node, offset: number): number {
+  const range = document.createRange();
+  range.setStart(root, 0);
+  range.setEnd(node, offset);
+  return range.toString().length;
+}
+
+/** Resolve a logical text offset to a text-node boundary in the current DOM. */
+function getBoundaryAtTextOffset(root: Node, offset: number): { node: Node; offset: number } {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  let remaining = Math.max(0, offset);
+  let last: Node | null = null;
+
+  while (node) {
+    last = node;
+    const length = node.textContent?.length ?? 0;
+    if (remaining <= length) return { node, offset: remaining };
+    remaining -= length;
+    node = walker.nextNode();
+  }
+
+  return last
+    ? { node: last, offset: last.textContent?.length ?? 0 }
+    : { node: root, offset: 0 };
+}
+
 /** Closest block-level element between `node` and `root`. */
 export function findClosestBlock(node: Node, root: Node): HTMLElement | null {
   let current: Node | null = node;
@@ -129,6 +157,8 @@ export function captureSelection(root: HTMLElement): SavedSelection | null {
     anchorOffset: selection.anchorOffset,
     focusPath: getNodePath(root, selection.focusNode),
     focusOffset: selection.focusOffset,
+    anchorTextOffset: getTextOffset(root, selection.anchorNode, selection.anchorOffset),
+    focusTextOffset: getTextOffset(root, selection.focusNode, selection.focusOffset),
   };
 }
 
@@ -171,13 +201,19 @@ export function setSelection(
 export function restoreSelection(root: HTMLElement, saved: SavedSelection | null): void {
   if (!saved) return;
   try {
-    const anchor = getNodeFromPath(root, saved.anchorPath);
-    const focus = getNodeFromPath(root, saved.focusPath);
-    if (!anchor || !focus) return;
-
     const selection = window.getSelection();
     if (!selection) return;
 
+    if (saved.anchorTextOffset !== undefined && saved.focusTextOffset !== undefined) {
+      const anchor = getBoundaryAtTextOffset(root, saved.anchorTextOffset);
+      const focus = getBoundaryAtTextOffset(root, saved.focusTextOffset);
+      setSelection(selection, anchor.node, anchor.offset, focus.node, focus.offset);
+      return;
+    }
+
+    const anchor = getNodeFromPath(root, saved.anchorPath);
+    const focus = getNodeFromPath(root, saved.focusPath);
+    if (!anchor || !focus) return;
     const anchorOffset = Math.min(saved.anchorOffset, anchor.textContent?.length ?? 0);
     const focusOffset = Math.min(saved.focusOffset, focus.textContent?.length ?? 0);
     setSelection(selection, anchor, anchorOffset, focus, focusOffset);

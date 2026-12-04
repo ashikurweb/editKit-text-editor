@@ -164,6 +164,9 @@ export interface SavedSelection {
   anchorOffset: number;
   focusPath: number[];
   focusOffset: number;
+  /** Logical text offsets used when DOM paths change during a content update. */
+  anchorTextOffset?: number;
+  focusTextOffset?: number;
 }
 
 /** History entry — snapshot of editor state */

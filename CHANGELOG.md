@@ -49,7 +49,7 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 ### Changed
 
 - **Backward text selections are preserved** when inline formatting and style commands rebuild the DOM range.
-- **Caret position is preserved** when `setContent()` replaces HTML without changing the document node structure.
+- **Caret position is preserved** when `setContent()` replaces HTML, including updates that change inline DOM structure; this also benefits controlled framework updates.
 - Formatting, link and `insertHTML` commands were rewritten with DOM/Range operations; no core command uses `document.execCommand` anymore. Emoji, symbol and file/signature inserts go through new transactional DOM commands.
 - Core command logic moved into small command, history and JSON modules without changing the public editor API.
 
