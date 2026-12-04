@@ -193,6 +193,42 @@ test('undo and redo restore a collapsed caret', () => {
   editor.destroy();
 });
 
+test('nested formatting toggles only the selected nested mark', () => {
+  const editor = createEditor('<p><strong>bold <em>nested</em></strong> tail</p>');
+  const nested = editor.contentEl.querySelector('em').firstChild;
+  editor.contentEl.focus();
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  const range = document.createRange();
+  range.selectNodeContents(nested.parentElement);
+  selection.addRange(range);
+
+  editor.commands.italic();
+
+  assert.equal(editor.getHTML(), '<p><strong>bold nested</strong> tail</p>');
+  assert.equal(selection.toString(), 'nested');
+  editor.destroy();
+});
+
+test('formatting a backward selection across blocks preserves content and direction', () => {
+  const editor = createEditor('<p>first block</p><p>second block</p>');
+  const first = editor.contentEl.querySelectorAll('p')[0].firstChild;
+  const second = editor.contentEl.querySelectorAll('p')[1].firstChild;
+  editor.contentEl.focus();
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.setBaseAndExtent(second, 6, first, 2);
+
+  editor.commands.bold();
+
+  assert.equal(editor.getHTML(), '<p>fi<strong>rst block</strong></p><p><strong>second</strong> block</p>');
+  assert.equal(selection.toString(), 'rst blocksecond');
+  assert.equal(selection.anchorNode, editor.contentEl.querySelectorAll('p')[1]);
+  assert.equal(selection.focusNode, editor.contentEl.querySelectorAll('p')[0]);
+  assert.ok(selection.anchorOffset > selection.focusOffset, 'cross-block selection should remain backward');
+  editor.destroy();
+});
+
 test('transact groups several mutations into one undo step', () => {
   const editor = createEditor();
   const paragraph = editor.contentEl.querySelector('p');
