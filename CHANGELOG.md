@@ -52,6 +52,7 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 - **Caret position is preserved** when `setContent()` replaces HTML, including updates that change inline DOM structure; this also benefits controlled framework updates.
 - Undo and redo now restore the selection that existed before and after each transaction, including backward ranges and collapsed carets.
 - Vue `modelValue` synchronization now defers external updates during IME composition and the `useEditKitEditor()` composable watches controlled value changes.
+- List conversion now restores selections across multi-block and nested list structure changes; link, list, and table-cell formatting preserve backward ranges.
 - Formatting, link and `insertHTML` commands were rewritten with DOM/Range operations; no core command uses `document.execCommand` anymore. Emoji, symbol and file/signature inserts go through new transactional DOM commands.
 - Core command logic moved into small command, history and JSON modules without changing the public editor API.
 

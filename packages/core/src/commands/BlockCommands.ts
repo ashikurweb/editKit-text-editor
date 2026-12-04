@@ -84,6 +84,7 @@ export class BlockCommands {
     this.host.ensureFocus();
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0) return;
+    const savedSelection = captureSelection(this.host.contentEl);
     const anchorNode = selection.anchorNode;
 
     const existingList = this._findAncestor(anchorNode, listTag) as HTMLElement | null;
@@ -134,6 +135,7 @@ export class BlockCommands {
       }
     }
 
+    restoreSelection(this.host.contentEl, savedSelection);
     this.host.restoreFocus();
     this.host.commit();
   }
@@ -142,6 +144,7 @@ export class BlockCommands {
     this.host.ensureFocus();
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0) return;
+    const savedSelection = captureSelection(this.host.contentEl);
 
     const existingList = this._findAncestor(selection.anchorNode, 'UL');
     if (existingList?.classList.contains('editkit-task-list')) {
@@ -182,6 +185,7 @@ export class BlockCommands {
       }
     }
 
+    restoreSelection(this.host.contentEl, savedSelection);
     this.host.restoreFocus();
     this.host.commit();
   }
@@ -318,4 +322,3 @@ export class BlockCommands {
     return null;
   }
 }
-

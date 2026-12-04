@@ -245,6 +245,41 @@ test('link formatting preserves a backward selection', () => {
   editor.destroy();
 });
 
+test('list formatting preserves a backward multi-block selection', () => {
+  const editor = createEditor('<p>first item</p><p>second item</p>');
+  const paragraphs = editor.contentEl.querySelectorAll('p');
+  editor.contentEl.focus();
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.setBaseAndExtent(paragraphs[1].firstChild, 6, paragraphs[0].firstChild, 2);
+
+  editor.commands.bulletList();
+
+  assert.equal(editor.getHTML(), '<ul><li>first item</li><li>second item</li></ul>');
+  assert.equal(editor.contentEl.querySelectorAll('ul > li').length, 2);
+  assert.equal(selection.toString(), 'rst itemsecond');
+  assert.ok(selection.anchorOffset > selection.focusOffset, 'list conversion should preserve backward selection');
+  editor.destroy();
+});
+
+test('inline formatting preserves a backward selection across table cells', () => {
+  const editor = createEditor('<table><tbody><tr><td>first</td><td>second</td></tr></tbody></table>');
+  const cells = editor.contentEl.querySelectorAll('td');
+  const first = cells[0].firstChild;
+  const second = cells[1].firstChild;
+  editor.contentEl.focus();
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.setBaseAndExtent(second, 4, first, 1);
+
+  editor.commands.bold();
+
+  assert.equal(editor.getHTML(), '<table><tbody><tr><td>f<strong>irst</strong></td><td><strong>seco</strong>nd</td></tr></tbody></table>');
+  assert.equal(selection.toString(), 'irstseco');
+  assert.ok(selection.anchorNode !== selection.focusNode || selection.anchorOffset > selection.focusOffset);
+  editor.destroy();
+});
+
 test('transact groups several mutations into one undo step', () => {
   const editor = createEditor();
   const paragraph = editor.contentEl.querySelector('p');
