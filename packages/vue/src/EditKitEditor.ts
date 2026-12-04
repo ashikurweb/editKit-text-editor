@@ -101,6 +101,14 @@ export const EditKitEditor = defineComponent({
     const containerRef = ref<HTMLDivElement | null>(null);
     const editor = shallowRef<EditKitEditorCore | null>(null);
     const uiComponents: Array<{ destroy(): void }> = [];
+    let isComposing = false;
+    let pendingModelValue: string | undefined;
+
+    const applyModelValue = (value: string | undefined) => {
+      if (editor.value && value !== undefined && value !== editor.value.getHTML()) {
+        editor.value.setContent(value, false);
+      }
+    };
 
     onMounted(() => {
       if (!containerRef.value) return;
@@ -165,6 +173,18 @@ export const EditKitEditor = defineComponent({
 
       instance.mount(containerRef.value);
       editor.value = instance;
+
+      instance.contentEl.addEventListener('compositionstart', () => {
+        isComposing = true;
+      });
+      instance.contentEl.addEventListener('compositionend', () => {
+        isComposing = false;
+        if (pendingModelValue !== undefined) {
+          const value = pendingModelValue;
+          pendingModelValue = undefined;
+          queueMicrotask(() => applyModelValue(value));
+        }
+      });
     });
 
     onBeforeUnmount(() => {
@@ -181,10 +201,13 @@ export const EditKitEditor = defineComponent({
     watch(
       () => props.modelValue,
       (newVal) => {
-        if (editor.value && newVal !== undefined && newVal !== editor.value.getHTML()) {
-          editor.value.setContent(newVal, false);
+        if (isComposing) {
+          pendingModelValue = newVal;
+        } else {
+          applyModelValue(newVal);
         }
-      }
+      },
+      { flush: 'post' },
     );
 
     watch(

@@ -1,4 +1,4 @@
-import { shallowRef, onMounted, onBeforeUnmount, type ShallowRef, type Ref } from 'vue';
+import { shallowRef, onMounted, onBeforeUnmount, watch, type ShallowRef, type Ref } from 'vue';
 import { EditKitEditor, type EditKitConfig } from '@editkit/core';
 import {
   createToolbar,
@@ -94,6 +94,16 @@ export function useEditKitEditor(
       editor.value = null;
     }
   });
+
+  watch(
+    () => options.modelValue,
+    (newValue) => {
+      if (editor.value && newValue !== undefined && newValue !== editor.value.getHTML()) {
+        editor.value.setContent(newValue, false);
+      }
+    },
+    { flush: 'post' },
+  );
 
   return {
     editor,

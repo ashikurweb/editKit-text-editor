@@ -72,3 +72,40 @@ test('Vue controlled modelValue update preserves the caret', async () => {
   app.unmount();
   host.remove();
 });
+
+test('Vue defers external model updates during IME composition', async () => {
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  const model = ref('<p>local</p>');
+  const componentRef = ref(null);
+
+  const app = createApp({
+    setup() {
+      return () => h(EditKitEditor, {
+        ref: componentRef,
+        modelValue: model.value,
+        'onUpdate:modelValue': value => { model.value = value; },
+        showToolbar: false,
+        bubbleMenu: false,
+        tableMenu: false,
+        imageMenu: false,
+      });
+    },
+  });
+  app.mount(host);
+  await nextTick();
+
+  const editor = componentRef.value.getEditor();
+  editor.contentEl.dispatchEvent(new window.CompositionEvent('compositionstart', { bubbles: true }));
+  model.value = '<p>external</p>';
+  await nextTick();
+  assert.equal(editor.getHTML(), '<p>local</p>');
+
+  editor.contentEl.dispatchEvent(new window.CompositionEvent('compositionend', { bubbles: true }));
+  await nextTick();
+  await new Promise(resolve => queueMicrotask(resolve));
+  assert.equal(editor.getHTML(), '<p>external</p>');
+
+  app.unmount();
+  host.remove();
+});
