@@ -1,7 +1,7 @@
 {
   "name": "@editkit/core",
-  "version": "2.0.2",
-  "description": "XSS-safe, framework-agnostic TypeScript rich text editor engine with DOMPurify sanitization, transactional undo/redo, JSON document AST, and zero framework dependencies.",
+  "version": "2.0.3",
+  "description": "XSS-safe, Trusted Types-compatible TypeScript rich text editor engine with DOMPurify sanitization, stable caret and selection restoration, transactional undo/redo, JSON document AST, and zero framework dependencies.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -31,7 +31,7 @@
     "url": "git+https://github.com/ashikurweb/editKit-text-editor.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/ashikurweb/editKit-text-editor#readme",
+  "homepage": "https://editkit-text-editor.vercel.app",
   "bugs": {
     "url": "https://github.com/ashikurweb/editKit-text-editor/issues"
   },

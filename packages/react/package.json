@@ -1,6 +1,6 @@
 {
   "name": "@editkit/react",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "React & Next.js rich text (WYSIWYG) editor component, hook, and RSC-safe content viewer — tables, slash commands, bubble menu, and light/dark themes. Lightweight alternative to TipTap, Lexical, and Quill.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -41,7 +41,7 @@
     "url": "git+https://github.com/ashikurweb/editKit-text-editor.git",
     "directory": "packages/react"
   },
-  "homepage": "https://github.com/ashikurweb/editKit-text-editor#readme",
+  "homepage": "https://editkit-text-editor.vercel.app",
   "bugs": {
     "url": "https://github.com/ashikurweb/editKit-text-editor/issues"
   },

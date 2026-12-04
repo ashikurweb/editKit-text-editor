@@ -1,7 +1,7 @@
 {
   "name": "editkit-text-editor",
-  "version": "2.0.2",
-  "description": "XSS-safe, framework-agnostic TypeScript rich text (WYSIWYG) editor for React, Next.js, Vue, Nuxt, Svelte, Angular, and Laravel — with slash commands, advanced tables, bubble menu, lightweight content.css, and RSC viewer.",
+  "version": "2.0.3",
+  "description": "XSS-safe, Trusted Types-compatible TypeScript rich text (WYSIWYG) editor for React, Next.js, Vue, Nuxt, Svelte, Angular, and Laravel — with stable caret/selection handling, slash commands, advanced tables, content.css, and RSC viewer.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -96,7 +96,7 @@
     "type": "git",
     "url": "git+https://github.com/ashikurweb/editKit-text-editor.git"
   },
-  "homepage": "https://github.com/ashikurweb/editKit-text-editor#readme",
+  "homepage": "https://editkit-text-editor.vercel.app",
   "bugs": {
     "url": "https://github.com/ashikurweb/editKit-text-editor/issues"
   },

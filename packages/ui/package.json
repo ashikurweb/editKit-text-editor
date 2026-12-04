@@ -1,7 +1,7 @@
 {
   "name": "@editkit/ui",
-  "version": "2.0.2",
-  "description": "EditKit rich text editor UI kit — modular toolbar, slash commands, bubble menu, table controls, find & replace, light/dark themes, and lightweight content.css for saved HTML.",
+  "version": "2.0.3",
+  "description": "Trusted Types-compatible EditKit rich text editor UI kit — modular toolbar, slash commands, bubble menu, table controls, find & replace, light/dark themes, and lightweight content.css for saved HTML.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -52,7 +52,7 @@
     "url": "git+https://github.com/ashikurweb/editKit-text-editor.git",
     "directory": "packages/ui"
   },
-  "homepage": "https://github.com/ashikurweb/editKit-text-editor#readme",
+  "homepage": "https://editkit-text-editor.vercel.app",
   "bugs": {
     "url": "https://github.com/ashikurweb/editKit-text-editor/issues"
   },

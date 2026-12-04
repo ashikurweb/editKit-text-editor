@@ -26,6 +26,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 ## Unreleased
 
+## 2.0.3 - 2026-12-05
+
 ### Security
 
 - **HTML is now sanitized by default** with a DOMPurify-based EditKit policy. This covers initial `content`, `setContent()`, `value` / `v-model` updates, clipboard paste, drag-and-drop, `insertPanel()` content and undo/redo snapshots. It blocks scripts, event handlers, unsafe URLs (`javascript:`, `data:` documents, SVG data images), CSS `url()` / `expression()`, mutation XSS, DOM clobbering and unsafe SVG. Iframes are kept only from YouTube, Vimeo, Loom and Figma, and always sandboxed.

@@ -1,6 +1,6 @@
 {
   "name": "@editkit/vue",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Vue 3 & Nuxt rich text (WYSIWYG) editor component and composable for EditKit — tables, slash commands, bubble menu, and light/dark themes.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -31,7 +31,7 @@
     "url": "git+https://github.com/ashikurweb/editKit-text-editor.git",
     "directory": "packages/vue"
   },
-  "homepage": "https://github.com/ashikurweb/editKit-text-editor#readme",
+  "homepage": "https://editkit-text-editor.vercel.app",
   "bugs": {
     "url": "https://github.com/ashikurweb/editKit-text-editor/issues"
   },

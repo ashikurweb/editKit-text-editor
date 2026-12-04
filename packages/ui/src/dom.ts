@@ -9,7 +9,9 @@ export function setTrustedIcon(element: Element, icon: string | undefined | null
   element.replaceChildren();
   if (!icon) return;
 
-  const parsed = new DOMParser().parseFromString(icon, 'image/svg+xml');
+  const Parser = element.ownerDocument.defaultView?.DOMParser;
+  if (!Parser) return;
+  const parsed = new Parser().parseFromString(icon, 'image/svg+xml');
   const root = parsed.documentElement;
   if (!root || root.nodeName.toLowerCase() === 'parsererror' || root.nodeName.toLowerCase() !== 'svg') {
     return;
@@ -20,7 +22,9 @@ export function setTrustedIcon(element: Element, icon: string | undefined | null
 export function appendTrustedIcon(element: Element, icon: string | undefined | null): void {
   if (!icon) return;
 
-  const parsed = new DOMParser().parseFromString(icon, 'image/svg+xml');
+  const Parser = element.ownerDocument.defaultView?.DOMParser;
+  if (!Parser) return;
+  const parsed = new Parser().parseFromString(icon, 'image/svg+xml');
   const root = parsed.documentElement;
   if (!root || root.nodeName.toLowerCase() === 'parsererror' || root.nodeName.toLowerCase() !== 'svg') {
     return;
