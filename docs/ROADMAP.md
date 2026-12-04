@@ -18,7 +18,7 @@ Goal: make selection, caret, history, framework synchronization, and secure UI r
 | :--- | :--- | :--- | :--- |
 | P0.1 | Fix backward text selection | Backward selections remain backward after formatting, deletion, replacement, paste, and keyboard shortcuts. Add regression tests. | Done |
 | P0.2 | Preserve cursor and caret position | Caret survives content updates, input events, formatting, hydration, and controlled value updates without visible jumps. | In progress |
-| P0.3 | Improve undo/redo selection restoration | Undo and redo restore both document content and the exact selection direction/range, including collapsed carets. | Backlog |
+| P0.3 | Improve undo/redo selection restoration | Undo and redo restore both document content and the exact selection direction/range, including collapsed carets. | In progress |
 | P0.4 | Improve Vue `v-model` synchronization | External model updates, editor-originated updates, rapid typing, and composition events do not loop, lose input, or reset selection. | Backlog |
 | P0.5 | Handle nested formatting and complex selections | Nested marks, partially selected blocks, multi-block selections, links, lists, tables, and mixed inline content behave consistently. | Backlog |
 | P0.6 | Add Trusted Types compatibility to UI components | UI icon and template rendering works with enforced Trusted Types without unsafe HTML assignment or CSP regressions. | Backlog |

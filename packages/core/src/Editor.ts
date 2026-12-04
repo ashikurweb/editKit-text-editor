@@ -357,6 +357,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
   setContent(html: string, emitUpdate: boolean = true): void {
     this._flushPendingHistory();
     const savedSelection = captureSelection(this.contentEl);
+    this._history.updateCurrentSelection(savedSelection);
     this._setContentHTML(html || '<p><br></p>');
     if (!this.contentEl.firstChild) this._setHTML(this.contentEl, '<p><br></p>');
     restoreSelection(this.contentEl, savedSelection);
@@ -403,6 +404,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     }
 
     this._flushPendingHistory();
+    this._history.updateCurrentSelection(captureSelection(this.contentEl));
     this._transactionDepth = 1;
     this._transactionSteps = 0;
     try {

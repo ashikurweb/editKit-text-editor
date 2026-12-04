@@ -37,6 +37,13 @@ export class HistoryManager {
     this._lastSaveTime = Date.now();
   }
 
+  /** Update the selection belonging to the current snapshot before a mutation. */
+  updateCurrentSelection(selection: HistoryEntry['selection']): void {
+    if (this.index >= 0 && this.stack[this.index]) {
+      this.stack[this.index].selection = selection;
+    }
+  }
+
   undo(): HistoryEntry | null {
     if (!this.canUndo()) return null;
     this.index--;

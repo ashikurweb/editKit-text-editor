@@ -147,6 +147,52 @@ test('setContent preserves the logical caret when inline structure changes', () 
   editor.destroy();
 });
 
+test('undo and redo restore backward selection direction', () => {
+  const editor = createEditor('<p>history text</p>');
+  const text = editor.contentEl.querySelector('p').firstChild;
+  selectBackward(text, 1, 8);
+  editor.commands.bold();
+
+  editor.commands.undo();
+
+  let selection = window.getSelection();
+  assert.equal(selection.toString(), 'istory ');
+  assert.ok(selection.anchorOffset > selection.focusOffset, 'undo should restore backward selection');
+
+  editor.commands.redo();
+
+  selection = window.getSelection();
+  assert.equal(selection.toString(), 'istory ');
+  assert.ok(selection.anchorOffset > selection.focusOffset, 'redo should restore backward selection');
+  editor.destroy();
+});
+
+test('undo and redo restore a collapsed caret', () => {
+  const editor = createEditor('<p>caret history</p>');
+  const text = editor.contentEl.querySelector('p').firstChild;
+  editor.contentEl.focus();
+  const selection = window.getSelection();
+  const range = document.createRange();
+  range.setStart(text, 5);
+  range.collapse(true);
+  selection.removeAllRanges();
+  selection.addRange(range);
+
+  editor.commands.insertText(' updated');
+  editor.commands.undo();
+
+  let restored = window.getSelection();
+  assert.equal(restored.isCollapsed, true);
+  assert.equal(restored.anchorOffset, 5);
+  assert.equal(restored.focusOffset, 5);
+
+  editor.commands.redo();
+  restored = window.getSelection();
+  assert.equal(restored.isCollapsed, true);
+  assert.equal(restored.anchorOffset, 13);
+  editor.destroy();
+});
+
 test('transact groups several mutations into one undo step', () => {
   const editor = createEditor();
   const paragraph = editor.contentEl.querySelector('p');
