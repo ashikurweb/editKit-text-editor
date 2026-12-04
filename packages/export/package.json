@@ -41,6 +41,9 @@
     "pdf export",
     "email html",
     "rich text export",
+    "editkit export",
+    "microsoft word paste",
+    "google docs paste",
     "editkit",
     "@editkit/export"
   ],
