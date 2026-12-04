@@ -356,8 +356,10 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
    */
   setContent(html: string, emitUpdate: boolean = true): void {
     this._flushPendingHistory();
+    const savedSelection = captureSelection(this.contentEl);
     this._setContentHTML(html || '<p><br></p>');
     if (!this.contentEl.firstChild) this._setHTML(this.contentEl, '<p><br></p>');
+    restoreSelection(this.contentEl, savedSelection);
     this.emit('contentSet', { editor: this });
     this._saveHistory();
     if (emitUpdate) this._emitUpdate();

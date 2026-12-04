@@ -4,6 +4,7 @@
 // ============================================================
 
 import type { CommandContext } from './CommandContext';
+import { isBackwardSelection, setSelection } from '../internal/dom';
 
 const INLINE_TAG_BY_FORMAT: Record<string, string> = {
   bold: 'STRONG',
@@ -29,12 +30,13 @@ export class InlineFormattingCommands {
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0) return;
 
+    const backward = isBackwardSelection(selection);
     const range = selection.getRangeAt(0);
 
     if (this.host.isWrappedIn(tagName)) {
-      this._unwrapSelection(tagName, range);
+      this._unwrapSelection(tagName, range, backward);
     } else if (!range.collapsed) {
-      this._wrapRange(tagName, range);
+      this._wrapRange(tagName, range, backward);
     } else {
       return;
     }
@@ -47,6 +49,7 @@ export class InlineFormattingCommands {
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return;
 
+    const backward = isBackwardSelection(selection);
     const range = selection.getRangeAt(0);
     const span = document.createElement('span');
     (span.style as any)[property] = value;
@@ -56,8 +59,12 @@ export class InlineFormattingCommands {
 
     const newRange = document.createRange();
     newRange.selectNodeContents(span);
-    selection.removeAllRanges();
-    selection.addRange(newRange);
+    if (backward) {
+      setSelection(selection, newRange.endContainer, newRange.endOffset, newRange.startContainer, newRange.startOffset);
+    } else {
+      selection.removeAllRanges();
+      selection.addRange(newRange);
+    }
 
     this.host.commit();
   }
@@ -116,7 +123,7 @@ export class InlineFormattingCommands {
   }
 
   /** Wrap every text segment in the range, so selections may cross blocks. */
-  private _wrapRange(tagName: string, range: Range): void {
+  private _wrapRange(tagName: string, range: Range, backward: boolean): void {
     const segments = this._selectedTextSegments(range);
     if (segments.length === 0) return;
 
@@ -133,11 +140,11 @@ export class InlineFormattingCommands {
       created.push(wrapper);
     }
 
-    this._selectRange(created);
+    this._selectRange(created, backward);
   }
 
   /** Unwrap target-tag ancestors that intersect the selection. */
-  private _unwrapSelection(tagName: string, range: Range): void {
+  private _unwrapSelection(tagName: string, range: Range, backward: boolean): void {
     const root = this.host.contentEl;
     const wrappers: HTMLElement[] = [];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
@@ -170,14 +177,14 @@ export class InlineFormattingCommands {
 
     const selection = window.getSelection();
     if (!selection) return;
-    const restored = document.createRange();
     const startNode = this._resolveBoundary(startAnchor, root);
     const endNode = this._resolveBoundary(endAnchor, root);
     if (!startNode || !endNode) return;
-    restored.setStart(startNode.node, startNode.offset);
-    restored.setEnd(endNode.node, endNode.offset);
-    selection.removeAllRanges();
-    selection.addRange(restored);
+    if (backward) {
+      setSelection(selection, endNode.node, endNode.offset, startNode.node, startNode.offset);
+    } else {
+      setSelection(selection, startNode.node, startNode.offset, endNode.node, endNode.offset);
+    }
   }
 
   private _resolveBoundary(range: Range, root: HTMLElement): { node: Node; offset: number } | null {
@@ -212,7 +219,7 @@ export class InlineFormattingCommands {
     return segments;
   }
 
-  private _selectRange(created: HTMLElement[]): void {
+  private _selectRange(created: HTMLElement[], backward: boolean): void {
     if (created.length === 0) return;
     const selection = window.getSelection();
     if (!selection) return;
@@ -220,8 +227,12 @@ export class InlineFormattingCommands {
     const range = document.createRange();
     range.setStartBefore(created[0]);
     range.setEndAfter(created[created.length - 1]);
-    selection.removeAllRanges();
-    selection.addRange(range);
+    if (backward) {
+      setSelection(selection, range.endContainer, range.endOffset, range.startContainer, range.startOffset);
+    } else {
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
   }
 
   private _hasAncestor(node: Node, tagName: string): boolean {

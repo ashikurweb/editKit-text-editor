@@ -39,6 +39,94 @@ function selectContents(editor, element) {
   selection.addRange(range);
 }
 
+function selectBackward(node, start, end) {
+  node.parentElement.closest('[contenteditable]')?.focus();
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.setBaseAndExtent(node, end, node, start);
+}
+
+function pasteText(editor, value) {
+  const event = new window.Event('paste', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'clipboardData', {
+    value: {
+      items: [],
+      files: [],
+      getData(type) { return type === 'text/plain' ? value : ''; },
+    },
+  });
+  editor.contentEl.dispatchEvent(event);
+}
+
+test('backward selections remain backward through inline formatting', () => {
+  const editor = createEditor('<p>backward text</p>');
+  const text = editor.contentEl.querySelector('p').firstChild;
+  selectBackward(text, 2, 10);
+
+  editor.commands.bold();
+
+  const selection = window.getSelection();
+  assert.equal(editor.getHTML().includes('<strong>ckward t</strong>'), true);
+  assert.equal(selection.anchorNode.nodeType, Node.ELEMENT_NODE);
+  assert.equal(selection.focusNode.nodeType, Node.ELEMENT_NODE);
+  assert.ok(selection.anchorOffset > selection.focusOffset, 'selection should remain backward');
+  assert.equal(selection.toString(), 'ckward t');
+  assert.equal(selection.anchorNode, editor.contentEl.querySelector('p'));
+  assert.equal(selection.focusNode, editor.contentEl.querySelector('p'));
+  editor.destroy();
+});
+
+test('backward selection replacement and paste replace the selected text', () => {
+  const replacement = createEditor('<p>replace this text</p>');
+  const replacementText = replacement.contentEl.querySelector('p').firstChild;
+  selectBackward(replacementText, 0, 7);
+  replacement.commands.insertText('new');
+  assert.equal(replacement.contentEl.textContent, 'new this text');
+  replacement.destroy();
+
+  const pasted = createEditor('<p>paste this text</p>');
+  const pastedText = pasted.contentEl.querySelector('p').firstChild;
+  selectBackward(pastedText, 0, 5);
+  pasteText(pasted, 'new');
+  assert.equal(pasted.contentEl.textContent, 'new this text');
+  pasted.destroy();
+});
+
+test('backward selection keyboard formatting keeps the selection direction', () => {
+  const editor = createEditor('<p>shortcut text</p>');
+  const text = editor.contentEl.querySelector('p').firstChild;
+  selectBackward(text, 0, 8);
+  editor.contentEl.dispatchEvent(new window.KeyboardEvent('keydown', {
+    key: 'b', ctrlKey: true, bubbles: true, cancelable: true,
+  }));
+
+  const selection = window.getSelection();
+  assert.ok(selection.anchorOffset > selection.focusOffset, 'shortcut should preserve backward selection');
+  assert.equal(editor.getHTML().includes('<strong>shortcut</strong>'), true);
+  editor.destroy();
+});
+
+test('setContent preserves the caret when the document structure is unchanged', () => {
+  const editor = createEditor('<p>caret position</p>');
+  const text = editor.contentEl.querySelector('p').firstChild;
+  editor.contentEl.focus();
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  const range = document.createRange();
+  range.setStart(text, 5);
+  range.collapse(true);
+  selection.addRange(range);
+
+  editor.setContent('<p>caret update</p>', false);
+
+  const restored = window.getSelection();
+  assert.equal(restored.anchorNode.nodeType, Node.TEXT_NODE);
+  assert.equal(restored.anchorNode.textContent, 'caret update');
+  assert.equal(restored.anchorOffset, 5);
+  assert.equal(restored.focusOffset, 5);
+  editor.destroy();
+});
+
 test('transact groups several mutations into one undo step', () => {
   const editor = createEditor();
   const paragraph = editor.contentEl.querySelector('p');

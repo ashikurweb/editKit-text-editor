@@ -132,6 +132,41 @@ export function captureSelection(root: HTMLElement): SavedSelection | null {
   };
 }
 
+/** Return true when the current selection is anchored after its focus. */
+export function isBackwardSelection(selection: Selection): boolean {
+  if (!selection.anchorNode || !selection.focusNode || selection.isCollapsed) return false;
+
+  const anchor = document.createRange();
+  anchor.setStart(selection.anchorNode, selection.anchorOffset);
+  anchor.collapse(true);
+  const focus = document.createRange();
+  focus.setStart(selection.focusNode, selection.focusOffset);
+  focus.collapse(true);
+
+  // START_TO_START is 0 in the DOM Range comparison constants.
+  return anchor.compareBoundaryPoints(0, focus) > 0;
+}
+
+/** Apply anchor/focus without normalizing a backward selection to forward order. */
+export function setSelection(
+  selection: Selection,
+  anchorNode: Node,
+  anchorOffset: number,
+  focusNode: Node,
+  focusOffset: number,
+): void {
+  if (typeof selection.setBaseAndExtent === 'function') {
+    selection.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
+    return;
+  }
+
+  const range = document.createRange();
+  range.setStart(anchorNode, anchorOffset);
+  range.setEnd(focusNode, focusOffset);
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
 /** Restore a selection created by `captureSelection`. */
 export function restoreSelection(root: HTMLElement, saved: SavedSelection | null): void {
   if (!saved) return;
@@ -143,14 +178,9 @@ export function restoreSelection(root: HTMLElement, saved: SavedSelection | null
     const selection = window.getSelection();
     if (!selection) return;
 
-    const range = document.createRange();
     const anchorOffset = Math.min(saved.anchorOffset, anchor.textContent?.length ?? 0);
     const focusOffset = Math.min(saved.focusOffset, focus.textContent?.length ?? 0);
-
-    range.setStart(anchor, anchorOffset);
-    range.setEnd(focus, focusOffset);
-    selection.removeAllRanges();
-    selection.addRange(range);
+    setSelection(selection, anchor, anchorOffset, focus, focusOffset);
   } catch {
     // Selection paths can become stale after external DOM changes.
   }
