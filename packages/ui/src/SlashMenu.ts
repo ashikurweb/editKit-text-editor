@@ -2,6 +2,7 @@ import { createChartBlock } from './ChartBlocks';
 import type { EditKitEditor } from '@editkit/core';
 import { markTransient, setRuntimeEditable } from './ContentHydration';
 import { icons } from './icons';
+import { setTrustedIcon } from './dom';
 
 export interface SlashMenuItem {
   id: string;
@@ -276,7 +277,7 @@ export class SlashMenu {
       iconEl.classList.add('editkit-sm-item-icon');
       if (item.icon) {
         if (item.trustedIcon) {
-          iconEl.innerHTML = item.icon;
+          setTrustedIcon(iconEl, item.icon);
         } else {
           iconEl.textContent = item.icon;
         }

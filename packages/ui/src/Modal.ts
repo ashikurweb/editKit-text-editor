@@ -5,6 +5,7 @@
 
 import type { EditKitEditor } from '@editkit/core';
 import { icons } from './icons';
+import { setTrustedIcon } from './dom';
 
 export interface ModalOptions {
   title?: string;
@@ -67,7 +68,7 @@ export class Modal {
     this.closeBtn.classList.add('editkit-modal-close');
     this.closeBtn.setAttribute('title', 'Close (Esc)');
     this.closeBtn.setAttribute('aria-label', 'Close');
-    this.closeBtn.innerHTML = icons.close;
+    setTrustedIcon(this.closeBtn, icons.close);
     this.closeBtn.addEventListener('click', (e) => {
       e.preventDefault();
       this.hide();

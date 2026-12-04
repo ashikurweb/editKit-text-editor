@@ -7,6 +7,7 @@
 import type { EditKitEditor } from '@editkit/core';
 import { icons } from './icons';
 import { showToast } from './Toast';
+import { appendTrustedIcon, setTrustedIcon } from './dom';
 
 function normalizeLinkURL(value: string): string | null {
   const trimmed = value.trim();
@@ -75,9 +76,9 @@ export class LinkPopover {
     const displayUrl = url.replace(/^https?:\/\//i, '');
     const display = document.createElement('span');
     display.textContent = displayUrl;
-    linkPreview.innerHTML = icons.link;
+    appendTrustedIcon(linkPreview, icons.link);
     linkPreview.append(document.createTextNode(' '), display, document.createTextNode(' '));
-    linkPreview.insertAdjacentHTML('beforeend', icons.externalLink);
+    appendTrustedIcon(linkPreview, icons.externalLink);
     if (!safeURL) linkPreview.addEventListener('click', event => event.preventDefault());
 
     // Divider
@@ -114,7 +115,7 @@ export class LinkPopover {
     unlinkBtn.classList.add('editkit-link-action-btn', 'editkit-link-action-btn--unlink');
     unlinkBtn.setAttribute('title', 'Remove link');
     unlinkBtn.setAttribute('aria-label', 'Remove link');
-    unlinkBtn.innerHTML = icons.unlink || icons.trash;
+    setTrustedIcon(unlinkBtn, icons.unlink || icons.trash);
     unlinkBtn.addEventListener('mousedown', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -144,7 +145,7 @@ export class LinkPopover {
     applyBtn.classList.add('editkit-link-apply-btn');
     applyBtn.setAttribute('title', 'Apply Link (Enter)');
     applyBtn.setAttribute('aria-label', 'Apply Link');
-    applyBtn.innerHTML = icons.check;
+    setTrustedIcon(applyBtn, icons.check);
     applyBtn.addEventListener('mousedown', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -157,7 +158,7 @@ export class LinkPopover {
     cancelBtn.classList.add('editkit-link-cancel-btn');
     cancelBtn.setAttribute('title', 'Cancel (Esc)');
     cancelBtn.setAttribute('aria-label', 'Cancel');
-    cancelBtn.innerHTML = icons.close;
+    setTrustedIcon(cancelBtn, icons.close);
     cancelBtn.addEventListener('mousedown', (e) => {
       e.preventDefault();
       e.stopPropagation();

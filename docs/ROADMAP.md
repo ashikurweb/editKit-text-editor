@@ -21,7 +21,7 @@ Goal: make selection, caret, history, framework synchronization, and secure UI r
 | P0.3 | Improve undo/redo selection restoration | Undo and redo restore both document content and the exact selection direction/range, including collapsed carets. | Done |
 | P0.4 | Improve Vue `v-model` synchronization | External model updates, editor-originated updates, rapid typing, and composition events do not loop, lose input, or reset selection. | Done |
 | P0.5 | Handle nested formatting and complex selections | Nested marks, partially selected blocks, multi-block selections, links, lists, tables, and mixed inline content behave consistently. | Done |
-| P0.6 | Add Trusted Types compatibility to UI components | UI icon and template rendering works with enforced Trusted Types without unsafe HTML assignment or CSP regressions. | Backlog |
+| P0.6 | Add Trusted Types compatibility to UI components | UI icon and template rendering works with enforced Trusted Types without unsafe HTML assignment or CSP regressions. | In progress |
 
 P0 verification: core regression tests, Vue integration tests, Trusted Types browser test, and `pnpm verify`.
 
@@ -162,7 +162,7 @@ Goal: make the project easier to adopt, extend, test, and release.
 | mXSS, DOM clobbering, SVG vectors, `data:` URL restrictions | 🧪 |
 | Iframes limited to trusted hosts and sandboxed | 🧪 |
 | Trusted Types: core content + editing commands | 🧪 (verified in headless Chrome with enforced CSP) |
-| Trusted Types: `@editkit/ui` icon rendering | ❌ UI still assigns HTML strings |
+| Trusted Types: `@editkit/ui` icon rendering | 🧪 Static icon paths migrated; remaining composite templates are tracked in P0.6 |
 | Server-side sanitization guide (Node/jsdom, Laravel) | ✅ README |
 | HTML source editor sanitization | ❌ (source editor does not exist yet, Phase 3) |
 

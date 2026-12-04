@@ -7,6 +7,7 @@
 
 import type { EditKitEditor } from '@editkit/core';
 import { icons } from './icons';
+import { setTrustedIcon } from './dom';
 import { markTransient, setRuntimeEditable } from './ContentHydration';
 
 export interface CommandMenuItem {
@@ -562,7 +563,7 @@ export class ColumnBlockManager {
       btn.setAttribute('data-layout-id', l.id);
       btn.title = l.title;
       btn.setAttribute('aria-label', l.title);
-      btn.innerHTML = l.icon;
+      setTrustedIcon(btn, l.icon);
 
       btn.addEventListener('mousedown', (e) => {
         e.preventDefault();
@@ -980,7 +981,7 @@ export class ColumnBlockManager {
 
         const iconSpan = document.createElement('span');
         iconSpan.classList.add('editkit-bcm-item-icon');
-        iconSpan.innerHTML = it.icon;
+        setTrustedIcon(iconSpan, it.icon);
 
         const labelSpan = document.createElement('span');
         labelSpan.classList.add('editkit-bcm-item-label');

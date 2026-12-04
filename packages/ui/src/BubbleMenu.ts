@@ -5,6 +5,7 @@
 
 import type { EditKitEditor } from '@editkit/core';
 import { icons } from './icons';
+import { setTrustedIcon } from './dom';
 import { ColorPickerPopover } from './ColorPicker';
 import { LinkPopover } from './LinkPopover';
 import { TooltipManager } from './Tooltip';
@@ -106,7 +107,8 @@ export class BubbleMenu {
       b.classList.add('editkit-bubble-btn');
       b.setAttribute('data-editkit-tooltip', tooltip);
       b.setAttribute('aria-label', tooltip);
-      b.innerHTML = icons[iconKey] || iconKey;
+      if (icons[iconKey]) setTrustedIcon(b, icons[iconKey]);
+      else b.textContent = iconKey;
       b.addEventListener('mousedown', (e) => {
         e.preventDefault();
         action();
@@ -134,7 +136,7 @@ export class BubbleMenu {
     const minusBtn = document.createElement('button');
     minusBtn.type = 'button';
     minusBtn.classList.add('editkit-bubble-btn', 'editkit-bubble-btn--stepper');
-    minusBtn.innerHTML = icons.minus;
+    setTrustedIcon(minusBtn, icons.minus);
     minusBtn.setAttribute('title', 'Decrease font size');
     minusBtn.addEventListener('mousedown', (e) => {
       e.preventDefault();
@@ -149,7 +151,7 @@ export class BubbleMenu {
     const plusBtn = document.createElement('button');
     plusBtn.type = 'button';
     plusBtn.classList.add('editkit-bubble-btn', 'editkit-bubble-btn--stepper');
-    plusBtn.innerHTML = icons.plus;
+    setTrustedIcon(plusBtn, icons.plus);
     plusBtn.setAttribute('title', 'Increase font size');
     plusBtn.addEventListener('mousedown', (e) => {
       e.preventDefault();
@@ -204,7 +206,7 @@ export class BubbleMenu {
 
     const chevron = document.createElement('span');
     chevron.className = 'editkit-bubble-chevron';
-    chevron.innerHTML = icons.chevronDown;
+    setTrustedIcon(chevron, icons.chevronDown);
 
     trigger.appendChild(this.fontLabel);
     trigger.appendChild(chevron);

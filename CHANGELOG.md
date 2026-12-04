@@ -11,6 +11,8 @@ All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@edit
 
 ### Changed
 
+- **UI icon rendering is Trusted Types-compatible** for the migrated toolbar, menu, picker, modal and link-popover paths. Internal SVG icons are parsed as inert DOM nodes instead of being assigned through `innerHTML`; a regression test now exercises this under a blocked HTML sink.
+
 - Refined npm package descriptions and keywords across `editkit-text-editor` and `@editkit/*` packages for clearer framework, RSC, security, and feature discoverability.
 
 ## 2.0.1

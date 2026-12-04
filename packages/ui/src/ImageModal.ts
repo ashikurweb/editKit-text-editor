@@ -6,6 +6,7 @@
 import type { EditKitEditor } from '@editkit/core';
 import { Modal } from './Modal';
 import { icons } from './icons';
+import { setTrustedIcon } from './dom';
 import { UploadManager } from './UploadManager';
 
 interface StagedImage {
@@ -129,7 +130,7 @@ export class ImageModal extends Modal {
 
     const iconBadge = document.createElement('div');
     iconBadge.classList.add('editkit-img-icon-badge');
-    iconBadge.innerHTML = icons.image;
+    setTrustedIcon(iconBadge, icons.image);
 
     const title = document.createElement('h3');
     title.classList.add('editkit-img-dropzone-title');
@@ -228,7 +229,7 @@ export class ImageModal extends Modal {
         delBtn.type = 'button';
         delBtn.classList.add('editkit-img-staged-del');
         delBtn.setAttribute('title', 'Remove image');
-        delBtn.innerHTML = icons.trash;
+        setTrustedIcon(delBtn, icons.trash);
         delBtn.addEventListener('click', () => {
           if (!this.isUploading) {
             this.stagedImages = this.stagedImages.filter(x => x.id !== item.id);

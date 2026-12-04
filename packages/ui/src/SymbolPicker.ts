@@ -6,6 +6,7 @@
 
 import type { EditKitEditor } from '@editkit/core';
 import { icons } from './icons';
+import { setTrustedIcon } from './dom';
 
 export interface SymbolItem {
   char: string;
@@ -488,7 +489,7 @@ export class SymbolPicker {
 
     const searchIcon = document.createElement('span');
     searchIcon.classList.add('editkit-sym-search-icon');
-    searchIcon.innerHTML = icons.search || `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`;
+    setTrustedIcon(searchIcon, icons.search);
 
     this.searchInput = document.createElement('input');
     this.searchInput.type = 'text';
@@ -516,7 +517,7 @@ export class SymbolPicker {
     this.leftArrowBtn = document.createElement('button');
     this.leftArrowBtn.type = 'button';
     this.leftArrowBtn.classList.add('editkit-sym-nav-arrow', 'editkit-sym-nav-arrow--left');
-    this.leftArrowBtn.innerHTML = icons.chevronLeft || `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="15 18 9 12 15 6"></polyline></svg>`;
+    setTrustedIcon(this.leftArrowBtn, icons.chevronLeft);
     this.leftArrowBtn.title = 'Scroll left';
     this.leftArrowBtn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -527,7 +528,7 @@ export class SymbolPicker {
     this.rightArrowBtn = document.createElement('button');
     this.rightArrowBtn.type = 'button';
     this.rightArrowBtn.classList.add('editkit-sym-nav-arrow', 'editkit-sym-nav-arrow--right');
-    this.rightArrowBtn.innerHTML = icons.chevronRight || `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="9 18 15 12 9 6"></polyline></svg>`;
+    setTrustedIcon(this.rightArrowBtn, icons.chevronRight);
     this.rightArrowBtn.title = 'Scroll right';
     this.rightArrowBtn.addEventListener('click', (e) => {
       e.preventDefault();
