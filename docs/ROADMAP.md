@@ -17,10 +17,10 @@ Goal: make selection, caret, history, framework synchronization, and secure UI r
 | Order | Work item | Acceptance criteria | Status |
 | :--- | :--- | :--- | :--- |
 | P0.1 | Fix backward text selection | Backward selections remain backward after formatting, deletion, replacement, paste, and keyboard shortcuts. Add regression tests. | Done |
-| P0.2 | Preserve cursor and caret position | Caret survives content updates, input events, formatting, hydration, and controlled value updates without visible jumps. | In progress |
-| P0.3 | Improve undo/redo selection restoration | Undo and redo restore both document content and the exact selection direction/range, including collapsed carets. | In progress |
-| P0.4 | Improve Vue `v-model` synchronization | External model updates, editor-originated updates, rapid typing, and composition events do not loop, lose input, or reset selection. | In progress |
-| P0.5 | Handle nested formatting and complex selections | Nested marks, partially selected blocks, multi-block selections, links, lists, tables, and mixed inline content behave consistently. | Backlog |
+| P0.2 | Preserve cursor and caret position | Caret survives content updates, input events, formatting, hydration, and controlled value updates without visible jumps. | Done |
+| P0.3 | Improve undo/redo selection restoration | Undo and redo restore both document content and the exact selection direction/range, including collapsed carets. | Done |
+| P0.4 | Improve Vue `v-model` synchronization | External model updates, editor-originated updates, rapid typing, and composition events do not loop, lose input, or reset selection. | Done |
+| P0.5 | Handle nested formatting and complex selections | Nested marks, partially selected blocks, multi-block selections, links, lists, tables, and mixed inline content behave consistently. | Done |
 | P0.6 | Add Trusted Types compatibility to UI components | UI icon and template rendering works with enforced Trusted Types without unsafe HTML assignment or CSP regressions. | Backlog |
 
 P0 verification: core regression tests, Vue integration tests, Trusted Types browser test, and `pnpm verify`.
