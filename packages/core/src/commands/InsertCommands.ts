@@ -3,7 +3,13 @@
 // Images, links, math, panels and decorative dividers.
 // ============================================================
 
-import { escapeHTML, focusElementContents, normalizeSafeURL } from '../internal/dom';
+import {
+  escapeHTML,
+  focusElementContents,
+  isBackwardSelection,
+  normalizeSafeURL,
+  setSelection,
+} from '../internal/dom';
 import type { DividerOptions, PanelType } from '../types';
 import type { CommandContext } from './CommandContext';
 
@@ -64,6 +70,7 @@ export class InsertCommands {
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0) return;
 
+    const backward = isBackwardSelection(selection);
     const range = selection.getRangeAt(0);
     if (range.collapsed) {
       const anchor = document.createElement('a');
@@ -92,8 +99,12 @@ export class InsertCommands {
 
         const wrapped = document.createRange();
         wrapped.selectNodeContents(anchor);
-        selection.removeAllRanges();
-        selection.addRange(wrapped);
+        if (backward) {
+          setSelection(selection, wrapped.endContainer, wrapped.endOffset, wrapped.startContainer, wrapped.startOffset);
+        } else {
+          selection.removeAllRanges();
+          selection.addRange(wrapped);
+        }
       }
     }
 

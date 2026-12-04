@@ -229,6 +229,22 @@ test('formatting a backward selection across blocks preserves content and direct
   editor.destroy();
 });
 
+test('link formatting preserves a backward selection', () => {
+  const editor = createEditor('<p>link selection</p>');
+  const text = editor.contentEl.querySelector('p').firstChild;
+  editor.contentEl.focus();
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.setBaseAndExtent(text, 12, text, 1);
+
+  editor.commands.setLink({ url: 'https://example.com' });
+
+  assert.equal(editor.getHTML(), '<p>l<a href="https://example.com">ink selecti</a>on</p>');
+  assert.equal(selection.toString(), 'ink selecti');
+  assert.ok(selection.anchorOffset > selection.focusOffset, 'link selection should remain backward');
+  editor.destroy();
+});
+
 test('transact groups several mutations into one undo step', () => {
   const editor = createEditor();
   const paragraph = editor.contentEl.querySelector('p');
