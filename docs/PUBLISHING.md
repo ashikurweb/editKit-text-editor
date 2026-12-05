@@ -60,7 +60,7 @@ npm whoami
 ```
 *(This will print your logged-in username).*
 
-For an access-token release, configure the token for the npm registry before running the publish commands. Never commit the token or paste it into project files.
+For an access-token release, configure the token for the npm registry before running the publish commands. Never commit the token or paste it into project files. The local `publish:all` script intentionally does not enable npm provenance; provenance requires a supported CI provider such as GitHub Actions.
 
 ### Step 3: Run the build & typecheck
 ```bash
@@ -69,12 +69,12 @@ pnpm verify
 
 ### Step 4: Publish in dependency order
 ```bash
-pnpm --filter @editkit/core --filter @editkit/ui --filter @editkit/react --filter @editkit/vue --filter @editkit/svelte -r publish --access public
+pnpm publish:all
 pnpm publish --access public
 ```
 
 > [!TIP]
-> The first command publishes the scoped packages in dependency order. The second explicitly publishes the root `editkit-text-editor` package last. The private playground is never selected.
+> The first command publishes all packages under `packages/` in dependency order. The second explicitly publishes the root `editkit-text-editor` package last. The private playground is never selected.
 
 > [!IMPORTANT]
 > Always publish this workspace with `pnpm publish`, never plain `npm publish`. pnpm replaces internal `workspace:*` references with the release version before uploading; the repository blocks plain npm publishing to prevent an uninstallable release.
@@ -106,7 +106,7 @@ pnpm verify
 
 ### Step 3: Publish the new version
 ```bash
-pnpm --filter @editkit/core --filter @editkit/ui --filter @editkit/react --filter @editkit/vue --filter @editkit/svelte -r publish --access public
+pnpm publish:all
 pnpm publish --access public
 ```
 

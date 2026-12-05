@@ -167,7 +167,7 @@
     "test:yjs": "node --test scripts/yjs-adapter.test.mjs",
     "benchmark:prepare": "pnpm --filter @editkit/core build",
     "benchmark": "node scripts/benchmark.mjs",
-    "publish:all": "pnpm -r --filter './packages/*' publish --access public --no-git-checks --provenance",
+    "publish:all": "pnpm -r --filter './packages/*' publish --access public --no-git-checks",
     "test:vue": "node --test scripts/vue-integration.test.mjs",
     "test:trusted-types-ui": "node --test scripts/trusted-types-ui.test.mjs",
     "test:accessibility-ui": "node --test scripts/accessibility-ui.test.mjs",
