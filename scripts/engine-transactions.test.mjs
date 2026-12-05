@@ -22,7 +22,7 @@ Object.assign(globalThis, {
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 window.document.execCommand ??= () => false;
 
-const { EditKitEditor } = await import('../packages/core/dist/index.js');
+const { EditKitEditor, registerLocale } = await import('../packages/core/dist/index.js');
 
 function createEditor(content = '<p>alpha</p>', config = {}) {
   const editor = new EditKitEditor({ content, ...config });
@@ -100,6 +100,15 @@ test('locale API resolves Bengali defaults and instance overrides', () => {
   assert.equal(changedLocale, 'en');
   assert.equal(editor.t('editor.label'), 'Document editor');
   assert.equal(editor.t('missing.key', 'Fallback'), 'Fallback');
+  editor.destroy();
+});
+
+test('registered locales extend the built-in dictionary', () => {
+  registerLocale('fr', { 'editor.label': 'Éditeur de texte', 'editor.close': 'Fermer' });
+  const editor = createEditor('<p>bonjour</p>', { locale: 'fr-FR' });
+  assert.equal(editor.t('editor.label'), 'Éditeur de texte');
+  assert.equal(editor.t('editor.close'), 'Fermer');
+  assert.equal(editor.t('editor.words'), 'words');
   editor.destroy();
 });
 

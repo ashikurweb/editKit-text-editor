@@ -140,6 +140,18 @@ export const DEFAULT_TRANSLATIONS: Record<string, TranslationDictionary> = {
   },
 };
 
+const registeredTranslations: Record<string, TranslationDictionary> = {};
+
+/** Register or extend a locale for subsequent editor instances. */
+export function registerLocale(locale: string, dictionary: TranslationDictionary): void {
+  const key = locale.trim().toLowerCase();
+  if (!key) throw new Error('Locale code must not be empty');
+  registeredTranslations[key] = {
+    ...(registeredTranslations[key] ?? {}),
+    ...dictionary,
+  };
+}
+
 /** Resolve English defaults, a locale fallback, and instance overrides. */
 export function resolveTranslations(
   locale = 'en',
@@ -150,6 +162,7 @@ export function resolveTranslations(
   return {
     ...DEFAULT_TRANSLATIONS.en,
     ...(DEFAULT_TRANSLATIONS[normalized] ?? DEFAULT_TRANSLATIONS[language] ?? {}),
+    ...(registeredTranslations[normalized] ?? registeredTranslations[language] ?? {}),
     ...overrides,
   };
 }
