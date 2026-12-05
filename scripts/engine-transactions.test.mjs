@@ -22,7 +22,7 @@ Object.assign(globalThis, {
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 window.document.execCommand ??= () => false;
 
-const { EditKitEditor, registerLocale } = await import('../packages/core/dist/index.js');
+const { EditKitEditor, registerLocale, createCommentThread, findMentions } = await import('../packages/core/dist/index.js');
 
 function createEditor(content = '<p>alpha</p>', config = {}) {
   const editor = new EditKitEditor({ content, ...config });
@@ -110,6 +110,18 @@ test('registered locales extend the built-in dictionary', () => {
   assert.equal(editor.t('editor.close'), 'Fermer');
   assert.equal(editor.t('editor.words'), 'words');
   editor.destroy();
+});
+
+test('comment threads preserve anchors and detect unique mentions', () => {
+  assert.deepEqual(findMentions('Please review @ashik and @নূর, then ping @ashik.'), ['ashik', 'নূর']);
+  const thread = createCommentThread({
+    id: 'comment-1', authorId: 'author-1', body: 'Review this @ashik',
+    createdAt: '2026-12-05T00:00:00.000Z', resolved: false,
+    anchor: { path: [0, 0], from: 0, to: 6 },
+  });
+  assert.deepEqual(thread.mentions, ['@ashik']);
+  assert.deepEqual(thread.replies, []);
+  assert.deepEqual(thread.anchor, { path: [0, 0], from: 0, to: 6 });
 });
 
 test('getHTML avoids cloning a clean document', () => {
