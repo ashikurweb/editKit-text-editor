@@ -90,6 +90,10 @@ export class ColorPickerPopover {
   private onApplyCallback?: (color: string, mode: 'text' | 'background') => void;
   private onCloseCallback?: () => void;
 
+  private _t(key: string, fallback: string): string {
+    return this.editor.t?.(key, fallback) ?? fallback;
+  }
+
   constructor(
     editor: EditKitEditor,
     onApply?: (color: string, mode: 'text' | 'background') => void,
@@ -118,10 +122,15 @@ export class ColorPickerPopover {
     textTab.type = 'button';
     textTab.classList.add('editkit-color-tab');
     textTab.setAttribute('role', 'tab');
-    textTab.setAttribute('aria-label', 'Text color');
+    textTab.setAttribute('aria-label', this._t('color.text', 'Text') + ' color');
     textTab.setAttribute('aria-selected', String(this.currentMode === 'text'));
     if (this.currentMode === 'text') textTab.classList.add('editkit-color-tab--active');
-    textTab.innerHTML = `<span>Text</span> <span class="editkit-color-tab-pill">A</span>`;
+    const textLabel = document.createElement('span');
+    textLabel.textContent = this._t('color.text', 'Text');
+    const textPill = document.createElement('span');
+    textPill.className = 'editkit-color-tab-pill';
+    textPill.textContent = 'A';
+    textTab.append(textLabel, ' ', textPill);
     textTab.addEventListener('mousedown', (e) => {
       e.preventDefault();
       this.currentMode = 'text';
@@ -135,10 +144,12 @@ export class ColorPickerPopover {
     bgTab.type = 'button';
     bgTab.classList.add('editkit-color-tab');
     bgTab.setAttribute('role', 'tab');
-    bgTab.setAttribute('aria-label', 'Background color');
+    bgTab.setAttribute('aria-label', this._t('color.background', 'Background') + ' color');
     bgTab.setAttribute('aria-selected', String(this.currentMode === 'background'));
     if (this.currentMode === 'background') bgTab.classList.add('editkit-color-tab--active');
-    bgTab.innerHTML = `<span>Background</span>`;
+    const bgLabel = document.createElement('span');
+    bgLabel.textContent = this._t('color.background', 'Background');
+    bgTab.appendChild(bgLabel);
     bgTab.addEventListener('mousedown', (e) => {
       e.preventDefault();
       this.currentMode = 'background';
@@ -155,7 +166,7 @@ export class ColorPickerPopover {
     // ── 2. "Colours" Title ──
     const title = document.createElement('div');
     title.classList.add('editkit-color-section-title');
-    title.textContent = 'Colours';
+    title.textContent = this._t('color.colours', 'Colours');
     this.element.appendChild(title);
 
     // ── 3. Hex Input Bar with Preview Swatch ──
@@ -268,7 +279,7 @@ export class ColorPickerPopover {
     this.satValCanvas.classList.add('editkit-color-satval-canvas');
     this.satValCanvas.setAttribute('role', 'slider');
     this.satValCanvas.setAttribute('tabindex', '0');
-    this.satValCanvas.setAttribute('aria-label', 'Color saturation and brightness');
+    this.satValCanvas.setAttribute('aria-label', this._t('color.saturationBrightness', 'Color saturation and brightness'));
     this.satValCanvas.setAttribute('aria-valuemin', '0');
     this.satValCanvas.setAttribute('aria-valuemax', '100');
 
@@ -295,7 +306,7 @@ export class ColorPickerPopover {
     this.hueSlider.classList.add('editkit-color-hue-slider');
     this.hueSlider.setAttribute('role', 'slider');
     this.hueSlider.setAttribute('tabindex', '0');
-    this.hueSlider.setAttribute('aria-label', 'Color hue');
+    this.hueSlider.setAttribute('aria-label', this._t('color.hue', 'Color hue'));
     this.hueSlider.setAttribute('aria-valuemin', '0');
     this.hueSlider.setAttribute('aria-valuemax', '360');
 

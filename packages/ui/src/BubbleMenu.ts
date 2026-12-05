@@ -152,7 +152,7 @@ export class BubbleMenu {
     plusBtn.type = 'button';
     plusBtn.classList.add('editkit-bubble-btn', 'editkit-bubble-btn--stepper');
     setTrustedIcon(plusBtn, icons.plus);
-    plusBtn.setAttribute('title', 'Increase font size');
+    plusBtn.setAttribute('title', this.editor.t?.('toolbar.increaseFontSize', 'Increase font size') ?? 'Increase font size');
     plusBtn.addEventListener('mousedown', (e) => {
       e.preventDefault();
       this.editor.commands.increaseFontSize();
@@ -197,8 +197,9 @@ export class BubbleMenu {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'editkit-bubble-pill-btn';
-    trigger.setAttribute('data-editkit-tooltip', 'Font family');
-    trigger.setAttribute('aria-label', 'Font family');
+    const fontFamilyLabel = this.editor.t?.('toolbar.fontFamily', 'Font family') ?? 'Font family';
+    trigger.setAttribute('data-editkit-tooltip', fontFamilyLabel);
+    trigger.setAttribute('aria-label', fontFamilyLabel);
 
     this.fontLabel = document.createElement('span');
     this.fontLabel.className = 'editkit-bubble-pill-text';

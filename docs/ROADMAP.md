@@ -86,7 +86,7 @@ Goal: make UI language, locale behavior, direction, and dictionaries configurabl
 | Order | Work item | Acceptance criteria | Status |
 | :--- | :--- | :--- | :--- |
 | P5.1 | Build the i18n system | UI strings are keyed, overridable, and available through a documented locale API. | In progress |
-| P5.2 | Add Bengali, English, and extensible translations | Bengali and English ship first; additional locales can be registered without package changes. | Backlog |
+| P5.2 | Add Bengali, English, and extensible translations | Bengali and English ship first; additional locales can be registered without package changes. | In progress |
 | P5.3 | Add custom dictionary and locale configuration | Spelling/dictionary and formatting preferences can be supplied per editor instance. | Backlog |
 | P5.4 | Improve RTL and mixed-direction text | RTL blocks, mixed LTR/RTL text, selection, alignment, and toolbar state remain correct. | Backlog |
 
