@@ -25,6 +25,8 @@ function mergeValue(base: unknown, first: unknown, second: unknown): unknown {
   if (stableValue(first) === stableValue(base)) return second;
   if (stableValue(second) === stableValue(base) || stableValue(first) === stableValue(second)) return first;
   if (typeof base === 'string' && typeof first === 'string' && typeof second === 'string') {
+    if (first.includes(second)) return first;
+    if (second.includes(first)) return second;
     if (first.startsWith(base) && second.startsWith(base)) {
       const firstSuffix = first.slice(base.length);
       const secondSuffix = second.slice(base.length);
@@ -34,7 +36,16 @@ function mergeValue(base: unknown, first: unknown, second: unknown): unknown {
       if (secondSuffix.includes(firstSuffix)) return second;
       return `${base}${[firstSuffix, secondSuffix].sort().join('')}`;
     }
-    return first;
+    let prefixLength = 0;
+    while (prefixLength < first.length && prefixLength < second.length && first[prefixLength] === second[prefixLength]) prefixLength++;
+    let suffixLength = 0;
+    while (suffixLength < first.length - prefixLength && suffixLength < second.length - prefixLength
+      && first[first.length - suffixLength - 1] === second[second.length - suffixLength - 1]) suffixLength++;
+    const prefix = first.slice(0, prefixLength);
+    const suffix = suffixLength ? first.slice(first.length - suffixLength) : '';
+    const firstMiddle = first.slice(prefixLength, first.length - suffixLength || undefined);
+    const secondMiddle = second.slice(prefixLength, second.length - suffixLength || undefined);
+    return `${prefix}${[firstMiddle, secondMiddle].filter(Boolean).sort().join(' / ')}${suffix}`;
   }
   if (Array.isArray(base) && Array.isArray(first) && Array.isArray(second)) {
     const length = Math.max(base.length, first.length, second.length);

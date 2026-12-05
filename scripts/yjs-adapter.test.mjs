@@ -108,3 +108,24 @@ test('Yjs adapter merges concurrent disjoint text edits', () => {
   assert.equal(first.getDocument().content[0].content[0].text, 'base A B');
   assert.deepEqual(second.getDocument(), first.getDocument());
 });
+
+test('Yjs adapter preserves both overlapping text replacements deterministically', () => {
+  const first = new YjsCollaborationAdapter({ doc: new Y.Doc(), clientId: 'first' });
+  const second = new YjsCollaborationAdapter({ doc: new Y.Doc(), clientId: 'second' });
+  first.connect();
+  second.connect();
+  let initialUpdate;
+  first.onRemoteUpdate(update => { initialUpdate = update; });
+  first.setDocument({ type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'hello world' }] }] });
+  second.applyLocalUpdate(initialUpdate);
+  let firstUpdate;
+  let secondUpdate;
+  first.onRemoteUpdate(update => { firstUpdate = update; });
+  second.onRemoteUpdate(update => { secondUpdate = update; });
+  first.setDocument({ type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'hello brave world' }] }] });
+  second.setDocument({ type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'hello kind world' }] }] });
+  first.applyLocalUpdate(secondUpdate);
+  second.applyLocalUpdate(firstUpdate);
+  assert.equal(first.getDocument().content[0].content[0].text, 'hello brave / kind world');
+  assert.deepEqual(second.getDocument(), first.getDocument());
+});

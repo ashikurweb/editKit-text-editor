@@ -40,7 +40,8 @@ the provider's responsibility.
 
 ## Current merge boundary
 
-Disjoint edits to the same JSON tree and append-only text edits are merged
-deterministically. Simultaneous destructive edits to the same text span require
-an application review policy; EditKit preserves the provider boundary instead of
-silently claiming a semantic merge for those conflicts.
+Disjoint edits to the same JSON tree, append-only text edits, and overlapping
+text replacements are merged deterministically. For an overlapping replacement
+where no semantic winner exists, both changed segments are preserved with a
+` / ` ` separator so an application can review the result instead of silently
+losing one user's content.
