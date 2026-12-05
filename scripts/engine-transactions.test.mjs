@@ -23,7 +23,7 @@ Object.assign(globalThis, {
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 window.document.execCommand ??= () => false;
 
-const { EditKitEditor, registerLocale, CommentThreadStore, createCommentThread, findMentions, TrackChangeSet, VersionHistory, AutosaveController, OfflineSyncQueue } = await import('../packages/core/dist/index.js');
+const { EditKitEditor, registerLocale, CommentThreadStore, createCommentThread, findMentions, remapCommentAnchor, remapCommentThreads, TrackChangeSet, VersionHistory, AutosaveController, OfflineSyncQueue } = await import('../packages/core/dist/index.js');
 
 function createEditor(content = '<p>alpha</p>', config = {}) {
   const editor = new EditKitEditor({ content, ...config });
@@ -135,6 +135,16 @@ test('comment thread store supports replies, resolution, and defensive reads', (
   assert.equal(store.list({ resolved: false })[0].replies.length, 1);
   assert.equal(store.resolve('comment-store-1').resolved, true);
   assert.equal(store.list({ resolved: false }).length, 0);
+});
+
+test('comment anchors remap across insertions, deletions, and nested replies', () => {
+  const anchor = { path: [0, 0], from: 5, to: 10 };
+  assert.deepEqual(remapCommentAnchor(anchor, { path: [0, 0], from: 0, to: 0, insertedLength: 2 }), { path: [0, 0], from: 7, to: 12 });
+  assert.deepEqual(remapCommentAnchor(anchor, { path: [0, 0], from: 6, to: 9, insertedLength: 1 }), { path: [0, 0], from: 5, to: 8 });
+  const thread = createCommentThread({ id: 'remap-1', authorId: 'a', body: 'body', createdAt: '2026-12-05T00:00:00.000Z', resolved: false, anchor, replies: [{ id: 'reply', authorId: 'b', body: 'reply', createdAt: '2026-12-05T00:00:01.000Z', resolved: false, anchor }] });
+  const remapped = remapCommentThreads([thread], { path: [0, 0], from: 0, to: 0, insertedLength: 3 });
+  assert.deepEqual(remapped[0].anchor, { path: [0, 0], from: 8, to: 13 });
+  assert.deepEqual(remapped[0].replies[0].anchor, { path: [0, 0], from: 8, to: 13 });
 });
 
 test('track changes support pending, accept, reject, and serialization', () => {
