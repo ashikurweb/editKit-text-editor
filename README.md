@@ -243,7 +243,38 @@ import.meta.hot?.dispose(() => editkit?.destroy());
 | `tableMenu` | `boolean` | `true` | Mount contextual table controls |
 | `imageMenu` | `boolean` | `true` | Mount contextual image controls |
 
-Core options include `content`, `editable`, `theme`, `placeholder`, `autofocus`, default font settings, history depth, extensions, custom toolbar items, and lifecycle callbacks.
+Core options include `content`, `editable`, `theme`, `placeholder`, `autofocus`, default font settings, history depth, extensions, custom toolbar items, lifecycle callbacks, `locale`, and per-instance `translations`.
+
+### Localization
+
+English (`en`) and Bengali (`bn`) UI translations are built in. Regional tags such as `bn-BD` use the matching language fallback. Translation overrides are isolated to each editor instance:
+
+```ts
+const editor = createEditor({
+  element: '#editor',
+  locale: 'bn-BD',
+  translations: {
+    'editor.label': 'আমার ডকুমেন্ট এডিটর',
+    'toolbar.label': 'ডকুমেন্ট টুলবার',
+  },
+});
+
+editor.setLocale('en');
+editor.t('editor.label');
+```
+
+Applications can register a reusable locale dictionary before creating editors:
+
+```ts
+import { registerLocale } from '@editkit/core';
+
+registerLocale('fr', {
+  'editor.label': 'Éditeur de texte',
+  'editor.close': 'Fermer',
+});
+```
+
+`setLocale()` emits `localeChange`; the standard mounted toolbar refreshes automatically.
 
 ### Toolbar feature flags
 

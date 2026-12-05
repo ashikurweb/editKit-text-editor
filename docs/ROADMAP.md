@@ -85,7 +85,7 @@ Goal: make UI language, locale behavior, direction, and dictionaries configurabl
 
 | Order | Work item | Acceptance criteria | Status |
 | :--- | :--- | :--- | :--- |
-| P5.1 | Build the i18n system | UI strings are keyed, overridable, and available through a documented locale API. | In progress |
+| P5.1 | Build the i18n system | UI strings are keyed, overridable, and available through a documented locale API. | Complete |
 | P5.2 | Add Bengali, English, and extensible translations | Bengali and English ship first; additional locales can be registered without package changes. | In progress |
 | P5.3 | Add custom dictionary and locale configuration | Spelling/dictionary and formatting preferences can be supplied per editor instance. | In progress |
 | P5.4 | Improve RTL and mixed-direction text | RTL blocks, mixed LTR/RTL text, selection, alignment, and toolbar state remain correct. | Backlog |
@@ -228,7 +228,7 @@ Comments, mentions, version history, autosave, persistence adapters, real-time c
 | Item | Status |
 | :--- | :--- |
 | Multiple instances without shared state | ✅ (per-instance listeners; Toast is a shared singleton ⚠️) |
-| Locale / translations | ❌ UI strings are English literals |
+| Locale / translations | ⚠️ Core locale API, Bengali/English defaults, custom dictionaries, and translated primary UI are available; remaining block-content copy is still English |
 | WCAG 2.2 AA audit, keyboard navigation of all menus | ⚠️ |
 | Cross-browser (Chromium, Firefox, WebKit) and e2e tests | ❌ |
 | Benchmarks (init, typing latency, large docs, memory, bundle) | ⚠️ bundle size measured: core 16 KB gz + DOMPurify 12 KB gz |
