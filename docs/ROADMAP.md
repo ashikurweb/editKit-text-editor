@@ -73,7 +73,7 @@ Goal: meet WCAG 2.2 AA expectations for editing, menus, dialogs, and toolbar con
 | :--- | :--- | :--- | :--- |
 | P4.1 | Run WCAG 2.2 AA audit | Findings are documented, prioritized, and linked to fixes. | Backlog |
 | P4.2 | Implement modal focus trap/restoration | Focus enters dialogs correctly, remains contained, and returns to the invoking control. | In progress |
-| P4.3 | Complete keyboard navigation | Toolbar, menus, pickers, tables, dialogs, and blocks support predictable keyboard operation. | Backlog |
+| P4.3 | Complete keyboard navigation | Toolbar, menus, pickers, tables, dialogs, and blocks support predictable keyboard operation. | In progress |
 | P4.4 | Verify screen reader compatibility | Names, roles, states, announcements, and editing status are usable with major screen readers. | Backlog |
 | P4.5 | Improve ARIA and toolbar accessibility | Controls expose correct labels, states, relationships, and disabled/expanded status. | Backlog |
 | P4.6 | Fix contrast and color picker accessibility | Color choices meet contrast requirements and are not communicated by color alone. | Backlog |

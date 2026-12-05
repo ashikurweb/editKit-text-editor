@@ -4,9 +4,29 @@ import { JSDOM } from 'jsdom';
 
 const { window } = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
 const { document } = window;
-Object.assign(globalThis, { window, document, HTMLElement: window.HTMLElement });
+Object.assign(globalThis, {
+  window,
+  document,
+  HTMLElement: window.HTMLElement,
+  HTMLButtonElement: window.HTMLButtonElement,
+  Element: window.Element,
+  Node: window.Node,
+  NodeFilter: window.NodeFilter,
+  DocumentFragment: window.DocumentFragment,
+  MutationObserver: window.MutationObserver,
+  FileReader: window.FileReader,
+  requestAnimationFrame: callback => setTimeout(callback, 0),
+  cancelAnimationFrame: clearTimeout,
+});
+window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+window.document.execCommand ??= () => false;
+if (window.HTMLCanvasElement) {
+  window.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: () => () => {} });
+}
 
+const { EditKitEditor } = await import('../packages/core/dist/index.js');
 const { Modal } = await import('../packages/ui/dist/index.js');
+const { EditKitToolbar } = await import('../packages/ui/dist/index.js');
 
 function createEditorStub() {
   const root = document.createElement('div');
@@ -39,4 +59,27 @@ test('modal traps Tab focus and restores the opener', () => {
   modal.destroy();
   opener.remove();
   editor.root.remove();
+});
+
+test('toolbar dropdowns support arrow navigation and Escape', () => {
+  const editor = new EditKitEditor({ content: '<p>Text</p>' });
+  document.body.appendChild(editor.root);
+  const toolbar = new EditKitToolbar(editor, { features: { direction: true } });
+  document.body.appendChild(toolbar.element);
+  const wrap = toolbar.element.querySelector('.editkit-tb-dropdown-wrap:has([role="menu"])');
+  assert.ok(wrap);
+  const trigger = wrap.querySelector(':scope > button');
+  const items = wrap.querySelectorAll('[role="menu"] > [role="menuitem"]');
+  assert.equal(items.length, 3);
+
+  trigger.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+  assert.equal(document.activeElement, items[0]);
+  items[0].dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+  assert.equal(document.activeElement, items[1]);
+  items[1].dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  assert.equal(document.activeElement, trigger);
+  assert.equal(wrap.classList.contains('editkit-tb-dropdown-wrap--open'), false);
+
+  toolbar.destroy();
+  editor.destroy();
 });

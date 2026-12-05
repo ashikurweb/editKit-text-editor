@@ -238,6 +238,10 @@ export class EditKitToolbar {
     document.addEventListener('mousedown', outsideClick);
     this._unsubscribers.push(() => document.removeEventListener('mousedown', outsideClick));
 
+    const keyboardNavigation = (event: KeyboardEvent) => this._handleDropdownKeyboard(event);
+    this.element.addEventListener('keydown', keyboardNavigation);
+    this._unsubscribers.push(() => this.element.removeEventListener('keydown', keyboardNavigation));
+
     if (config.container) {
       config.container.appendChild(this.element);
     }
@@ -2044,6 +2048,49 @@ export class EditKitToolbar {
       });
       this.openDropdown = null;
     }
+  }
+
+  private _handleDropdownKeyboard(event: KeyboardEvent): void {
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    if (!target) return;
+
+    const trigger = target.closest<HTMLButtonElement>('.editkit-tb-dropdown-wrap > button');
+    const wrap = target.closest<HTMLElement>('.editkit-tb-dropdown-wrap');
+    if (trigger && wrap && target === trigger) {
+      if (!['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)) return;
+      event.preventDefault();
+      const wasOpen = wrap === this.openDropdown && wrap.classList.contains(TOOLBAR_DROPDOWN_OPEN_CLASS);
+      this._toggleDropdown(wrap);
+      if (!wasOpen) {
+        const items = this._getDropdownMenuItems(wrap);
+        if (items.length) items[event.key === 'ArrowUp' ? items.length - 1 : 0].focus();
+      }
+      return;
+    }
+
+    if (!this.openDropdown || !wrap || wrap !== this.openDropdown || !target.closest('[role="menu"]')) return;
+    const items = this._getDropdownMenuItems(wrap);
+    const index = items.indexOf(target as HTMLButtonElement);
+    if (index < 0) return;
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      items[(index + delta + items.length) % items.length].focus();
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      items[event.key === 'Home' ? 0 : items.length - 1].focus();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      const activeTrigger = wrap.querySelector<HTMLButtonElement>(':scope > button');
+      this._closeDropdown();
+      activeTrigger?.focus();
+    }
+  }
+
+  private _getDropdownMenuItems(wrap: HTMLElement): HTMLButtonElement[] {
+    return Array.from(wrap.querySelectorAll<HTMLButtonElement>('[role="menu"] > button[role="menuitem"]'))
+      .filter(item => !item.disabled && !item.hidden);
   }
 
   // ── Sync Active States ──
