@@ -90,6 +90,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Collaboration:** added serializable comment-thread/anchor types and Unicode-aware `findMentions()` detection for future inline comment UI and provider adapters.
 
+- **Collaboration:** added a serializable `TrackChangeSet` model for insertion, deletion, and formatting review states with accept/reject operations.
+
 - `@editkit/core` now depends on `dompurify` (MPL-2.0 OR Apache-2.0).
 - **Behavior change:** markup outside the policy (scripts, inline handlers, `position` styles, iframes from other hosts) is removed from loaded content. Pass `sanitize: false` to keep the previous trusted-HTML behavior, or extend the allowlists.
 - Paste and drop commit pending typing to history first, so undo removes only the pasted content.

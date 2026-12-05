@@ -9,6 +9,8 @@ export type { LocaleCode, TranslationDictionary } from './i18n';
 export type { CollaborationPresence, CollaborationProvider, CollaborationConfig } from './collaboration';
 export { createCommentThread, findMentions } from './comments';
 export type { CommentAnchor, InlineComment, CommentThread, MentionSuggestion } from './comments';
+export { TrackChangeSet } from './trackChanges';
+export type { TrackChangeKind, TrackChangeStatus, TrackChangeRange, TrackChange } from './trackChanges';
 export {
   sanitizeHTML,
   createSanitizer,

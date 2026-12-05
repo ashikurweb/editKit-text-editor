@@ -22,7 +22,7 @@ Object.assign(globalThis, {
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 window.document.execCommand ??= () => false;
 
-const { EditKitEditor, registerLocale, createCommentThread, findMentions } = await import('../packages/core/dist/index.js');
+const { EditKitEditor, registerLocale, createCommentThread, findMentions, TrackChangeSet } = await import('../packages/core/dist/index.js');
 
 function createEditor(content = '<p>alpha</p>', config = {}) {
   const editor = new EditKitEditor({ content, ...config });
@@ -122,6 +122,17 @@ test('comment threads preserve anchors and detect unique mentions', () => {
   assert.deepEqual(thread.mentions, ['@ashik']);
   assert.deepEqual(thread.replies, []);
   assert.deepEqual(thread.anchor, { path: [0, 0], from: 0, to: 6 });
+});
+
+test('track changes support pending, accept, reject, and serialization', () => {
+  const changes = new TrackChangeSet();
+  changes.add({ id: 'change-1', kind: 'insert', authorId: 'author-1', createdAt: '2026-12-05T00:00:00.000Z', range: { path: [0, 0], from: 0, to: 5 }, after: 'Hello' });
+  changes.add({ id: 'change-2', kind: 'delete', authorId: 'author-2', createdAt: '2026-12-05T00:00:01.000Z', range: { path: [0, 0], from: 5, to: 10 }, before: ' world' });
+  assert.equal(changes.list('pending').length, 2);
+  assert.equal(changes.accept('change-1').status, 'accepted');
+  assert.equal(changes.reject('change-2').status, 'rejected');
+  assert.deepEqual(changes.toJSON().map(change => change.status), ['accepted', 'rejected']);
+  assert.throws(() => changes.accept('missing'), /Unknown track change/);
 });
 
 test('getHTML avoids cloning a clean document', () => {
