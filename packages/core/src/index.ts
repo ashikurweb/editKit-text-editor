@@ -11,6 +11,8 @@ export { createCommentThread, findMentions } from './comments';
 export type { CommentAnchor, InlineComment, CommentThread, MentionSuggestion } from './comments';
 export { TrackChangeSet } from './trackChanges';
 export type { TrackChangeKind, TrackChangeStatus, TrackChangeRange, TrackChange } from './trackChanges';
+export { VersionHistory } from './versionHistory';
+export type { DocumentVersion } from './versionHistory';
 export {
   sanitizeHTML,
   createSanitizer,

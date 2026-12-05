@@ -22,7 +22,7 @@ Object.assign(globalThis, {
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 window.document.execCommand ??= () => false;
 
-const { EditKitEditor, registerLocale, createCommentThread, findMentions, TrackChangeSet } = await import('../packages/core/dist/index.js');
+const { EditKitEditor, registerLocale, createCommentThread, findMentions, TrackChangeSet, VersionHistory } = await import('../packages/core/dist/index.js');
 
 function createEditor(content = '<p>alpha</p>', config = {}) {
   const editor = new EditKitEditor({ content, ...config });
@@ -133,6 +133,17 @@ test('track changes support pending, accept, reject, and serialization', () => {
   assert.equal(changes.reject('change-2').status, 'rejected');
   assert.deepEqual(changes.toJSON().map(change => change.status), ['accepted', 'rejected']);
   assert.throws(() => changes.accept('missing'), /Unknown track change/);
+});
+
+test('version history creates, lists, restores, and isolates document snapshots', () => {
+  const history = new VersionHistory();
+  const document = { type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'first' }] }] };
+  history.create(document, { id: 'v1', label: 'Initial', createdAt: '2026-12-05T00:00:00.000Z' });
+  document.content[0].content[0].text = 'mutated';
+  assert.equal(history.restore('v1').content[0].content[0].text, 'first');
+  assert.equal(history.list()[0].label, 'Initial');
+  assert.equal(history.remove('v1'), true);
+  assert.throws(() => history.restore('v1'), /Unknown document version/);
 });
 
 test('getHTML avoids cloning a clean document', () => {
