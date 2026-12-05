@@ -27,6 +27,7 @@ export class YjsCollaborationAdapter implements CollaborationProvider {
   private readonly remoteOrigin = {};
   private connected = false;
   private updateListeners = new Set<(update: string | Uint8Array) => void>();
+  private appliedUpdateListeners = new Set<(update: string | Uint8Array) => void>();
   private presenceListeners = new Set<(presence: CollaborationPresence[]) => void>();
   private presence: CollaborationPresence[] = [];
 
@@ -47,11 +48,17 @@ export class YjsCollaborationAdapter implements CollaborationProvider {
   applyLocalUpdate(update: string | Uint8Array): void {
     const encoded = typeof update === 'string' ? new TextEncoder().encode(update) : update;
     Y.applyUpdate(this.doc, encoded, this.remoteOrigin);
+    for (const listener of this.appliedUpdateListeners) listener(encoded);
   }
 
   onRemoteUpdate(callback: (update: string | Uint8Array) => void): () => void {
     this.updateListeners.add(callback);
     return () => this.updateListeners.delete(callback);
+  }
+
+  onAppliedUpdate(callback: (update: string | Uint8Array) => void): () => void {
+    this.appliedUpdateListeners.add(callback);
+    return () => this.appliedUpdateListeners.delete(callback);
   }
 
   onPresence(callback: (presence: CollaborationPresence[]) => void): () => void {
@@ -76,15 +83,27 @@ export class YjsCollaborationAdapter implements CollaborationProvider {
   }
 
   bind(editor: EditKitEditor): () => void {
-    const stopRemote = this.onRemoteUpdate(() => {
+    let applyingRemote = false;
+    const stopRemote = this.onAppliedUpdate(() => {
       const document = this.getDocument();
-      if (document) editor.setJSON(document);
+      if (document) {
+        applyingRemote = true;
+        try {
+          editor.setJSON(document);
+        } finally {
+          applyingRemote = false;
+        }
+      }
     });
-    const stopLocal = editor.on('update', () => this.setDocument(editor.getJSON()));
+    const syncLocal = () => {
+      if (!applyingRemote) this.setDocument(editor.getJSON());
+    };
+    const stopLocal = editor.on('update', syncLocal);
+    const stopContent = editor.on('contentSet', syncLocal);
     const initial = this.getDocument();
     if (initial) editor.setJSON(initial);
     else this.setDocument(editor.getJSON());
-    return () => { stopRemote(); stopLocal(); };
+    return () => { stopRemote(); stopLocal(); stopContent(); };
   }
 }
 

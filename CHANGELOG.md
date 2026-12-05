@@ -78,6 +78,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Internationalization:** automatic editor direction now uses plaintext bidi isolation, while explicit RTL/LTR block directions remain independent for mixed-direction documents.
 
+- **Collaboration:** the optional Yjs editor binding now applies remote document updates to bound editors without echoing them back into the transport loop, and synchronizes both content and update events from local editors.
+
 - **Internationalization:** the direction toolbar now exposes the active RTL/LTR/automatic state through `aria-current`.
 
 - **Collaboration:** added provider, presence, and session configuration interfaces as the public foundation for CRDT/Yjs adapters; no collaboration runtime is enabled yet.
