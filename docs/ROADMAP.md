@@ -96,7 +96,7 @@ Goal: add collaborative editing on top of stable transactions, persistence, and 
 
 | Order | Work item | Acceptance criteria | Status |
 | :--- | :--- | :--- | :--- |
-| P6.1 | Design CRDT collaboration architecture | Document shared state, transactions, conflict handling, awareness, persistence, and adapter boundaries. | Backlog |
+| P6.1 | Design CRDT collaboration architecture | Document shared state, transactions, conflict handling, awareness, persistence, and adapter boundaries. | In progress |
 | P6.2 | Add Yjs integration adapter | Yjs documents can load, update, serialize, and reconnect through a supported adapter API. | Backlog |
 | P6.3 | Add real-time collaborative editing | Concurrent local/remote edits converge without losing content or local selection. | Backlog |
 | P6.4 | Add remote cursors and user presence | Remote selections, names, colors, and presence states render accessibly and efficiently. | Backlog |

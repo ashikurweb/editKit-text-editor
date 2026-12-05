@@ -6,6 +6,7 @@ export { EditKitEditor, createEditor } from './Editor';
 export { EventEmitter } from './events';
 export { DEFAULT_TRANSLATIONS, registerLocale, resolveTranslations } from './i18n';
 export type { LocaleCode, TranslationDictionary } from './i18n';
+export type { CollaborationPresence, CollaborationProvider, CollaborationConfig } from './collaboration';
 export {
   sanitizeHTML,
   createSanitizer,
