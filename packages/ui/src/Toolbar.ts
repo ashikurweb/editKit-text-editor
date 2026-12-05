@@ -212,7 +212,7 @@ export class EditKitToolbar {
     this.element = document.createElement('div');
     this.element.classList.add('editkit-toolbar');
     this.element.setAttribute('role', 'toolbar');
-    this.element.setAttribute('aria-label', 'Editor formatting toolbar');
+    this.element.setAttribute('aria-label', this._t('toolbar.label', 'Editor formatting toolbar'));
     this.element.setAttribute('aria-orientation', 'horizontal');
 
     this._buildToolbar();
@@ -247,6 +247,10 @@ export class EditKitToolbar {
     if (config.container) {
       config.container.appendChild(this.element);
     }
+  }
+
+  private _t(key: string, fallback: string): string {
+    return this.editor.t?.(key, fallback) ?? fallback;
   }
 
   mount(container: HTMLElement): void {
@@ -564,8 +568,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-pill-btn');
-    trigger.setAttribute('data-editkit-tooltip', 'Text Style');
-    trigger.setAttribute('aria-label', 'Text Style');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.textStyle', 'Text Style'));
+    trigger.setAttribute('aria-label', this._t('toolbar.textStyle', 'Text Style'));
 
     const iconSpan = document.createElement('span');
     iconSpan.classList.add('editkit-tb-icon-sm');
@@ -573,7 +577,7 @@ export class EditKitToolbar {
 
     this.blockLabel = document.createElement('span');
     this.blockLabel.classList.add('editkit-tb-pill-text');
-    this.blockLabel.textContent = 'Normal';
+    this.blockLabel.textContent = this._t('toolbar.normal', 'Normal');
 
     const chevron = document.createElement('span');
     chevron.classList.add('editkit-tb-chevron');
@@ -642,8 +646,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-pill-btn', 'editkit-tb-pill-btn--font');
-    trigger.setAttribute('data-editkit-tooltip', 'Font Family');
-    trigger.setAttribute('aria-label', 'Font Family');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.fontFamily', 'Font Family'));
+    trigger.setAttribute('aria-label', this._t('toolbar.fontFamily', 'Font Family'));
 
     this.fontLabel = document.createElement('span');
     this.fontLabel.classList.add('editkit-tb-pill-text');
@@ -696,8 +700,8 @@ export class EditKitToolbar {
     const minus = document.createElement('button');
     minus.type = 'button';
     minus.classList.add('editkit-tb-stepper-btn');
-    minus.setAttribute('data-editkit-tooltip', 'Decrease Font Size');
-    minus.setAttribute('aria-label', 'Decrease Font Size');
+    minus.setAttribute('data-editkit-tooltip', this._t('toolbar.decreaseSize', 'Decrease Font Size'));
+    minus.setAttribute('aria-label', this._t('toolbar.decreaseSize', 'Decrease Font Size'));
     setTrustedIcon(minus, icons.minus);
     minus.addEventListener('mousedown', (e) => {
       e.preventDefault();
@@ -712,8 +716,8 @@ export class EditKitToolbar {
     const plus = document.createElement('button');
     plus.type = 'button';
     plus.classList.add('editkit-tb-stepper-btn');
-    plus.setAttribute('data-editkit-tooltip', 'Increase Font Size');
-    plus.setAttribute('aria-label', 'Increase Font Size');
+    plus.setAttribute('data-editkit-tooltip', this._t('toolbar.increaseSize', 'Increase Font Size'));
+    plus.setAttribute('aria-label', this._t('toolbar.increaseSize', 'Increase Font Size'));
     setTrustedIcon(plus, icons.plus);
     plus.addEventListener('mousedown', (e) => {
       e.preventDefault();
