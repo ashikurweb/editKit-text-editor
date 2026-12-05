@@ -36,10 +36,10 @@ const SAMPLE_CONTENT = `
 
 <h3>Interactive Task List</h3>
 <ul class="editkit-task-list">
-  <li class="editkit-task-item editkit-task-done"><input type="checkbox" checked class="editkit-task-checkbox"> <span>First-class table support with hover grid</span></li>
-  <li class="editkit-task-item editkit-task-done"><input type="checkbox" checked class="editkit-task-checkbox"> <span>Floating bubble toolbar on text selection</span></li>
-  <li class="editkit-task-item editkit-task-done"><input type="checkbox" checked class="editkit-task-checkbox"> <span>Interactive image resizer &amp; contextual toolbar</span></li>
-  <li class="editkit-task-item"><input type="checkbox" class="editkit-task-checkbox"> <span>Custom Plugin &amp; Extension architecture</span></li>
+  <li class="editkit-task-item editkit-task-done"><input type="checkbox" checked aria-label="First-class table support with hover grid" class="editkit-task-checkbox"> <span>First-class table support with hover grid</span></li>
+  <li class="editkit-task-item editkit-task-done"><input type="checkbox" checked aria-label="Floating bubble menu on text selection" class="editkit-task-checkbox"> <span>Floating bubble toolbar on text selection</span></li>
+  <li class="editkit-task-item editkit-task-done"><input type="checkbox" checked aria-label="Interactive image resizer" class="editkit-task-checkbox"> <span>Interactive image resizer &amp; contextual toolbar</span></li>
+  <li class="editkit-task-item"><input type="checkbox" aria-label="Custom plugin and extension architecture" class="editkit-task-checkbox"> <span>Custom Plugin &amp; Extension architecture</span></li>
 </ul>
 
 <div class="editkit-panel editkit-panel--success" data-panel-type="success">

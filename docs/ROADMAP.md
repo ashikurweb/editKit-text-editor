@@ -77,7 +77,7 @@ Goal: meet WCAG 2.2 AA expectations for editing, menus, dialogs, and toolbar con
 | P4.4 | Verify screen reader compatibility | Names, roles, states, announcements, and editing status are usable with major screen readers. | In progress |
 | P4.5 | Improve ARIA and toolbar accessibility | Controls expose correct labels, states, relationships, and disabled/expanded status. | In progress |
 | P4.6 | Fix contrast and color picker accessibility | Color choices meet contrast requirements and are not communicated by color alone. | In progress |
-| P4.7 | Add automated accessibility testing | Playwright accessibility checks run in CI for toolbar, menus, dialogs, and editor states. | Backlog |
+| P4.7 | Add automated accessibility testing | Playwright accessibility checks run in CI for toolbar, menus, dialogs, and editor states. | In progress |
 
 ### P5 — Medium: internationalization
 
