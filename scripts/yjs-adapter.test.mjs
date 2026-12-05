@@ -34,6 +34,15 @@ test('Yjs adapter exchanges document updates and preserves JSON', () => {
   disconnect();
 });
 
+test('Yjs adapter state can be persisted and restored into a new document', () => {
+  const source = new YjsCollaborationAdapter({ doc: new Y.Doc(), clientId: 'persisted' });
+  source.setDocument({ type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'restored' }] }] });
+  const persisted = Y.encodeStateAsUpdate(source.doc);
+  const restored = new YjsCollaborationAdapter({ doc: new Y.Doc(), clientId: 'restored' });
+  Y.applyUpdate(restored.doc, persisted);
+  assert.equal(restored.getDocument().content[0].content[0].text, 'restored');
+});
+
 test('Yjs adapter publishes presence snapshots', () => {
   const adapter = new YjsCollaborationAdapter({ clientId: 'presence-client' });
   let received = [];
