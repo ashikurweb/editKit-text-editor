@@ -93,3 +93,20 @@ export function createYjsCollaborationAdapter(
 ): YjsCollaborationAdapter {
   return new YjsCollaborationAdapter(config);
 }
+
+/** Connect two adapters through an in-memory transport for tests or local demos. */
+export function connectYjsAdapters(
+  first: YjsCollaborationAdapter,
+  second: YjsCollaborationAdapter,
+): () => void {
+  first.connect();
+  second.connect();
+  const stopFirst = first.onRemoteUpdate(update => second.applyLocalUpdate(update));
+  const stopSecond = second.onRemoteUpdate(update => first.applyLocalUpdate(update));
+  return () => {
+    stopFirst();
+    stopSecond();
+    first.disconnect();
+    second.disconnect();
+  };
+}
