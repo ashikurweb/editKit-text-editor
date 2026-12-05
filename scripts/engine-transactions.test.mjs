@@ -22,7 +22,7 @@ Object.assign(globalThis, {
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 window.document.execCommand ??= () => false;
 
-const { EditKitEditor, registerLocale, createCommentThread, findMentions, TrackChangeSet, VersionHistory, AutosaveController } = await import('../packages/core/dist/index.js');
+const { EditKitEditor, registerLocale, createCommentThread, findMentions, TrackChangeSet, VersionHistory, AutosaveController, OfflineSyncQueue } = await import('../packages/core/dist/index.js');
 
 function createEditor(content = '<p>alpha</p>', config = {}) {
   const editor = new EditKitEditor({ content, ...config });
@@ -171,6 +171,21 @@ test('autosave debounces, retries, flushes, and can be cancelled', async () => {
   assert.equal(saves.length, 1);
   autosave.dispose();
   cancelled.dispose();
+});
+
+test('offline sync queue preserves order and retains failed updates', async () => {
+  const queue = new OfflineSyncQueue({ idFactory: (() => { let n = 0; return () => `u-${++n}`; })(), now: () => '2026-12-05T00:00:00.000Z' });
+  queue.enqueue('first');
+  queue.enqueue(new Uint8Array([2]));
+  const delivered = [];
+  await assert.rejects(queue.drain(async update => {
+    delivered.push(update.id);
+    if (update.id === 'u-2') throw new Error('offline');
+  }), /offline/);
+  assert.deepEqual(delivered, ['u-1', 'u-2']);
+  assert.deepEqual(queue.list().map(update => update.id), ['u-2']);
+  assert.equal(await queue.drain(async update => delivered.push(update.id)), 1);
+  assert.equal(queue.size(), 0);
 });
 
 test('getHTML avoids cloning a clean document', () => {

@@ -96,6 +96,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Collaboration:** added `PersistenceAdapter` and `AutosaveController` with debouncing, retry, cancellation, flush, and error propagation hooks.
 
+- **Collaboration:** added ordered `OfflineSyncQueue` storage for offline updates, reconnect draining, serialization, and failed-delivery retention.
+
 - `@editkit/core` now depends on `dompurify` (MPL-2.0 OR Apache-2.0).
 - **Behavior change:** markup outside the policy (scripts, inline handlers, `position` styles, iframes from other hosts) is removed from loaded content. Pass `sanitize: false` to keep the previous trusted-HTML behavior, or extend the allowlists.
 - Paste and drop commit pending typing to history first, so undo removes only the pasted content.
