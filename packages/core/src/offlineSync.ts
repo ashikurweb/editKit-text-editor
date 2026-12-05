@@ -4,6 +4,11 @@ export interface PendingSyncUpdate {
   createdAt: string;
 }
 
+export interface OfflineSyncStorage {
+  load(): Promise<PendingSyncUpdate[]>;
+  save(updates: PendingSyncUpdate[]): Promise<void>;
+}
+
 export interface OfflineSyncQueueOptions {
   initial?: PendingSyncUpdate[];
   idFactory?: () => string;
@@ -32,6 +37,16 @@ export class OfflineSyncQueue {
   size(): number { return this.queue.length; }
   peek(): PendingSyncUpdate | null { return this.queue[0] ? { ...this.queue[0] } : null; }
   list(): PendingSyncUpdate[] { return this.queue.map(update => ({ ...update })); }
+
+  async restore(storage: OfflineSyncStorage): Promise<number> {
+    const updates = await storage.load();
+    this.queue.splice(0, this.queue.length, ...updates.map(update => ({ ...update })));
+    return this.queue.length;
+  }
+
+  async persist(storage: OfflineSyncStorage): Promise<void> {
+    await storage.save(this.toJSON());
+  }
 
   async drain(send: (update: PendingSyncUpdate) => Promise<void>): Promise<number> {
     if (this.draining) return this.draining;

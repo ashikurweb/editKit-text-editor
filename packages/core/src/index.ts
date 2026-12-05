@@ -16,7 +16,7 @@ export type { DocumentVersion } from './versionHistory';
 export { AutosaveController } from './persistence';
 export type { PersistenceAdapter, AutosaveOptions } from './persistence';
 export { OfflineSyncQueue } from './offlineSync';
-export type { PendingSyncUpdate, OfflineSyncQueueOptions } from './offlineSync';
+export type { PendingSyncUpdate, OfflineSyncQueueOptions, OfflineSyncStorage } from './offlineSync';
 export {
   sanitizeHTML,
   createSanitizer,

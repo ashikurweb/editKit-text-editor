@@ -102,6 +102,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Roadmap:** marked P6.4–P6.7 complete after adding tested presence, comment-anchor, review-decision, and version-history contracts.
 
+- **Collaboration:** `OfflineSyncQueue` now supports durable `persist(storage)` and `restore(storage)` adapters for ordered offline updates.
+
 - **Internationalization:** the direction toolbar now exposes the active RTL/LTR/automatic state through `aria-current`.
 
 - **Collaboration:** added provider, presence, and session configuration interfaces as the public foundation for CRDT/Yjs adapters; no collaboration runtime is enabled yet.

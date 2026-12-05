@@ -26,8 +26,9 @@ provider is responsible for shared document state and update transport.
 3. The receiving provider applies the update, materializes a converged document,
    and notifies its bound editor.
 4. Remote application is guarded from being echoed back into the transport.
-5. An offline application can retain encoded updates in `OfflineSyncQueue` and
-   drain them in order after reconnect; concurrent drain calls share one pass.
+5. An offline application can retain encoded updates in `OfflineSyncQueue`,
+   persist them through its storage adapter, and drain them in order after
+   reconnect; concurrent drain calls share one pass.
 
 ## Persistence and recovery
 

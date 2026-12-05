@@ -266,6 +266,21 @@ test('offline sync queue prevents concurrent drains from duplicating sends', asy
   assert.equal(queue.size(), 0);
 });
 
+test('offline sync queue persists and restores ordered updates', async () => {
+  const stored = [];
+  const storage = {
+    load: async () => stored.map(update => ({ ...update })),
+    save: async updates => { stored.splice(0, stored.length, ...updates); },
+  };
+  const source = new OfflineSyncQueue({ idFactory: (() => { let n = 0; return () => `stored-${++n}`; })(), now: () => '2026-12-05T00:00:00.000Z' });
+  source.enqueue('first');
+  source.enqueue(new Uint8Array([2]));
+  await source.persist(storage);
+  const restored = new OfflineSyncQueue();
+  assert.equal(await restored.restore(storage), 2);
+  assert.deepEqual(restored.list(), source.list());
+});
+
 test('getHTML avoids cloning a clean document', () => {
   const editor = createEditor('<p>clean document</p>');
   const originalCloneNode = window.Node.prototype.cloneNode;
