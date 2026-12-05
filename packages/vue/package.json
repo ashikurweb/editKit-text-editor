@@ -1,6 +1,6 @@
 {
   "name": "@editkit/vue",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Vue 3 & Nuxt rich text (WYSIWYG) editor component and composable with controlled v-model and IME-safe synchronization — tables, slash commands, bubble menu, and light/dark themes.",
   "type": "module",
   "main": "./dist/index.cjs",
