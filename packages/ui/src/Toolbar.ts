@@ -46,6 +46,7 @@ import { createDetailsBlock, createTocBlock, refreshToc } from './Phase3Blocks';
 import { setTrustedIcon } from './dom';
 
 const TOOLBAR_DROPDOWN_OPEN_CLASS = 'editkit-tb-dropdown-wrap--open';
+let toolbarMenuId = 0;
 
 export interface ToolbarFeaturesConfig {
   history?: boolean;
@@ -427,6 +428,27 @@ export class EditKitToolbar {
     });
 
     this.element.appendChild(leftGroup);
+    this._enhanceDropdownAccessibility();
+  }
+
+  private _enhanceDropdownAccessibility(): void {
+    this.element.querySelectorAll<HTMLElement>('.editkit-tb-dropdown-wrap').forEach(wrap => {
+      const trigger = Array.from(wrap.children).find(child => child instanceof HTMLButtonElement) as HTMLButtonElement | undefined;
+      const surface = Array.from(wrap.children).find(child => child instanceof HTMLElement && child.classList.contains('editkit-tb-dropdown-menu')) as HTMLElement | undefined;
+      if (!trigger || !surface) return;
+
+      const menuId = surface.id || `editkit-toolbar-menu-${++toolbarMenuId}`;
+      surface.id = menuId;
+      surface.setAttribute('role', 'menu');
+      trigger.setAttribute('aria-haspopup', 'menu');
+      trigger.setAttribute('aria-controls', menuId);
+      trigger.setAttribute('aria-expanded', 'false');
+      Array.from(surface.children).forEach(child => {
+        if (child instanceof HTMLButtonElement && !child.hasAttribute('role')) {
+          child.setAttribute('role', 'menuitem');
+        }
+      });
+    });
   }
 
   private _hydratePersistedBlocks(): void {

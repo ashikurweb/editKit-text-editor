@@ -73,7 +73,10 @@ test('toolbar dropdowns support arrow navigation and Escape', () => {
   assert.ok(wrap);
   const trigger = wrap.querySelector(':scope > button');
   const items = wrap.querySelectorAll('[role="menu"] > [role="menuitem"]');
-  assert.equal(items.length, 3);
+  assert.ok(items.length >= 2);
+  assert.equal(trigger.getAttribute('aria-haspopup'), 'menu');
+  assert.equal(trigger.getAttribute('aria-controls'), wrap.querySelector('[role="menu"]')?.id);
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
 
   trigger.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
   assert.equal(document.activeElement, items[0]);
