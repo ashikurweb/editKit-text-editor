@@ -67,6 +67,9 @@ export const DEFAULT_TRANSLATIONS: Record<string, TranslationDictionary> = {
     'toolbar.symbols': 'Special Characters',
     'toolbar.panels': 'Panels',
     'toolbar.insertElements': 'Insert Elements',
+    'toolbar.selectSize': 'Select size',
+    'toolbar.insertImage': 'Insert Image',
+    'toolbar.addLink': 'Add Link (Ctrl+K)',
   },
   bn: {
     'editor.label': 'রিচ টেক্সট এডিটর',
@@ -131,6 +134,9 @@ export const DEFAULT_TRANSLATIONS: Record<string, TranslationDictionary> = {
     'toolbar.symbols': 'বিশেষ অক্ষর',
     'toolbar.panels': 'প্যানেল',
     'toolbar.insertElements': 'এলিমেন্ট যোগ করুন',
+    'toolbar.selectSize': 'আকার নির্বাচন করুন',
+    'toolbar.insertImage': 'ছবি যোগ করুন',
+    'toolbar.addLink': 'লিংক যোগ করুন (Ctrl+K)',
   },
 };
 

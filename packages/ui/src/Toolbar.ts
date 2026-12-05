@@ -739,8 +739,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-btn', 'editkit-tb-btn--chevron');
-    trigger.setAttribute('data-editkit-tooltip', 'More Formatting');
-    trigger.setAttribute('aria-label', 'More Formatting');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.moreFormatting', 'More Formatting'));
+    trigger.setAttribute('aria-label', this._t('toolbar.moreFormatting', 'More Formatting'));
     trigger.innerHTML = `${icons.keyboard} <span class="editkit-tb-chevron-sm">${icons.chevronDown}</span>`;
 
     const menu = document.createElement('div');
@@ -789,8 +789,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-btn', 'editkit-tb-btn--color');
-    trigger.setAttribute('data-editkit-tooltip', 'Text & Highlight Color');
-    trigger.setAttribute('aria-label', 'Text & Highlight Color');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.color', 'Text & Highlight Color'));
+    trigger.setAttribute('aria-label', this._t('toolbar.color', 'Text & Highlight Color'));
     trigger.innerHTML = `${icons.textColor} <span class="editkit-tb-color-indicator"></span>`;
 
     const popover = new ColorPickerPopover(this.editor, undefined, () => this._closeDropdown());
@@ -814,8 +814,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-btn', 'editkit-tb-btn--chevron');
-    trigger.setAttribute('data-editkit-tooltip', 'Text Alignment & Line Height');
-    trigger.setAttribute('aria-label', 'Text Alignment & Line Height');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.alignment', 'Text Alignment & Line Height'));
+    trigger.setAttribute('aria-label', this._t('toolbar.alignment', 'Text Alignment & Line Height'));
 
     this.alignIconSpan = document.createElement('span');
     this.alignIconSpan.classList.add('editkit-tb-align-icon');
@@ -910,8 +910,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-btn', 'editkit-tb-btn--chevron');
-    trigger.setAttribute('data-editkit-tooltip', 'Text Direction');
-    trigger.setAttribute('aria-label', 'Text Direction');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.direction', 'Text Direction'));
+    trigger.setAttribute('aria-label', this._t('toolbar.direction', 'Text Direction'));
     trigger.setAttribute('aria-haspopup', 'menu');
 
     const icon = document.createElement('span');
@@ -969,8 +969,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-btn', 'editkit-tb-btn--chevron');
-    trigger.setAttribute('data-editkit-tooltip', 'Lists & Quotes');
-    trigger.setAttribute('aria-label', 'Lists & Quotes');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.lists', 'Lists & Quotes'));
+    trigger.setAttribute('aria-label', this._t('toolbar.lists', 'Lists & Quotes'));
     trigger.innerHTML = `${icons.bulletList} <span class="editkit-tb-chevron-sm">${icons.chevronDown}</span>`;
 
     const menu = document.createElement('div');
@@ -1105,8 +1105,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-btn');
-    trigger.setAttribute('data-editkit-tooltip', 'Insert Table');
-    trigger.setAttribute('aria-label', 'Insert Table');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.insertTable', 'Insert Table'));
+    trigger.setAttribute('aria-label', this._t('toolbar.insertTable', 'Insert Table'));
     setTrustedIcon(trigger, icons.table);
 
     const menu = document.createElement('div');
@@ -1114,9 +1114,13 @@ export class EditKitToolbar {
 
     const header = document.createElement('div');
     header.classList.add('editkit-tb-table-picker-header');
-    header.innerHTML = `<span>Insert Table</span> <span class="editkit-tb-table-size-text">3 × 3</span>`;
+    header.textContent = `${this._t('toolbar.insertTable', 'Insert Table')} `;
+    const tableSizeText = document.createElement('span');
+    tableSizeText.className = 'editkit-tb-table-size-text';
+    tableSizeText.textContent = '3 × 3';
+    header.appendChild(tableSizeText);
 
-    const sizeText = header.querySelector('.editkit-tb-table-size-text') as HTMLElement;
+    const sizeText = tableSizeText;
 
     // 6x6 Grid of cells
     const grid = document.createElement('div');
@@ -1153,7 +1157,7 @@ export class EditKitToolbar {
 
     grid.addEventListener('mouseleave', () => {
       this._highlightGrid(cells, -1, -1);
-      sizeText.textContent = 'Select size';
+      sizeText.textContent = this._t('toolbar.selectSize', 'Select size');
     });
 
     menu.appendChild(header);
@@ -1184,7 +1188,7 @@ export class EditKitToolbar {
 
   // ── Image Button (Opens 2-Step Dropzone & URL Modal) ──
   private _createImageButton(): HTMLElement {
-    return this._createBtn('image', 'Insert Image', () => {
+    return this._createBtn('image', this._t('toolbar.insertImage', 'Insert Image'), () => {
       this.imageModal.show('dropzone');
     });
   }
@@ -1197,8 +1201,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-btn');
-    trigger.setAttribute('data-editkit-tooltip', 'Formula / Equation');
-    trigger.setAttribute('aria-label', 'Formula / Equation');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.formula', 'Formula / Equation'));
+    trigger.setAttribute('aria-label', this._t('toolbar.formula', 'Formula / Equation'));
     setTrustedIcon(trigger, icons.math);
 
     const menu = document.createElement('div');
@@ -1236,7 +1240,7 @@ export class EditKitToolbar {
 
   // ── Link Button ──
   private _createLinkButton(): HTMLElement {
-    const btn = this._createBtn('link', 'Add Link (Ctrl+K)', () => {
+    const btn = this._createBtn('link', this._t('toolbar.addLink', 'Add Link (Ctrl+K)'), () => {
       this.linkPopover.show(btn.getBoundingClientRect());
     });
     return btn;
@@ -1250,8 +1254,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-btn');
-    trigger.setAttribute('data-editkit-tooltip', 'Insert Emoji');
-    trigger.setAttribute('aria-label', 'Insert Emoji');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.emoji', 'Insert Emoji'));
+    trigger.setAttribute('aria-label', this._t('toolbar.emoji', 'Insert Emoji'));
     setTrustedIcon(trigger, icons.emoji);
 
     const picker = new EmojiPicker(this.editor, () => {
@@ -1282,8 +1286,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-btn');
-    trigger.setAttribute('data-editkit-tooltip', 'Special Characters');
-    trigger.setAttribute('aria-label', 'Special Characters');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.symbols', 'Special Characters'));
+    trigger.setAttribute('aria-label', this._t('toolbar.symbols', 'Special Characters'));
     setTrustedIcon(trigger, icons.omega);
 
     const symbolPicker = new SymbolPicker(this.editor, () => {
@@ -1316,8 +1320,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-btn');
-    trigger.setAttribute('data-editkit-tooltip', 'Panels');
-    trigger.setAttribute('aria-label', 'Panels');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.panels', 'Panels'));
+    trigger.setAttribute('aria-label', this._t('toolbar.panels', 'Panels'));
 
     const iconSpan = document.createElement('span');
     iconSpan.classList.add('editkit-tb-btn-icon');
@@ -1425,8 +1429,8 @@ export class EditKitToolbar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.classList.add('editkit-tb-btn', 'editkit-tb-btn--chevron-standalone');
-    trigger.setAttribute('data-editkit-tooltip', 'Insert Elements');
-    trigger.setAttribute('aria-label', 'Insert Elements');
+    trigger.setAttribute('data-editkit-tooltip', this._t('toolbar.insertElements', 'Insert Elements'));
+    trigger.setAttribute('aria-label', this._t('toolbar.insertElements', 'Insert Elements'));
 
     const chevron = document.createElement('span');
     chevron.classList.add('editkit-tb-btn-icon');
