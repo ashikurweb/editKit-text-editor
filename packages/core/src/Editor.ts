@@ -1347,10 +1347,11 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
         this.commands.pasteTableData(rows, activeTable.table, activeTable.cell);
         return;
       }
-    } else if (text.includes('\t') || (html && /<table[\s>]/i.test(html))) {
-      const rows = html && /<table[\s>]/i.test(html)
-        ? this._parseSpreadsheetHTML(html)
-        : text.replace(/\r/g, '').split('\n').filter(row => row.length).map(row => row.split('\t'));
+    } else if (text.includes('\t') && !html) {
+      // Plain TSV is spreadsheet data. A native HTML table should continue
+      // through the rich paste path below so nested lists, spans and inline
+      // formatting are not flattened into cell text.
+      const rows = text.replace(/\r/g, '').split('\n').filter(row => row.length).map(row => row.split('\t'));
       if (rows && rows.length) {
         this.transact(() => {
           const cols = Math.max(...rows.map(row => row.length));

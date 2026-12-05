@@ -162,6 +162,26 @@ test('plain-text paste mode ignores source HTML and table conversion', () => {
   editor.destroy();
 });
 
+test('rich HTML table paste preserves spans and nested list formatting', () => {
+  const editor = createEditor('<p>before</p>');
+  const target = editor.contentEl.querySelector('p').firstChild;
+  const range = document.createRange();
+  range.setStart(target, target.textContent.length);
+  range.collapse(true);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+
+  pasteHTML(editor, '<table><tbody><tr><th colspan="2"><strong>Heading</strong></th></tr><tr><td><ul><li>Nested item</li></ul></td><td rowspan="1">Value</td></tr></tbody></table>', 'Heading\tValue\nNested item\tValue');
+
+  const table = editor.contentEl.querySelector('table');
+  assert.ok(table, 'rich HTML table should be inserted');
+  assert.equal(table.querySelector('th')?.getAttribute('colspan'), '2');
+  assert.ok(table.querySelector('strong'));
+  assert.ok(table.querySelector('ul li'));
+  editor.destroy();
+});
+
 test('backward selection keyboard formatting keeps the selection direction', () => {
   const editor = createEditor('<p>shortcut text</p>');
   const text = editor.contentEl.querySelector('p').firstChild;
