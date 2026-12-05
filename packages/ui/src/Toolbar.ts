@@ -229,7 +229,8 @@ export class EditKitToolbar {
     });
     const unsub3 = editor.on('openLinkPopover', () => this.linkPopover.show());
     const unsubDestroy = editor.on('destroy', () => this.destroy());
-    this._unsubscribers.push(unsub1, unsubContentSet, unsub2, unsub3, unsubDestroy);
+    const unsubLocale = editor.on('localeChange', () => this._refreshLocale());
+    this._unsubscribers.push(unsub1, unsubContentSet, unsub2, unsub3, unsubDestroy, unsubLocale);
 
     // Global outside click for dropdowns
     const outsideClick = (e: MouseEvent) => {
@@ -251,6 +252,20 @@ export class EditKitToolbar {
 
   private _t(key: string, fallback: string): string {
     return this.editor.t?.(key, fallback) ?? fallback;
+  }
+
+  private _refreshLocale(): void {
+    if (this._isDestroyed) return;
+    if (this._phase3KeydownHandler) {
+      document.removeEventListener('keydown', this._phase3KeydownHandler);
+      this._phase3KeydownHandler = undefined;
+    }
+    this.statusBar?.remove();
+    this.statusBar = null;
+    this.openDropdown = null;
+    this.customButtonStates = [];
+    this._buildToolbar();
+    this._syncStates();
   }
 
   mount(container: HTMLElement): void {
