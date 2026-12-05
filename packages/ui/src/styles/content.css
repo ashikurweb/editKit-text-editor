@@ -123,7 +123,7 @@
   /* ── Clean White Surfaces ── */
   --editkit-bg: #f8fafc;
   --editkit-card-bg: #ffffff;
-  --editkit-toolbar-bg: #f4f4f7;
+  --editkit-toolbar-bg: #f5f5f7;
   --editkit-content-bg: #fafafa;
   --editkit-surface-hover: #f1f1f5;
   --editkit-surface-active: #e4e4e9;
@@ -138,9 +138,9 @@
   --editkit-placeholder: #a1a6b4;
 
   /* ── Cool Gray Borders ── */
-  --editkit-border: #e2e4ea;
-  --editkit-inner-border: #e6e8ef;
-  --editkit-border-hover: #d2d5e0;
+  --editkit-border: #e1e1e6;
+  --editkit-inner-border: #e8e8ed;
+  --editkit-border-hover: #d5d5dc;
   --editkit-border-focus: #6366f1;
   --editkit-divider: #e8eaef;
 
