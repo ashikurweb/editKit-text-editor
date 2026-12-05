@@ -86,6 +86,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Persistence:** `AutosaveController.bind(editor)` now schedules debounced saves from editor update and content-set events and returns teardown cleanup.
 
+- **Collaboration:** `OfflineSyncQueue` now serializes concurrent drain attempts so reconnect handlers cannot deliver the same queued update twice.
+
 - **Internationalization:** the direction toolbar now exposes the active RTL/LTR/automatic state through `aria-current`.
 
 - **Collaboration:** added provider, presence, and session configuration interfaces as the public foundation for CRDT/Yjs adapters; no collaboration runtime is enabled yet.

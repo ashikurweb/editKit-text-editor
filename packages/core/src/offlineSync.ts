@@ -15,6 +15,7 @@ export class OfflineSyncQueue {
   private readonly queue: PendingSyncUpdate[];
   private readonly idFactory: () => string;
   private readonly now: () => string;
+  private draining: Promise<number> | null = null;
 
   constructor(options: OfflineSyncQueueOptions = {}) {
     this.queue = (options.initial ?? []).map(update => ({ ...update }));
@@ -33,6 +34,12 @@ export class OfflineSyncQueue {
   list(): PendingSyncUpdate[] { return this.queue.map(update => ({ ...update })); }
 
   async drain(send: (update: PendingSyncUpdate) => Promise<void>): Promise<number> {
+    if (this.draining) return this.draining;
+    this.draining = this._drain(send).finally(() => { this.draining = null; });
+    return this.draining;
+  }
+
+  private async _drain(send: (update: PendingSyncUpdate) => Promise<void>): Promise<number> {
     let delivered = 0;
     while (this.queue.length > 0) {
       const update = this.queue[0];

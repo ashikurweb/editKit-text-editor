@@ -216,6 +216,22 @@ test('offline sync queue preserves order and retains failed updates', async () =
   assert.equal(queue.size(), 0);
 });
 
+test('offline sync queue prevents concurrent drains from duplicating sends', async () => {
+  const queue = new OfflineSyncQueue({ idFactory: (() => { let n = 0; return () => `parallel-${++n}`; })() });
+  queue.enqueue('one');
+  queue.enqueue('two');
+  const sent = [];
+  const send = async update => {
+    sent.push(update.id);
+    await new Promise(resolve => setTimeout(resolve, 2));
+  };
+  const [first, second] = await Promise.all([queue.drain(send), queue.drain(send)]);
+  assert.equal(first, 2);
+  assert.equal(second, 2);
+  assert.deepEqual(sent, ['parallel-1', 'parallel-2']);
+  assert.equal(queue.size(), 0);
+});
+
 test('getHTML avoids cloning a clean document', () => {
   const editor = createEditor('<p>clean document</p>');
   const originalCloneNode = window.Node.prototype.cloneNode;
