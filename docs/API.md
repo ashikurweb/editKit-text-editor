@@ -39,7 +39,7 @@ editor.setLocale('fr');
 
 The state boundary, reconnect recipe, awareness lifecycle, and merge limitations are documented in [`docs/COLLABORATION.md`](./COLLABORATION.md).
 
-Core collaboration contracts include `CollaborationProvider`, `CollaborationPresence`, `CommentThread`, `CommentThreadStore`, `TrackChangeSet`, and `VersionHistory`. `CommentThreadStore` provides immutable `add()`, `reply()`, `resolve()`, `get()`, and filtered `list()` operations for application comment UIs.
+Core collaboration contracts include `CollaborationProvider`, `CollaborationPresence`, `CommentThread`, `CommentThreadStore`, `TrackChangeSet`, and `VersionHistory`. `CommentThreadStore` provides immutable `add()`, `reply()`, `resolve()`, `get()`, and filtered `list()` operations for application comment UIs. `TrackChangeSet.apply(document, id, 'accept' | 'reject')` applies insertion/deletion review decisions to a JSON snapshot and updates the change status.
 
 ```ts
 const history = new VersionHistory();

@@ -148,6 +148,19 @@ test('track changes support pending, accept, reject, and serialization', () => {
   assert.throws(() => changes.accept('missing'), /Unknown track change/);
 });
 
+test('track change decisions apply insertion and deletion review to JSON', () => {
+  const changes = new TrackChangeSet();
+  const document = { type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello world' }] }] };
+  changes.add({ id: 'delete-1', kind: 'delete', authorId: 'author-1', createdAt: '2026-12-05T00:00:00.000Z', range: { path: [0, 0], from: 5, to: 11 }, before: ' world' });
+  assert.equal(changes.apply(document, 'delete-1', 'accept').content[0].content[0].text, 'Hello');
+  assert.equal(changes.get('delete-1').status, 'accepted');
+
+  const insertion = new TrackChangeSet();
+  insertion.add({ id: 'insert-1', kind: 'insert', authorId: 'author-2', createdAt: '2026-12-05T00:00:00.000Z', range: { path: [0, 0], from: 5, to: 11 }, after: ' world' });
+  assert.equal(insertion.apply(document, 'insert-1', 'reject').content[0].content[0].text, 'Hello');
+  assert.equal(insertion.get('insert-1').status, 'rejected');
+});
+
 test('version history creates, lists, restores, and isolates document snapshots', () => {
   const history = new VersionHistory();
   const document = { type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'first' }] }] };

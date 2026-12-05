@@ -94,6 +94,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Persistence:** `AutosaveController.restore(editor)` now loads a persisted JSON document through the adapter and applies it to the editor when available.
 
+- **Collaboration:** `TrackChangeSet.apply()` now applies accept/reject decisions to targeted JSON text ranges while preserving review status and serializable change metadata.
+
 - **Internationalization:** the direction toolbar now exposes the active RTL/LTR/automatic state through `aria-current`.
 
 - **Collaboration:** added provider, presence, and session configuration interfaces as the public foundation for CRDT/Yjs adapters; no collaboration runtime is enabled yet.

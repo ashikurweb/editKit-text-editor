@@ -58,6 +58,24 @@ export class TrackChangeSet {
 
   toJSON(): TrackChange[] { return this.list(); }
 
+  /** Apply a review decision to a JSON snapshot and update the review status. */
+  apply(document: EditorJSON, id: string, decision: 'accept' | 'reject'): EditorJSON {
+    const change = this.changes.get(id);
+    if (!change) throw new Error(`Unknown track change: ${id}`);
+    const next = JSON.parse(JSON.stringify(document)) as EditorJSON;
+    const shouldRemove = (change.kind === 'delete' && decision === 'accept')
+      || (change.kind === 'insert' && decision === 'reject');
+    if (shouldRemove) {
+      const node = change.range.path.reduce<NodeJSON | undefined>((current, index) => current?.content?.[index], next);
+      if (!node?.text) throw new Error(`Track change range does not point to a text node: ${id}`);
+      const from = Math.max(0, Math.min(change.range.from, node.text.length));
+      const to = Math.max(from, Math.min(change.range.to, node.text.length));
+      node.text = `${node.text.slice(0, from)}${node.text.slice(to)}`;
+    }
+    this._setStatus(id, decision === 'accept' ? 'accepted' : 'rejected');
+    return next;
+  }
+
   private _setStatus(id: string, status: TrackChangeStatus): TrackChange {
     const change = this.changes.get(id);
     if (!change) throw new Error(`Unknown track change: ${id}`);
@@ -65,3 +83,4 @@ export class TrackChangeSet {
     return this.get(id)!;
   }
 }
+import type { EditorJSON, NodeJSON } from './types';
