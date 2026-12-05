@@ -19,7 +19,7 @@ export class TableAlignmentModal extends Modal {
 
   constructor(editor: EditKitEditor) {
     super(editor, {
-      title: 'Table Alignment',
+      title: editor.t?.('table.tableAlignment', 'Table Alignment') ?? 'Table Alignment',
       className: 'editkit-table-modal editkit-table-align-modal',
       maxWidth: '460px',
     });
@@ -33,7 +33,9 @@ export class TableAlignmentModal extends Modal {
     this.mode = mode;
 
     if (this.titleEl) {
-      this.titleEl.textContent = mode === 'cell' ? 'Cell Alignment' : 'Table Alignment';
+      this.titleEl.textContent = mode === 'cell'
+        ? this._t('table.cellAlignment', 'Cell Alignment')
+        : this._t('table.tableAlignment', 'Table Alignment');
     }
 
     const info = this.editor.getActiveTableCell?.();
@@ -66,16 +68,16 @@ export class TableAlignmentModal extends Modal {
 
     const hTitle = document.createElement('div');
     hTitle.className = 'editkit-tm-section-title';
-    hTitle.textContent = 'Horizontal Alignment';
+    hTitle.textContent = this._t('table.horizontalAlignment', 'Horizontal Alignment');
     hSection.appendChild(hTitle);
 
     const hGrid = document.createElement('div');
     hGrid.className = 'editkit-tm-align-grid';
 
     const hOptions: { id: TableHorizontalAlign; label: string; icon: string }[] = [
-      { id: 'left', label: 'Left', icon: icons.alignLeft },
-      { id: 'center', label: 'Center', icon: icons.alignCenter },
-      { id: 'right', label: 'Right', icon: icons.alignRight },
+      { id: 'left', label: this._t('table.left', 'Left'), icon: icons.alignLeft },
+      { id: 'center', label: this._t('table.center', 'Center'), icon: icons.alignCenter },
+      { id: 'right', label: this._t('table.right', 'Right'), icon: icons.alignRight },
     ];
 
     hOptions.forEach(opt => {
@@ -113,16 +115,16 @@ export class TableAlignmentModal extends Modal {
 
     const vTitle = document.createElement('div');
     vTitle.className = 'editkit-tm-section-title';
-    vTitle.textContent = 'Vertical Alignment';
+    vTitle.textContent = this._t('table.verticalAlignment', 'Vertical Alignment');
     vSection.appendChild(vTitle);
 
     const vGrid = document.createElement('div');
     vGrid.className = 'editkit-tm-align-grid';
 
     const vOptions: { id: TableVerticalAlign; label: string; icon: string }[] = [
-      { id: 'top', label: 'Top', icon: icons.alignTop || '↑' },
-      { id: 'middle', label: 'Middle', icon: icons.alignMiddle || '↕' },
-      { id: 'bottom', label: 'Bottom', icon: icons.alignBottom || '↓' },
+      { id: 'top', label: this._t('table.top', 'Top'), icon: icons.alignTop || '↑' },
+      { id: 'middle', label: this._t('table.middle', 'Middle'), icon: icons.alignMiddle || '↕' },
+      { id: 'bottom', label: this._t('table.bottom', 'Bottom'), icon: icons.alignBottom || '↓' },
     ];
 
     vOptions.forEach(opt => {

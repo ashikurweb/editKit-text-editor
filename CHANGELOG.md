@@ -64,6 +64,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Internationalization:** color picker and bubble-menu labels now resolve through the editor translation API.
 
+- **Internationalization:** shared modal controls and table alignment/border labels now use locale translations.
+
 - `@editkit/core` now depends on `dompurify` (MPL-2.0 OR Apache-2.0).
 - **Behavior change:** markup outside the policy (scripts, inline handlers, `position` styles, iframes from other hosts) is removed from loaded content. Pass `sanitize: false` to keep the previous trusted-HTML behavior, or extend the allowlists.
 - Paste and drop commit pending typing to history first, so undo removes only the pasted content.

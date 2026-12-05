@@ -34,6 +34,10 @@ export class Modal {
   private _keydownHandler: (e: KeyboardEvent) => void;
   private _previousFocusedElement: HTMLElement | null = null;
 
+  protected _t(key: string, fallback: string): string {
+    return this.editor.t?.(key, fallback) ?? fallback;
+  }
+
   constructor(editor: EditKitEditor, options: ModalOptions = {}) {
     this.editor = editor;
     this.options = {
@@ -73,8 +77,8 @@ export class Modal {
     this.closeBtn = document.createElement('button');
     this.closeBtn.type = 'button';
     this.closeBtn.classList.add('editkit-modal-close');
-    this.closeBtn.setAttribute('title', 'Close (Esc)');
-    this.closeBtn.setAttribute('aria-label', 'Close');
+    this.closeBtn.setAttribute('title', `${this._t('modal.close', 'Close')} (Esc)`);
+    this.closeBtn.setAttribute('aria-label', this._t('modal.close', 'Close'));
     setTrustedIcon(this.closeBtn, icons.close);
     this.closeBtn.addEventListener('click', (e) => {
       e.preventDefault();

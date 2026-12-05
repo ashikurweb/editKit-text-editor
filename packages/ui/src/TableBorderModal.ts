@@ -77,7 +77,7 @@ export class TableBorderModal extends Modal {
 
   constructor(editor: EditKitEditor) {
     super(editor, {
-      title: 'Table Border',
+      title: editor.t?.('table.border', 'Table Border') ?? 'Table Border',
       className: 'editkit-table-modal editkit-table-border-modal',
       maxWidth: '440px',
     });
@@ -108,17 +108,17 @@ export class TableBorderModal extends Modal {
 
     const sizeTitle = document.createElement('div');
     sizeTitle.className = 'editkit-tm-section-title';
-    sizeTitle.textContent = 'Border Size';
+    sizeTitle.textContent = this._t('table.borderSize', 'Border Size');
     sizeSection.appendChild(sizeTitle);
 
     const sizeGrid = document.createElement('div');
     sizeGrid.className = 'editkit-tm-size-grid';
 
     const sizes: { id: TableBorderSize; label: string; lineClass: string }[] = [
-      { id: 'none', label: 'None', lineClass: 'editkit-tm-line--none' },
-      { id: 'thin', label: 'Thin', lineClass: 'editkit-tm-line--thin' },
-      { id: 'medium', label: 'Medium', lineClass: 'editkit-tm-line--medium' },
-      { id: 'thick', label: 'Thick', lineClass: 'editkit-tm-line--thick' },
+      { id: 'none', label: this._t('table.none', 'None'), lineClass: 'editkit-tm-line--none' },
+      { id: 'thin', label: this._t('table.thin', 'Thin'), lineClass: 'editkit-tm-line--thin' },
+      { id: 'medium', label: this._t('table.medium', 'Medium'), lineClass: 'editkit-tm-line--medium' },
+      { id: 'thick', label: this._t('table.thick', 'Thick'), lineClass: 'editkit-tm-line--thick' },
     ];
 
     sizes.forEach(s => {
@@ -151,7 +151,7 @@ export class TableBorderModal extends Modal {
 
     const colorTitle = document.createElement('div');
     colorTitle.className = 'editkit-tm-section-title';
-    colorTitle.textContent = 'Border Color';
+    colorTitle.textContent = this._t('table.borderColor', 'Border Color');
     colorSection.appendChild(colorTitle);
 
     // Hex input row
@@ -160,7 +160,7 @@ export class TableBorderModal extends Modal {
 
     const hexLabel = document.createElement('span');
     hexLabel.className = 'editkit-tm-hex-label';
-    hexLabel.textContent = 'Hex';
+    hexLabel.textContent = this._t('table.hex', 'Hex');
 
     const inputWrap = document.createElement('div');
     inputWrap.className = 'editkit-tm-hex-input-wrap';
