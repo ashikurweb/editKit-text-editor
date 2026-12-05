@@ -61,3 +61,27 @@ test('Yjs adapter binding synchronizes editor instances', () => {
   firstEditor.destroy();
   secondEditor.destroy();
 });
+
+test('Yjs adapter merges concurrent disjoint text edits', () => {
+  const first = new YjsCollaborationAdapter({ doc: new Y.Doc(), clientId: 'first' });
+  const second = new YjsCollaborationAdapter({ doc: new Y.Doc(), clientId: 'second' });
+  first.connect();
+  second.connect();
+  let initialUpdate;
+  first.onRemoteUpdate(update => { initialUpdate = update; });
+  const initial = { type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'base' }] }] };
+  first.setDocument(initial);
+  second.applyLocalUpdate(initialUpdate);
+
+  let firstUpdate;
+  let secondUpdate;
+  first.onRemoteUpdate(update => { firstUpdate = update; });
+  second.onRemoteUpdate(update => { secondUpdate = update; });
+  first.setDocument({ type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'base A' }] }] });
+  second.setDocument({ type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'base B' }] }] });
+  first.applyLocalUpdate(secondUpdate);
+  second.applyLocalUpdate(firstUpdate);
+
+  assert.equal(first.getDocument().content[0].content[0].text, 'base A B');
+  assert.deepEqual(second.getDocument(), first.getDocument());
+});

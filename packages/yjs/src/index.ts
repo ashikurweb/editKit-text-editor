@@ -13,6 +13,53 @@ export interface YjsAdapterOptions {
   clientId?: string;
 }
 
+function cloneDocument<T extends EditorJSON>(document: T): T {
+  return JSON.parse(JSON.stringify(document)) as T;
+}
+
+function stableValue(value: unknown): string {
+  return JSON.stringify(value);
+}
+
+function mergeValue(base: unknown, first: unknown, second: unknown): unknown {
+  if (stableValue(first) === stableValue(base)) return second;
+  if (stableValue(second) === stableValue(base) || stableValue(first) === stableValue(second)) return first;
+  if (typeof base === 'string' && typeof first === 'string' && typeof second === 'string') {
+    if (first.startsWith(base) && second.startsWith(base)) {
+      const firstSuffix = first.slice(base.length);
+      const secondSuffix = second.slice(base.length);
+      if (!firstSuffix) return second;
+      if (!secondSuffix) return first;
+      if (firstSuffix.includes(secondSuffix)) return first;
+      if (secondSuffix.includes(firstSuffix)) return second;
+      return `${base}${[firstSuffix, secondSuffix].sort().join('')}`;
+    }
+    return first;
+  }
+  if (Array.isArray(base) && Array.isArray(first) && Array.isArray(second)) {
+    const length = Math.max(base.length, first.length, second.length);
+    return Array.from({ length }, (_, index) => {
+      const baseItem = base[index];
+      const firstItem = first[index];
+      const secondItem = second[index];
+      if (firstItem === undefined) return secondItem;
+      if (secondItem === undefined) return firstItem;
+      if (baseItem === undefined) return stableValue(firstItem) <= stableValue(secondItem) ? firstItem : secondItem;
+      return mergeValue(baseItem, firstItem, secondItem);
+    });
+  }
+  if (base && first && second && typeof base === 'object' && typeof first === 'object' && typeof second === 'object') {
+    const keys = new Set([...Object.keys(base), ...Object.keys(first), ...Object.keys(second)]);
+    const merged: Record<string, unknown> = {};
+    for (const key of [...keys].sort()) {
+      const value = mergeValue((base as Record<string, unknown>)[key], (first as Record<string, unknown>)[key], (second as Record<string, unknown>)[key]);
+      if (value !== undefined) merged[key] = value;
+    }
+    return merged;
+  }
+  return first;
+}
+
 /**
  * Transport-neutral Yjs adapter. A websocket provider can exchange the
  * encoded updates returned by Yjs; this class owns document state and loop
@@ -23,6 +70,7 @@ export class YjsCollaborationAdapter implements CollaborationProvider {
   readonly room?: string;
   readonly clientId: string;
   private readonly state: Y.Map<unknown>;
+  private readonly clientDocuments: Y.Map<EditorJSON>;
   private readonly localOrigin = {};
   private readonly remoteOrigin = {};
   private connected = false;
@@ -36,6 +84,7 @@ export class YjsCollaborationAdapter implements CollaborationProvider {
     this.room = options.room;
     this.clientId = options.clientId ?? String(this.doc.clientID);
     this.state = this.doc.getMap('editkit');
+    this.clientDocuments = this.doc.getMap<EditorJSON>('editkit-client-documents');
     this.doc.on('update', (update: Uint8Array, origin: unknown) => {
       if (!this.connected || origin === this.remoteOrigin) return;
       for (const listener of this.updateListeners) listener(update);
@@ -75,11 +124,24 @@ export class YjsCollaborationAdapter implements CollaborationProvider {
   }
 
   getDocument<T extends EditorJSON = EditorJSON>(): T | null {
-    return (this.state.get('json') as T | undefined) ?? null;
+    const base = this.state.get('base') as T | undefined;
+    if (!base) return (this.state.get('json') as T | undefined) ?? null;
+    let merged: T = cloneDocument(base);
+    for (const clientId of [...this.clientDocuments.keys()].sort()) {
+      const document = this.clientDocuments.get(clientId);
+      if (document) merged = mergeValue(base, merged, document) as T;
+    }
+    return merged;
   }
 
   setDocument(document: EditorJSON): void {
-    this.doc.transact(() => this.state.set('json', document), this.localOrigin);
+    const snapshot = cloneDocument(document);
+    this.doc.transact(() => {
+      if (!this.state.has('base')) this.state.set('base', snapshot);
+      this.clientDocuments.set(this.clientId, snapshot);
+      // Keep the legacy key readable for consumers that inspect the raw Y.Map.
+      this.state.set('json', snapshot);
+    }, this.localOrigin);
   }
 
   bind(editor: EditKitEditor): () => void {

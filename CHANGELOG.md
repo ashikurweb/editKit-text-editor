@@ -88,6 +88,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Collaboration:** `OfflineSyncQueue` now serializes concurrent drain attempts so reconnect handlers cannot deliver the same queued update twice.
 
+- **Collaboration:** Yjs now retains per-client document snapshots and deterministically merges disjoint concurrent text/tree edits instead of reducing every concurrent write to a last-writer-wins JSON key.
+
 - **Internationalization:** the direction toolbar now exposes the active RTL/LTR/automatic state through `aria-current`.
 
 - **Collaboration:** added provider, presence, and session configuration interfaces as the public foundation for CRDT/Yjs adapters; no collaboration runtime is enabled yet.

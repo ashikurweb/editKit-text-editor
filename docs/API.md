@@ -35,7 +35,7 @@ editor.setLocale('fr');
 
 ## Collaboration and persistence
 
-`@editkit/yjs` is optional and has no network dependency. `YjsCollaborationAdapter` owns a `Y.Doc`; an application or websocket provider transports encoded Yjs updates. `connectYjsAdapters()` is an in-memory/demo transport.
+`@editkit/yjs` is optional and has no network dependency. `YjsCollaborationAdapter` owns a `Y.Doc`; an application or websocket provider transports encoded Yjs updates. It keeps a base document plus per-client snapshots, allowing deterministic merges for disjoint concurrent text/tree edits while preserving the legacy raw `json` key. `connectYjsAdapters()` is an in-memory/demo transport.
 
 Core collaboration contracts include `CollaborationProvider`, `CollaborationPresence`, `CommentThread`, `CommentThreadStore`, `TrackChangeSet`, and `VersionHistory`. `CommentThreadStore` provides immutable `add()`, `reply()`, `resolve()`, `get()`, and filtered `list()` operations for application comment UIs.
 
