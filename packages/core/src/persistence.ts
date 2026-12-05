@@ -6,10 +6,26 @@ export interface PersistenceAdapter {
   save(document: EditorJSON): Promise<void>;
 }
 
+export class PersistenceConflictError extends Error {
+  readonly remote: EditorJSON;
+
+  constructor(remote: EditorJSON) {
+    super('Persistence conflict: the stored document changed before save');
+    this.name = 'PersistenceConflictError';
+    this.remote = JSON.parse(JSON.stringify(remote)) as EditorJSON;
+  }
+}
+
+export interface PersistenceConflictContext {
+  local: EditorJSON;
+  remote: EditorJSON;
+}
+
 export interface AutosaveOptions {
   delay?: number;
   retries?: number;
   onError?: (error: unknown) => void;
+  onConflict?: (context: PersistenceConflictContext) => EditorJSON | null | Promise<EditorJSON | null>;
 }
 
 /** Debounced, retrying autosave controller for any persistence backend. */
@@ -18,6 +34,7 @@ export class AutosaveController {
   private readonly delay: number;
   private readonly retries: number;
   private readonly onError?: (error: unknown) => void;
+  private readonly onConflict?: AutosaveOptions['onConflict'];
   private timer: ReturnType<typeof setTimeout> | null = null;
   private pending: EditorJSON | null = null;
   private saving: Promise<void> | null = null;
@@ -28,6 +45,7 @@ export class AutosaveController {
     this.delay = options.delay ?? 500;
     this.retries = Math.max(0, options.retries ?? 2);
     this.onError = options.onError;
+    this.onConflict = options.onConflict;
   }
 
   schedule(document: EditorJSON): void {
@@ -82,12 +100,19 @@ export class AutosaveController {
 
   private async _saveWithRetry(document: EditorJSON): Promise<void> {
     let lastError: unknown;
+    let candidate = document;
     for (let attempt = 0; attempt <= this.retries; attempt++) {
       try {
-        await this.adapter.save(document);
+        await this.adapter.save(candidate);
         return;
       } catch (error) {
         lastError = error;
+        if (error instanceof PersistenceConflictError) {
+          if (!this.onConflict) break;
+          const resolved = await this.onConflict({ local: candidate, remote: error.remote });
+          if (!resolved) break;
+          candidate = JSON.parse(JSON.stringify(resolved)) as EditorJSON;
+        }
       }
     }
     this.onError?.(lastError);

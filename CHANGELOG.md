@@ -104,6 +104,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Collaboration:** `OfflineSyncQueue` now supports durable `persist(storage)` and `restore(storage)` adapters for ordered offline updates.
 
+- **Persistence:** autosave now exposes `PersistenceConflictError` and an `onConflict({ local, remote })` resolver, preventing silent last-write-wins overwrites.
+
 - **Internationalization:** the direction toolbar now exposes the active RTL/LTR/automatic state through `aria-current`.
 
 - **Collaboration:** added provider, presence, and session configuration interfaces as the public foundation for CRDT/Yjs adapters; no collaboration runtime is enabled yet.

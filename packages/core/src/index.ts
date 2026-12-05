@@ -13,8 +13,8 @@ export { TrackChangeSet } from './trackChanges';
 export type { TrackChangeKind, TrackChangeStatus, TrackChangeRange, TrackChange } from './trackChanges';
 export { VersionHistory } from './versionHistory';
 export type { DocumentVersion } from './versionHistory';
-export { AutosaveController } from './persistence';
-export type { PersistenceAdapter, AutosaveOptions } from './persistence';
+export { AutosaveController, PersistenceConflictError } from './persistence';
+export type { PersistenceAdapter, AutosaveOptions, PersistenceConflictContext } from './persistence';
 export { OfflineSyncQueue } from './offlineSync';
 export type { PendingSyncUpdate, OfflineSyncQueueOptions, OfflineSyncStorage } from './offlineSync';
 export {

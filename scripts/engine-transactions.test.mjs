@@ -23,7 +23,7 @@ Object.assign(globalThis, {
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 window.document.execCommand ??= () => false;
 
-const { EditKitEditor, registerLocale, CommentThreadStore, createCommentThread, findMentions, remapCommentAnchor, remapCommentThreads, TrackChangeSet, VersionHistory, AutosaveController, OfflineSyncQueue } = await import('../packages/core/dist/index.js');
+const { EditKitEditor, registerLocale, CommentThreadStore, createCommentThread, findMentions, remapCommentAnchor, remapCommentThreads, TrackChangeSet, VersionHistory, AutosaveController, PersistenceConflictError, OfflineSyncQueue } = await import('../packages/core/dist/index.js');
 
 function createEditor(content = '<p>alpha</p>', config = {}) {
   const editor = new EditKitEditor({ content, ...config });
@@ -233,6 +233,27 @@ test('autosave restores a persisted document into an editor', async () => {
   assert.match(editor.getHTML(), /persisted/);
   autosave.dispose();
   editor.destroy();
+});
+
+test('autosave delegates persistence conflicts to a resolver before retrying', async () => {
+  const local = { type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'local' }] }] };
+  const remote = { type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'remote' }] }] };
+  const saved = [];
+  let attempts = 0;
+  const autosave = new AutosaveController({ load: async () => remote, save: async document => {
+    attempts++;
+    if (attempts === 1) throw new PersistenceConflictError(remote);
+    saved.push(document);
+  } }, { delay: 1, retries: 1, onConflict: ({ local: candidate, remote: current }) => ({
+    ...current,
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: `${current.content[0].content[0].text} + ${candidate.content[0].content[0].text}` }] }],
+  }) });
+  autosave.schedule(local);
+  await new Promise(resolve => setTimeout(resolve, 10));
+  await autosave.flush();
+  assert.equal(attempts, 2);
+  assert.equal(saved[0].content[0].content[0].text, 'remote + local');
+  autosave.dispose();
 });
 
 test('offline sync queue preserves order and retains failed updates', async () => {
