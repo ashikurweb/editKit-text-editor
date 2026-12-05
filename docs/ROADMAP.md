@@ -103,7 +103,7 @@ Goal: add collaborative editing on top of stable transactions, persistence, and 
 | P6.5 | Add inline comments and mentions | Anchored comments and mention suggestions survive edits and serialize safely. | In progress |
 | P6.6 | Add track changes | Insertions, deletions, review state, accept/reject, and serialization are supported. | In progress |
 | P6.7 | Add version history | Named or timestamped versions can be created, listed, inspected, and restored. | In progress |
-| P6.8 | Add autosave and persistence adapters | Debounced save, retry, cancellation, conflict handling, and pluggable storage are documented. | Backlog |
+| P6.8 | Add autosave and persistence adapters | Debounced save, retry, cancellation, conflict handling, and pluggable storage are documented. | In progress |
 | P6.9 | Add offline editing and synchronization | Offline changes persist locally and reconcile safely after reconnect. | Backlog |
 
 ### P7 — Developer experience

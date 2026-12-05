@@ -22,7 +22,7 @@ Object.assign(globalThis, {
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 window.document.execCommand ??= () => false;
 
-const { EditKitEditor, registerLocale, createCommentThread, findMentions, TrackChangeSet, VersionHistory } = await import('../packages/core/dist/index.js');
+const { EditKitEditor, registerLocale, createCommentThread, findMentions, TrackChangeSet, VersionHistory, AutosaveController } = await import('../packages/core/dist/index.js');
 
 function createEditor(content = '<p>alpha</p>', config = {}) {
   const editor = new EditKitEditor({ content, ...config });
@@ -144,6 +144,33 @@ test('version history creates, lists, restores, and isolates document snapshots'
   assert.equal(history.list()[0].label, 'Initial');
   assert.equal(history.remove('v1'), true);
   assert.throws(() => history.restore('v1'), /Unknown document version/);
+});
+
+test('autosave debounces, retries, flushes, and can be cancelled', async () => {
+  const saves = [];
+  let attempts = 0;
+  const adapter = {
+    async load() { return null; },
+    async save(document) {
+      attempts++;
+      if (attempts === 1) throw new Error('temporary failure');
+      saves.push(document);
+    },
+  };
+  const autosave = new AutosaveController(adapter, { delay: 5, retries: 1 });
+  const document = { type: 'doc', version: 2, content: [] };
+  autosave.schedule(document);
+  autosave.schedule({ ...document, content: [{ type: 'paragraph' }] });
+  await new Promise(resolve => setTimeout(resolve, 15));
+  assert.equal(saves.length, 1);
+  assert.equal(attempts, 2);
+  const cancelled = new AutosaveController(adapter, { delay: 5 });
+  cancelled.schedule(document);
+  cancelled.cancel();
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(saves.length, 1);
+  autosave.dispose();
+  cancelled.dispose();
 });
 
 test('getHTML avoids cloning a clean document', () => {
