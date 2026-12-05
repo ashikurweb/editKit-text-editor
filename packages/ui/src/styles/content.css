@@ -451,6 +451,14 @@ body.editkit-table-resizing * {
   position: relative;
 }
 
+.editkit-content[dir="auto"] {
+  unicode-bidi: plaintext;
+}
+
+.editkit-content[dir="rtl"] {
+  text-align: start;
+}
+
 .editkit-content::-webkit-scrollbar {
   display: none;
 }
