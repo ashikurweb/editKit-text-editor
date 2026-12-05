@@ -60,6 +60,15 @@ export class AutosaveController {
     };
   }
 
+  /** Load the latest persisted document into an editor when one exists. */
+  async restore(editor: Pick<EditKitEditor, 'setJSON'>): Promise<boolean> {
+    if (this.disposed) return false;
+    const document = await this.adapter.load();
+    if (!document) return false;
+    editor.setJSON(document);
+    return true;
+  }
+
   cancel(): void {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;

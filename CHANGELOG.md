@@ -92,6 +92,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Collaboration:** documented the CRDT state boundary, awareness lifecycle, reconnect persistence recipe, offline queue flow, and the explicit merge boundary for same-span destructive conflicts.
 
+- **Persistence:** `AutosaveController.restore(editor)` now loads a persisted JSON document through the adapter and applies it to the editor when available.
+
 - **Internationalization:** the direction toolbar now exposes the active RTL/LTR/automatic state through `aria-current`.
 
 - **Collaboration:** added provider, presence, and session configuration interfaces as the public foundation for CRDT/Yjs adapters; no collaboration runtime is enabled yet.

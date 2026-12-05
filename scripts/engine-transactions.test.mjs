@@ -202,6 +202,16 @@ test('autosave binds to editor updates and can be unbound', async () => {
   editor.destroy();
 });
 
+test('autosave restores a persisted document into an editor', async () => {
+  const persisted = { type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'persisted' }] }] };
+  const editor = createEditor('<p>empty</p>');
+  const autosave = new AutosaveController({ load: async () => persisted, save: async () => {} });
+  assert.equal(await autosave.restore(editor), true);
+  assert.match(editor.getHTML(), /persisted/);
+  autosave.dispose();
+  editor.destroy();
+});
+
 test('offline sync queue preserves order and retains failed updates', async () => {
   const queue = new OfflineSyncQueue({ idFactory: (() => { let n = 0; return () => `u-${++n}`; })(), now: () => '2026-12-05T00:00:00.000Z' });
   queue.enqueue('first');
