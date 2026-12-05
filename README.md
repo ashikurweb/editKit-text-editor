@@ -87,7 +87,7 @@ const editkit = createEditKit({
 
 ## Package entry points
 
-For the complete public API and adapter contracts, see [`docs/API.md`](docs/API.md).
+For the complete public API and adapter contracts, see [`docs/API.md`](docs/API.md). Framework-specific React, Vue, Svelte, Nuxt, and Next.js patterns are in [`docs/examples/framework-integrations.md`](docs/examples/framework-integrations.md).
 
 | Use case | Import |
 | :--- | :--- |
