@@ -46,6 +46,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Clipboard:** native HTML tables pasted outside an existing table now retain table structure, spans, nested lists, and inline formatting; plain TSV continues to create a new table.
 
+- **Clipboard:** image files now work when `DataTransfer.items` is empty, and mixed image + HTML/text clipboard payloads retain both the image and the sanitized rich content.
+
 - `@editkit/core` now depends on `dompurify` (MPL-2.0 OR Apache-2.0).
 - **Behavior change:** markup outside the policy (scripts, inline handlers, `position` styles, iframes from other hosts) is removed from loaded content. Pass `sanitize: false` to keep the previous trusted-HTML behavior, or extend the allowlists.
 - Paste and drop commit pending typing to history first, so undo removes only the pasted content.

@@ -1306,6 +1306,30 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     }
 
     // 1. Check for image files or screenshot blobs
+    const imageItem = data.items
+      ? Array.from(data.items).find(item => item.type.startsWith('image/'))
+      : null;
+    const imageFile = imageItem?.getAsFile()
+      || (data.files?.length ? Array.from(data.files).find(file => file.type.startsWith('image/')) : null);
+
+    if (imageFile) {
+      const mixedHTML = html
+        ? html.replace(/<img\b[^>]*>/gi, '').trim()
+        : '';
+      const hasMixedContent = Boolean(mixedHTML && /\S/.test(mixedHTML.replace(/<[^>]*>/g, '')))
+        || (!html && Boolean(text));
+      this._insertUploadedImage(imageFile, imageFile.name || 'Pasted image', hasMixedContent ? () => {
+        if (mixedHTML) {
+          this._insertHTML(this._sanitizeHTML(mixedHTML));
+        } else if (text) {
+          this._insertText(text);
+        }
+        this._saveHistory();
+        this._emitUpdate();
+      } : undefined);
+      return;
+    }
+
     if (data.items) {
       for (const item of Array.from(data.items)) {
         if (item.type.startsWith('image/')) {
@@ -1318,7 +1342,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
       }
     }
 
-    if (!data.items && data.files?.length) {
+    if ((!data.items || data.items.length === 0) && data.files?.length) {
       const file = Array.from(data.files).find(f => f.type.startsWith('image/'));
       if (file) {
         this._insertUploadedImage(file, file.name || 'Dropped image');
@@ -1639,7 +1663,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
    * Clean pasted/dropped HTML: security sanitization first, then EditKit's
    * normalization (theme colors, table dimensions, legacy attributes).
    */
-  private _insertUploadedImage(file: File, fallbackAlt: string): void {
+  private _insertUploadedImage(file: File, fallbackAlt: string, onComplete?: () => void): void {
     const adapter = this._config.upload;
     if (typeof adapter === 'function') {
       const controller = new AbortController();
@@ -1647,6 +1671,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
         .then(result => {
           if (this._isDestroyed) return;
           this.commands.insertImage({ src: result.url, alt: result.name || fallbackAlt, title: result.name });
+          onComplete?.();
         })
         .catch(error => {
           this.emit('contentError', { editor: this, message: 'Image upload failed', error });
@@ -1656,7 +1681,10 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     const reader = new FileReader();
     reader.onload = (ev) => {
       const dataUrl = ev.target?.result as string;
-      if (dataUrl && !this._isDestroyed) this.commands.insertImage({ src: dataUrl, alt: fallbackAlt });
+      if (dataUrl && !this._isDestroyed) {
+        this.commands.insertImage({ src: dataUrl, alt: fallbackAlt });
+        onComplete?.();
+      }
     };
     reader.readAsDataURL(file);
   }

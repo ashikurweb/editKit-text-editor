@@ -182,6 +182,27 @@ test('rich HTML table paste preserves spans and nested list formatting', () => {
   editor.destroy();
 });
 
+test('mixed clipboard content keeps the image and rich HTML payload', async () => {
+  const editor = createEditor('<p>before</p>');
+  const file = new window.File(['image-bytes'], 'pasted.png', { type: 'image/png' });
+  const event = new window.Event('paste', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'clipboardData', {
+    value: {
+      items: [{ type: 'image/png', getAsFile: () => file }],
+      files: [file],
+      getData(type) {
+        return type === 'text/html' ? '<p><strong>Copied text</strong></p><img src="cid:clipboard-image">' : 'Copied text';
+      },
+    },
+  });
+  editor.contentEl.dispatchEvent(event);
+  await new Promise(resolve => setTimeout(resolve, 25));
+
+  assert.equal(editor.contentEl.querySelectorAll('img').length, 1);
+  assert.equal(editor.contentEl.querySelector('strong')?.textContent, 'Copied text');
+  editor.destroy();
+});
+
 test('backward selection keyboard formatting keeps the selection direction', () => {
   const editor = createEditor('<p>shortcut text</p>');
   const text = editor.contentEl.querySelector('p').firstChild;
