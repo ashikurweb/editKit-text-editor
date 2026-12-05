@@ -39,6 +39,7 @@ import { matchBlockShortcut, matchInlineShortcut } from './internal/MarkdownShor
 import {
   captureSelection,
   cloneSerializableContent,
+  hasSerializableRuntimeState,
   escapeHTML,
   findClosestBlock,
   focusElementContents,
@@ -267,7 +268,12 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
   /** Get editor content as HTML string */
   getHTML(): string {
-    return cloneSerializableContent(this.contentEl).innerHTML;
+    // The normal document has no runtime-only nodes or attributes. Avoiding a
+    // clone here removes a full-document traversal from every read while
+    // retaining the clone path whenever UI state needs to be stripped.
+    return hasSerializableRuntimeState(this.contentEl)
+      ? cloneSerializableContent(this.contentEl).innerHTML
+      : this.contentEl.innerHTML;
   }
 
   /** Get editor content as JSON document */

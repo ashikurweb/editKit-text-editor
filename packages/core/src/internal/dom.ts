@@ -29,6 +29,15 @@ export function cloneSerializableContent(contentEl: HTMLElement): HTMLElement {
   return clone;
 }
 
+/** Return true when serialization must use a sanitized clone. */
+export function hasSerializableRuntimeState(contentEl: HTMLElement): boolean {
+  return contentEl.matches(
+    `${TRANSIENT_CONTENT_SELECTOR},${HIGHLIGHT_SELECTOR},.editkit-cell-selected,${RUNTIME_ATTRIBUTES_SELECTOR}`,
+  ) || Boolean(contentEl.querySelector(
+    `${TRANSIENT_CONTENT_SELECTOR},${HIGHLIGHT_SELECTOR},.editkit-cell-selected,${RUNTIME_ATTRIBUTES_SELECTOR}`,
+  ));
+}
+
 /** Validate a link/image URL against the editor's safe schemes. */
 export function normalizeSafeURL(value: string, kind: 'link' | 'image'): string | null {
   const trimmed = value.trim();

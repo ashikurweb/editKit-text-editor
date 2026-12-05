@@ -31,7 +31,7 @@ Goal: reduce work and memory usage for large documents without changing editor b
 
 | Order | Work item | Acceptance criteria | Status |
 | :--- | :--- | :--- | :--- |
-| P1.1 | Optimize full-document DOM cloning | Avoid unnecessary full-document clones during routine edits and history operations. | Backlog |
+| P1.1 | Optimize full-document DOM cloning | Avoid unnecessary full-document clones during routine edits and history operations. | In progress |
 | P1.2 | Add incremental HTML serialization | Serialize only changed regions where safe, with output equivalent to the current sanitizer pipeline. | Backlog |
 | P1.3 | Optimize snapshot-based history memory | Deduplicate or compact history snapshots while preserving reliable undo/redo and selection restoration. | Backlog |
 | P1.4 | Benchmark large-document typing latency | Add repeatable benchmarks for typing latency, paste, formatting, undo/redo, and initialization. | Backlog |

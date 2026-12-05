@@ -76,6 +76,25 @@ test('backward selections remain backward through inline formatting', () => {
   editor.destroy();
 });
 
+test('getHTML avoids cloning a clean document', () => {
+  const editor = createEditor('<p>clean document</p>');
+  const originalCloneNode = window.Node.prototype.cloneNode;
+  let cloneCount = 0;
+  window.Node.prototype.cloneNode = function (...args) {
+    cloneCount++;
+    return originalCloneNode.apply(this, args);
+  };
+
+  try {
+    assert.equal(editor.getHTML(), '<p>clean document</p>');
+    assert.equal(editor.getHTML(), '<p>clean document</p>');
+    assert.equal(cloneCount, 0);
+  } finally {
+    window.Node.prototype.cloneNode = originalCloneNode;
+    editor.destroy();
+  }
+});
+
 test('backward selection replacement and paste replace the selected text', () => {
   const replacement = createEditor('<p>replace this text</p>');
   const replacementText = replacement.contentEl.querySelector('p').firstChild;
