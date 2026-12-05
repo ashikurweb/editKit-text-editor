@@ -123,6 +123,19 @@ export class YjsCollaborationAdapter implements CollaborationProvider {
     for (const listener of this.presenceListeners) listener(this.getPresence());
   }
 
+  /** Publish one editor's selection as this client's awareness snapshot. */
+  bindPresence(editor: EditKitEditor, user: Omit<CollaborationPresence, 'clientId' | 'selection'>): () => void {
+    const publish = () => this.setPresence([{ ...user, clientId: this.clientId, selection: editor.getSelection() }]);
+    const stopSelection = editor.on('selectionUpdate', publish);
+    const stopUpdate = editor.on('update', publish);
+    publish();
+    return () => {
+      stopSelection();
+      stopUpdate();
+      this.setPresence([]);
+    };
+  }
+
   getDocument<T extends EditorJSON = EditorJSON>(): T | null {
     const base = this.state.get('base') as T | undefined;
     if (!base) return (this.state.get('json') as T | undefined) ?? null;

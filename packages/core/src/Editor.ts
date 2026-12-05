@@ -272,6 +272,11 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     return this._sanitizer ? this._sanitizer(html) : html;
   }
 
+  /** Return the current serializable selection for collaboration awareness. */
+  getSelection(): SavedSelection | null {
+    return captureSelection(this.contentEl);
+  }
+
   /** Get editor content as HTML string */
   getHTML(): string {
     // The normal document has no runtime-only nodes or attributes. Avoiding a

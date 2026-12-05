@@ -98,6 +98,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Collaboration:** added comment-anchor remapping helpers for insertions, deletions, and nested reply anchors at the same JSON text path.
 
+- **Collaboration:** editors now expose `getSelection()`, and `YjsCollaborationAdapter.bindPresence()` publishes local selection awareness on selection and document updates with teardown cleanup.
+
 - **Internationalization:** the direction toolbar now exposes the active RTL/LTR/automatic state through `aria-current`.
 
 - **Collaboration:** added provider, presence, and session configuration interfaces as the public foundation for CRDT/Yjs adapters; no collaboration runtime is enabled yet.

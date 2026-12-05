@@ -52,6 +52,20 @@ test('Yjs adapter publishes presence snapshots', () => {
   assert.deepEqual(adapter.getPresence(), received);
 });
 
+test('Yjs adapter binds editor selection to local presence', () => {
+  const editor = new EditKitEditor({ content: '<p>Presence</p>' });
+  const adapter = new YjsCollaborationAdapter({ clientId: 'local-user' });
+  let snapshot = [];
+  adapter.onPresence(presence => { snapshot = presence; });
+  const stop = adapter.bindPresence(editor, { name: 'Local User', color: '#06f' });
+  assert.equal(snapshot[0].clientId, 'local-user');
+  assert.equal(snapshot[0].name, 'Local User');
+  assert.ok('selection' in snapshot[0]);
+  stop();
+  assert.deepEqual(adapter.getPresence(), []);
+  editor.destroy();
+});
+
 test('Yjs adapter binding synchronizes editor instances', () => {
   const firstEditor = new EditKitEditor({ content: '<p>first</p>' });
   const secondEditor = new EditKitEditor({ content: '<p>second</p>' });
