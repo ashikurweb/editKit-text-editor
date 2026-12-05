@@ -145,9 +145,9 @@
   --editkit-placeholder: #a1a6b4;
 
   /* ── Cool Gray Borders ── */
-  --editkit-border: #e1e1e6;
-  --editkit-inner-border: #e8e8ed;
-  --editkit-border-hover: #d5d5dc;
+  --editkit-border: #eeeef2;
+  --editkit-inner-border: #f2f2f5;
+  --editkit-border-hover: #e6e6eb;
   --editkit-border-focus: #6366f1;
   --editkit-divider: #e8eaef;
 
