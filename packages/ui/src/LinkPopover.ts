@@ -45,7 +45,7 @@ export class LinkPopover {
     this.element = document.createElement('div');
     this.element.classList.add('editkit-link-popover');
     this.element.setAttribute('role', 'dialog');
-    this.element.setAttribute('aria-label', 'Link menu');
+    this.element.setAttribute('aria-label', this.editor.t?.('link.menu', 'Link menu') ?? 'Link menu');
 
     this._setupGlobalListeners();
   }
@@ -113,8 +113,9 @@ export class LinkPopover {
     const unlinkBtn = document.createElement('button');
     unlinkBtn.type = 'button';
     unlinkBtn.classList.add('editkit-link-action-btn', 'editkit-link-action-btn--unlink');
-    unlinkBtn.setAttribute('title', 'Remove link');
-    unlinkBtn.setAttribute('aria-label', 'Remove link');
+    const removeLabel = this.editor.t?.('link.remove', 'Remove link') ?? 'Remove link';
+    unlinkBtn.setAttribute('title', removeLabel);
+    unlinkBtn.setAttribute('aria-label', removeLabel);
     setTrustedIcon(unlinkBtn, icons.unlink || icons.trash);
     unlinkBtn.addEventListener('mousedown', (e) => {
       e.preventDefault();
@@ -143,8 +144,9 @@ export class LinkPopover {
     const applyBtn = document.createElement('button');
     applyBtn.type = 'button';
     applyBtn.classList.add('editkit-link-apply-btn');
-    applyBtn.setAttribute('title', 'Apply Link (Enter)');
-    applyBtn.setAttribute('aria-label', 'Apply Link');
+    const applyLabel = this.editor.t?.('link.apply', 'Apply Link') ?? 'Apply Link';
+    applyBtn.setAttribute('title', `${applyLabel} (Enter)`);
+    applyBtn.setAttribute('aria-label', applyLabel);
     setTrustedIcon(applyBtn, icons.check);
     applyBtn.addEventListener('mousedown', (e) => {
       e.preventDefault();
@@ -156,8 +158,9 @@ export class LinkPopover {
     const cancelBtn = document.createElement('button');
     cancelBtn.type = 'button';
     cancelBtn.classList.add('editkit-link-cancel-btn');
-    cancelBtn.setAttribute('title', 'Cancel (Esc)');
-    cancelBtn.setAttribute('aria-label', 'Cancel');
+    const cancelLabel = this.editor.t?.('link.cancel', 'Cancel') ?? 'Cancel';
+    cancelBtn.setAttribute('title', `${cancelLabel} (Esc)`);
+    cancelBtn.setAttribute('aria-label', cancelLabel);
     setTrustedIcon(cancelBtn, icons.close);
     cancelBtn.addEventListener('mousedown', (e) => {
       e.preventDefault();

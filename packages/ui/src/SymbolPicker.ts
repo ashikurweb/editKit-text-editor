@@ -494,7 +494,7 @@ export class SymbolPicker {
     this.searchInput = document.createElement('input');
     this.searchInput.type = 'text';
     this.searchInput.classList.add('editkit-sym-search-input');
-    this.searchInput.placeholder = 'Search 1,200+ symbols by name or codepoint...';
+    this.searchInput.placeholder = this.editor.t?.('symbol.search', 'Search 1,200+ symbols by name or codepoint...') ?? 'Search 1,200+ symbols by name or codepoint...';
     this.searchInput.addEventListener('input', () => {
       this.searchQuery = this.searchInput.value.trim().toLowerCase();
       this._renderContent();
@@ -602,11 +602,11 @@ export class SymbolPicker {
 
     this.previewName = document.createElement('div');
     this.previewName.classList.add('editkit-sym-footer-name');
-    this.previewName.textContent = 'Hover a symbol for details';
+    this.previewName.textContent = this.editor.t?.('symbol.hoverDetails', 'Hover a symbol for details') ?? 'Hover a symbol for details';
 
     this.previewCode = document.createElement('div');
     this.previewCode.classList.add('editkit-sym-footer-sub');
-    this.previewCode.textContent = 'Click to insert at cursor';
+    this.previewCode.textContent = this.editor.t?.('symbol.clickInsert', 'Click to insert at cursor') ?? 'Click to insert at cursor';
 
     textWrap.appendChild(this.previewName);
     textWrap.appendChild(this.previewCode);
@@ -658,13 +658,13 @@ export class SymbolPicker {
 
       const header = document.createElement('div');
       header.classList.add('editkit-sym-section-header');
-      header.innerHTML = `<span>SEARCH RESULTS</span> <span class="editkit-sym-section-count">${matches.length}</span>`;
+      header.textContent = `${this.editor.t?.('symbol.searchResults', 'SEARCH RESULTS') ?? 'SEARCH RESULTS'} ${matches.length}`;
       this.contentContainer.appendChild(header);
 
       if (matches.length === 0) {
         const empty = document.createElement('div');
         empty.classList.add('editkit-sym-empty');
-        empty.textContent = 'No matching symbols found';
+        empty.textContent = this.editor.t?.('symbol.noResults', 'No matching symbols found') ?? 'No matching symbols found';
         this.contentContainer.appendChild(empty);
         return;
       }

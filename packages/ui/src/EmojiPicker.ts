@@ -992,7 +992,7 @@ export class EmojiPicker {
     this.searchInput = document.createElement('input');
     this.searchInput.type = 'text';
     this.searchInput.classList.add('editkit-emoji-search-input');
-    this.searchInput.placeholder = 'Search emojis...';
+    this.searchInput.placeholder = this.editor.t?.('emoji.search', 'Search emojis...') ?? 'Search emojis...';
     this.searchInput.addEventListener('input', () => {
       this.searchQuery = this.searchInput.value.trim().toLowerCase();
       this._renderGrid();
@@ -1049,7 +1049,7 @@ export class EmojiPicker {
 
     this.previewTitle = document.createElement('div');
     this.previewTitle.classList.add('editkit-emoji-footer-title');
-    this.previewTitle.textContent = "What's Your Mood?";
+    this.previewTitle.textContent = this.editor.t?.('emoji.mood', "What's Your Mood?") ?? "What's Your Mood?";
 
     this.previewFooter.appendChild(this.previewIcon);
     this.previewFooter.appendChild(this.previewTitle);
@@ -1084,13 +1084,13 @@ export class EmojiPicker {
 
       const header = document.createElement('div');
       header.classList.add('editkit-emoji-section-header');
-      header.textContent = `Search Results (${allResults.length})`;
+      header.textContent = `${this.editor.t?.('emoji.searchResults', 'Search Results') ?? 'Search Results'} (${allResults.length})`;
       this.contentContainer.appendChild(header);
 
       if (allResults.length === 0) {
         const noResult = document.createElement('div');
         noResult.classList.add('editkit-emoji-empty');
-        noResult.textContent = 'No matching emojis found';
+        noResult.textContent = this.editor.t?.('emoji.noResults', 'No matching emojis found') ?? 'No matching emojis found';
         this.contentContainer.appendChild(noResult);
         return;
       }
