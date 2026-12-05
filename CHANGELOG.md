@@ -82,6 +82,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Collaboration:** `CollaborationPresenceLayer.bind(provider)` now connects remote awareness updates to accessible collaborator markers and returns an unsubscribe function.
 
+- **Collaboration:** added `CommentThreadStore` for defensive, serializable comment-thread add/reply/resolve operations and filtered reads.
+
 - **Internationalization:** the direction toolbar now exposes the active RTL/LTR/automatic state through `aria-current`.
 
 - **Collaboration:** added provider, presence, and session configuration interfaces as the public foundation for CRDT/Yjs adapters; no collaboration runtime is enabled yet.

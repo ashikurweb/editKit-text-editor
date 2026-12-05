@@ -22,7 +22,7 @@ Object.assign(globalThis, {
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 window.document.execCommand ??= () => false;
 
-const { EditKitEditor, registerLocale, createCommentThread, findMentions, TrackChangeSet, VersionHistory, AutosaveController, OfflineSyncQueue } = await import('../packages/core/dist/index.js');
+const { EditKitEditor, registerLocale, CommentThreadStore, createCommentThread, findMentions, TrackChangeSet, VersionHistory, AutosaveController, OfflineSyncQueue } = await import('../packages/core/dist/index.js');
 
 function createEditor(content = '<p>alpha</p>', config = {}) {
   const editor = new EditKitEditor({ content, ...config });
@@ -122,6 +122,18 @@ test('comment threads preserve anchors and detect unique mentions', () => {
   assert.deepEqual(thread.mentions, ['@ashik']);
   assert.deepEqual(thread.replies, []);
   assert.deepEqual(thread.anchor, { path: [0, 0], from: 0, to: 6 });
+});
+
+test('comment thread store supports replies, resolution, and defensive reads', () => {
+  const store = new CommentThreadStore();
+  const thread = createCommentThread({ id: 'comment-store-1', authorId: 'author-1', body: 'Review', createdAt: '2026-12-05T00:00:00.000Z', resolved: false, anchor: { path: [0], from: 0, to: 6 } });
+  store.add(thread);
+  thread.anchor.path[0] = 99;
+  assert.deepEqual(store.get('comment-store-1')?.anchor.path, [0]);
+  store.reply('comment-store-1', { id: 'reply-1', authorId: 'author-2', body: 'Done', createdAt: '2026-12-05T00:00:01.000Z', resolved: false, anchor: { path: [0], from: 0, to: 0 } });
+  assert.equal(store.list({ resolved: false })[0].replies.length, 1);
+  assert.equal(store.resolve('comment-store-1').resolved, true);
+  assert.equal(store.list({ resolved: false }).length, 0);
 });
 
 test('track changes support pending, accept, reject, and serialization', () => {
