@@ -4,6 +4,8 @@
 
 export { EditKitEditor, createEditor } from './Editor';
 export { EventEmitter } from './events';
+export { DEFAULT_TRANSLATIONS, resolveTranslations } from './i18n';
+export type { LocaleCode, TranslationDictionary } from './i18n';
 export {
   sanitizeHTML,
   createSanitizer,

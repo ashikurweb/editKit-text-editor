@@ -26,6 +26,7 @@ import type {
   PanelType,
   DividerOptions,
 } from './types';
+import { resolveTranslations, type TranslationDictionary } from './i18n';
 
 import { HistoryManager } from './history/HistoryManager';
 import { DocumentCodec } from './json/DocumentCodec';
@@ -140,12 +141,15 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
   private readonly _commandContext: CommandContext;
   private _transactionDepth: number = 0;
   private _transactionSteps: number = 0;
+  private _locale: string;
+  private _translations: TranslationDictionary;
 
   constructor(config: EditKitConfig = {}) {
     super();
     this._config = {
       editable: true,
       theme: 'dark',
+      locale: 'en',
       placeholder: 'Start writing or type "/" for commands...',
       autofocus: false,
       historyDepth: 100,
@@ -155,6 +159,8 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     };
 
     this.config = this._config;
+    this._locale = this._config.locale || 'en';
+    this._translations = resolveTranslations(this._locale, this._config.translations);
     this._sanitizer = resolveSanitizer(this._config.sanitize);
     this._codec = new DocumentCodec({
       document,
@@ -176,7 +182,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     this.contentEl.setAttribute('contenteditable', String(this._config.editable));
     this.contentEl.setAttribute('role', 'textbox');
     this.contentEl.setAttribute('aria-multiline', 'true');
-    this.contentEl.setAttribute('aria-label', 'Rich text editor');
+    this.contentEl.setAttribute('aria-label', this.t('editor.label', 'Rich text editor'));
     this.contentEl.setAttribute('spellcheck', 'true');
     this.contentEl.setAttribute('data-placeholder', this._config.placeholder!);
     if (this._config.direction) this.contentEl.setAttribute('dir', this._config.direction);
@@ -549,6 +555,27 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
   getTheme(): string {
     return this._config.theme || 'dark';
+  }
+
+  // ═══════════════════════════════════════════
+  // Public: Locale and translations
+  // ═══════════════════════════════════════════
+
+  getLocale(): string {
+    return this._locale;
+  }
+
+  t(key: string, fallback?: string): string {
+    return this._translations[key] ?? fallback ?? key;
+  }
+
+  setLocale(locale: string, translations?: TranslationDictionary): void {
+    this._locale = locale || 'en';
+    this._config.locale = this._locale;
+    if (translations) this._config.translations = translations;
+    this._translations = resolveTranslations(this._locale, translations ?? this._config.translations);
+    this.contentEl.setAttribute('aria-label', this.t('editor.label', 'Rich text editor'));
+    this.emit('localeChange', { editor: this, locale: this._locale });
   }
 
   // ═══════════════════════════════════════════

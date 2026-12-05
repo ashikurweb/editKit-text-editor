@@ -88,6 +88,21 @@ test('backward selections remain backward through inline formatting', () => {
   editor.destroy();
 });
 
+test('locale API resolves Bengali defaults and instance overrides', () => {
+  const editor = createEditor('<p>বাংলা</p>', { locale: 'bn-BD' });
+  assert.equal(editor.getLocale(), 'bn-BD');
+  assert.equal(editor.t('editor.label'), 'রিচ টেক্সট এডিটর');
+  assert.equal(editor.contentEl.getAttribute('aria-label'), 'রিচ টেক্সট এডিটর');
+
+  let changedLocale = '';
+  editor.on('localeChange', ({ locale }) => { changedLocale = locale; });
+  editor.setLocale('en', { 'editor.label': 'Document editor' });
+  assert.equal(changedLocale, 'en');
+  assert.equal(editor.t('editor.label'), 'Document editor');
+  assert.equal(editor.t('missing.key', 'Fallback'), 'Fallback');
+  editor.destroy();
+});
+
 test('getHTML avoids cloning a clean document', () => {
   const editor = createEditor('<p>clean document</p>');
   const originalCloneNode = window.Node.prototype.cloneNode;

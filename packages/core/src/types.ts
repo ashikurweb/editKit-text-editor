@@ -4,6 +4,7 @@
 
 import type { Extension, CustomToolbarItem } from './Extension';
 import type { SanitizeOption } from './sanitize';
+import type { TranslationDictionary } from './i18n';
 
 /** Callout / Alert Panel Types */
 export type PanelType = 'info' | 'warning' | 'error' | 'success' | 'note';
@@ -74,6 +75,10 @@ export interface EditKitConfig {
   editable?: boolean;
   /** Theme: 'light' | 'dark' | 'system' */
   theme?: 'light' | 'dark' | 'system';
+  /** UI locale. Defaults to `en`; regional tags such as `bn-BD` are supported. */
+  locale?: string;
+  /** Per-instance translation overrides keyed by translation id. */
+  translations?: TranslationDictionary;
   /** Default text direction for the editable area. */
   direction?: 'ltr' | 'rtl' | 'auto';
   /** Placeholder text when editor is empty */
@@ -228,4 +233,5 @@ export interface EditKitEvents {
   destroy: { editor: any };
   tableSelect: { cellInfo: TableCellInfo | null };
   openLinkPopover: { editor: any };
+  localeChange: { editor: any; locale: string };
 }
