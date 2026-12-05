@@ -165,6 +165,7 @@
     "test:security": "node --test scripts/security.test.mjs",
     "test:engine": "node --test scripts/engine-transactions.test.mjs",
     "test:yjs": "node --test scripts/yjs-adapter.test.mjs",
+    "publish:all": "pnpm -r --filter './packages/*' publish --access public --no-git-checks --provenance",
     "test:vue": "node --test scripts/vue-integration.test.mjs",
     "test:trusted-types-ui": "node --test scripts/trusted-types-ui.test.mjs",
     "test:accessibility-ui": "node --test scripts/accessibility-ui.test.mjs",
