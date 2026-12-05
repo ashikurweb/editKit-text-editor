@@ -24,8 +24,8 @@ window.document.execCommand ??= () => false;
 
 const { EditKitEditor } = await import('../packages/core/dist/index.js');
 
-function createEditor(content = '<p>alpha</p>') {
-  const editor = new EditKitEditor({ content });
+function createEditor(content = '<p>alpha</p>', config = {}) {
+  const editor = new EditKitEditor({ content, ...config });
   window.document.body.appendChild(editor.root);
   return editor;
 }
@@ -140,6 +140,25 @@ test('Word and Google Docs paste artifacts are normalized in the editor flow', (
   assert.equal(html.includes('MsoNormal'), false);
   assert.equal(html.includes('mso-'), false);
   assert.equal(html.includes('pasted'), true);
+  editor.destroy();
+});
+
+test('plain-text paste mode ignores source HTML and table conversion', () => {
+  const editor = createEditor('<p>start</p>', { pasteMode: 'plain-text' });
+  const target = editor.contentEl.querySelector('p').firstChild;
+  const range = document.createRange();
+  range.setStart(target, target.textContent.length);
+  range.collapse(true);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+
+  pasteHTML(editor, '<p><strong>formatted</strong></p><table><tr><td>cell</td></tr></table>', 'plain\ntext');
+
+  assert.equal(editor.getHTML().includes('<strong>'), false);
+  assert.equal(editor.getHTML().includes('<table'), false);
+  assert.equal(editor.contentEl.textContent.includes('plain'), true);
+  assert.equal(editor.contentEl.textContent.includes('text'), true);
   editor.destroy();
 });
 

@@ -63,7 +63,7 @@ Goal: make rich paste predictable while preserving security and user intent.
 | P3.2 | Normalize Google Docs paste | Normalize Docs markup, styles, links, lists, and tables consistently. | In progress |
 | P3.3 | Preserve nested lists and table formatting | List nesting, table structure, spans, alignment, and supported styles survive paste. | Backlog |
 | P3.4 | Handle clipboard images and mixed content | Images, text, HTML, and unsupported payloads are handled safely and predictably. | Backlog |
-| P3.5 | Add paste mode options | Users can choose paste as plain text or keep supported source formatting. | Backlog |
+| P3.5 | Add paste mode options | Users can choose paste as plain text or keep supported source formatting. | In progress |
 
 ### P4 — High: accessibility
 

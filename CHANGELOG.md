@@ -11,6 +11,8 @@ All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@edit
 
 ### Changed
 
+- **Clipboard:** `EditKitConfig.pasteMode` now supports `keep-formatting` (default) and `plain-text`, allowing applications to disable source HTML, table conversion, and image insertion for plain-text paste workflows.
+
 - **Clipboard:** the core paste flow now removes Word/Google Docs wrapper ids, `Mso*` classes, and proprietary `mso-*` styles before normal paste cleanup, while preserving semantic content.
 
 - **Performance:** `getHTML()` now serializes clean editor content directly and only uses a full clone when transient UI state, highlights, or runtime attributes need to be removed.

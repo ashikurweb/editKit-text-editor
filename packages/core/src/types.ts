@@ -8,6 +8,9 @@ import type { SanitizeOption } from './sanitize';
 /** Callout / Alert Panel Types */
 export type PanelType = 'info' | 'warning' | 'error' | 'success' | 'note';
 
+/** Clipboard insertion policy for rich paste events. */
+export type PasteMode = 'keep-formatting' | 'plain-text';
+
 /** Custom Divider / Horizontal Rule Options */
 export interface DividerOptions {
   color?: string;
@@ -65,6 +68,8 @@ export interface EditKitConfig {
    * insert trusted HTML unchanged.
    */
   sanitize?: SanitizeOption;
+  /** Paste policy. Defaults to `keep-formatting`. */
+  pasteMode?: PasteMode;
   /** Whether the editor is editable (default: true) */
   editable?: boolean;
   /** Theme: 'light' | 'dark' | 'system' */

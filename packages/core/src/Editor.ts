@@ -1289,6 +1289,22 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
 
   /** Insert clipboard or drag-and-drop data at the current selection. */
   private _insertTransferData(data: DataTransfer): void {
+    const html = data.getData('text/html');
+    const text = (data.getData('text/plain') || '').trim();
+
+    if (this._config.pasteMode === 'plain-text') {
+      const paragraphs = text.split(/\n\n|\n/).filter(Boolean);
+      if (paragraphs.length <= 1) {
+        this._insertText(text);
+      } else {
+        const phtml = paragraphs.map(p => `<p>${escapeHTML(p)}</p>`).join('');
+        this._insertHTML(phtml);
+      }
+      this._saveHistory();
+      this._emitUpdate();
+      return;
+    }
+
     // 1. Check for image files or screenshot blobs
     if (data.items) {
       for (const item of Array.from(data.items)) {
@@ -1309,9 +1325,6 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
         return;
       }
     }
-
-    const html = data.getData('text/html');
-    const text = (data.getData('text/plain') || '').trim();
 
     // 2. Check if pasted text is an image URL
     const isImageUrl = /^https?:\/\/.+\.(png|jpg|jpeg|gif|webp|svg|avif)(\?.*)?$/i.test(text)
