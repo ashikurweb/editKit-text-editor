@@ -2320,6 +2320,18 @@ export class EditKitToolbar {
       b.classList.toggle('editkit-tb-menu-item--active', id === activeBlock);
     });
 
+    // 4. Sync explicit text direction state for mixed-direction documents.
+    const selection = window.getSelection();
+    const directionBlock = selection?.anchorNode instanceof Element
+      ? selection.anchorNode.closest<HTMLElement>('[dir]')
+      : selection?.anchorNode?.parentElement?.closest<HTMLElement>('[dir]');
+    const activeDirection = directionBlock?.getAttribute('dir') || 'auto';
+    this.element.querySelectorAll<HTMLElement>('[data-direction-id]').forEach(button => {
+      const active = button.getAttribute('data-direction-id') === activeDirection;
+      button.classList.toggle('editkit-tb-menu-item--active', active);
+      button.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+
     if (this.blockLabel) {
       if (this.editor.isActive('h1')) this.blockLabel.textContent = 'Heading 1';
       else if (this.editor.isActive('h2')) this.blockLabel.textContent = 'Heading 2';

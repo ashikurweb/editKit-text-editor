@@ -93,6 +93,17 @@ test('toolbar dropdowns support arrow navigation and Escape', () => {
   editor.destroy();
 });
 
+test('direction menu exposes the active mixed-direction state', () => {
+  const editor = new EditKitEditor({ content: '<p>Text</p>' });
+  document.body.appendChild(editor.root);
+  const toolbar = new EditKitToolbar(editor, { features: { direction: true } });
+  const directionItem = toolbar.element.querySelector('[data-direction-id="rtl"]');
+  assert.ok(directionItem);
+  assert.equal(directionItem.getAttribute('aria-current'), 'false');
+  toolbar.destroy();
+  editor.destroy();
+});
+
 test('color picker exposes named swatches and keyboard sliders', () => {
   const picker = new ColorPickerPopover(createEditorStub());
   const swatches = picker.element.querySelectorAll('.editkit-color-swatch-btn');
