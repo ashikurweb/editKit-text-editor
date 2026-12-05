@@ -55,5 +55,6 @@ export type {
   BulletListStyle,
   NumberedListStyle,
   PanelType,
+  PasteMode,
   DividerOptions,
 } from './types';
