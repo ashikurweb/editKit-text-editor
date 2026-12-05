@@ -3904,6 +3904,16 @@ body.editkit-row-resizing * {
   position: relative;
 }
 
+/* Let each paragraph choose its base direction when the editor is configured
+ * for automatic direction, while preserving explicit RTL/LTR blocks. */
+.editkit-content[dir="auto"] {
+  unicode-bidi: plaintext;
+}
+
+.editkit-content[dir="rtl"] {
+  text-align: start;
+}
+
 .editkit-content::-webkit-scrollbar {
   display: none;
 }

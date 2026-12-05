@@ -552,3 +552,22 @@ test('setTextDirection applies dir and emits historyChange', () => {
   assert.equal(editor.contentEl.querySelector('p').hasAttribute('dir'), false);
   editor.destroy();
 });
+
+test('mixed-direction blocks preserve explicit directions and automatic editor direction', () => {
+  const editor = createEditor('<p>English עברית</p><p>বাংলা العربية</p>', { direction: 'auto' });
+  assert.equal(editor.contentEl.getAttribute('dir'), 'auto');
+
+  const paragraphs = editor.contentEl.querySelectorAll('p');
+  const firstText = paragraphs[0].firstChild;
+  const range = document.createRange();
+  range.setStart(firstText, 0);
+  range.setEnd(firstText, firstText.textContent.length);
+  const selection = window.getSelection();
+  editor.contentEl.focus();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  editor.commands.setTextDirection('rtl');
+  assert.equal(paragraphs[0].getAttribute('dir'), 'rtl');
+  assert.equal(paragraphs[1].hasAttribute('dir'), false);
+  editor.destroy();
+});
