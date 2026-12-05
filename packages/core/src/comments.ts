@@ -24,6 +24,13 @@ export interface MentionSuggestion {
   label: string;
 }
 
+export interface CommentTextEdit {
+  path: number[];
+  from: number;
+  to: number;
+  insertedLength: number;
+}
+
 function cloneComment(comment: InlineComment): InlineComment {
   return { ...comment, anchor: { ...comment.anchor, path: [...comment.anchor.path] }, mentions: comment.mentions ? [...comment.mentions] : undefined };
 }
@@ -89,3 +96,28 @@ export class CommentThreadStore {
 
   toJSON(): CommentThread[] { return this.list(); }
 }
+
+/** Remap comment offsets after a text edit at the same JSON path. */
+export function remapCommentAnchor(anchor: CommentAnchor, edit: CommentTextEdit): CommentAnchor {
+  if (stablePath(anchor.path) !== stablePath(edit.path)) return { ...anchor, path: [...anchor.path] };
+  const removedLength = Math.max(0, edit.to - edit.from);
+  const delta = edit.insertedLength - removedLength;
+  const shift = (offset: number): number => {
+    if (offset <= edit.from) return offset;
+    if (offset >= edit.to) return Math.max(edit.from + edit.insertedLength, offset + delta);
+    return edit.from + edit.insertedLength;
+  };
+  const from = shift(anchor.from);
+  const to = Math.max(from, shift(anchor.to));
+  return { path: [...anchor.path], from, to };
+}
+
+export function remapCommentThreads(threads: CommentThread[], edit: CommentTextEdit): CommentThread[] {
+  return threads.map(thread => ({
+    ...cloneThread(thread),
+    anchor: remapCommentAnchor(thread.anchor, edit),
+    replies: thread.replies.map(reply => ({ ...cloneComment(reply), anchor: remapCommentAnchor(reply.anchor, edit) })),
+  }));
+}
+
+function stablePath(path: number[]): string { return path.join('.'); }

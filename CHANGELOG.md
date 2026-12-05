@@ -96,6 +96,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Collaboration:** `TrackChangeSet.apply()` now applies accept/reject decisions to targeted JSON text ranges while preserving review status and serializable change metadata.
 
+- **Collaboration:** added comment-anchor remapping helpers for insertions, deletions, and nested reply anchors at the same JSON text path.
+
 - **Internationalization:** the direction toolbar now exposes the active RTL/LTR/automatic state through `aria-current`.
 
 - **Collaboration:** added provider, presence, and session configuration interfaces as the public foundation for CRDT/Yjs adapters; no collaboration runtime is enabled yet.
