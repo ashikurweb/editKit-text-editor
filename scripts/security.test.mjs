@@ -12,6 +12,7 @@ Object.assign(globalThis, {
   Node: window.Node,
   Element: window.Element,
   HTMLElement: window.HTMLElement,
+  HTMLButtonElement: window.HTMLButtonElement,
   DocumentFragment: window.DocumentFragment,
   FileReader: window.FileReader,
   requestAnimationFrame: (callback) => setTimeout(callback, 0),

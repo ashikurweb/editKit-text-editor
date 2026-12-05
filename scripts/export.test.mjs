@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom';
 
 const { window } = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
 const { document } = window;
-Object.assign(globalThis, { window, document, Node: window.Node, Element: window.Element, HTMLElement: window.HTMLElement });
+Object.assign(globalThis, { window, document, Node: window.Node, Element: window.Element, HTMLElement: window.HTMLElement, HTMLButtonElement: window.HTMLButtonElement });
 
 const {
   toMarkdown, fromMarkdown, toCleanHtml, toEmailHtml, toPlainText,

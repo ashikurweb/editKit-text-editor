@@ -12,6 +12,7 @@ Object.assign(globalThis, {
   NodeFilter: window.NodeFilter,
   Element: window.Element,
   HTMLElement: window.HTMLElement,
+  HTMLButtonElement: window.HTMLButtonElement,
   SVGElement: window.SVGElement,
   Text: window.Text,
   Comment: window.Comment,
