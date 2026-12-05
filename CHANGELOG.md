@@ -84,6 +84,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Collaboration:** added `CommentThreadStore` for defensive, serializable comment-thread add/reply/resolve operations and filtered reads.
 
+- **Persistence:** `AutosaveController.bind(editor)` now schedules debounced saves from editor update and content-set events and returns teardown cleanup.
+
 - **Internationalization:** the direction toolbar now exposes the active RTL/LTR/automatic state through `aria-current`.
 
 - **Collaboration:** added provider, presence, and session configuration interfaces as the public foundation for CRDT/Yjs adapters; no collaboration runtime is enabled yet.

@@ -1,3 +1,4 @@
+import type { EditKitEditor } from './Editor';
 import type { EditorJSON } from './types';
 
 export interface PersistenceAdapter {
@@ -46,6 +47,17 @@ export class AutosaveController {
     this.pending = null;
     this.saving = this._saveWithRetry(document).finally(() => { this.saving = null; });
     return this.saving;
+  }
+
+  /** Keep an editor's local changes on the autosave schedule until unbound. */
+  bind(editor: Pick<EditKitEditor, 'getJSON' | 'on'>): () => void {
+    const schedule = () => this.schedule(editor.getJSON());
+    const stopUpdate = editor.on('update', schedule);
+    const stopContent = editor.on('contentSet', schedule);
+    return () => {
+      stopUpdate();
+      stopContent();
+    };
   }
 
   cancel(): void {

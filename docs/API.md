@@ -45,7 +45,7 @@ const version = history.create(editor.getJSON(), { label: 'Before review' });
 editor.setJSON(history.restore(version.id));
 ```
 
-`AutosaveController` accepts a `PersistenceAdapter` and provides debounced `schedule()`, `flush()`, `cancel()`, and `dispose()`. `OfflineSyncQueue` retains ordered updates until an application transport successfully delivers them.
+`AutosaveController` accepts a `PersistenceAdapter` and provides debounced `schedule()`, `bind(editor)`, `flush()`, `cancel()`, and `dispose()`. `bind(editor)` listens to editor updates and returns cleanup. `OfflineSyncQueue` retains ordered updates until an application transport successfully delivers them.
 
 ## UI package
 

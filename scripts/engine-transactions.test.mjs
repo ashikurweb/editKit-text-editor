@@ -185,6 +185,22 @@ test('autosave debounces, retries, flushes, and can be cancelled', async () => {
   cancelled.dispose();
 });
 
+test('autosave binds to editor updates and can be unbound', async () => {
+  const editor = createEditor('<p>before</p>');
+  const saved = [];
+  const autosave = new AutosaveController({ load: async () => null, save: async document => saved.push(document) }, { delay: 5 });
+  const stop = autosave.bind(editor);
+  editor.setContent('<p>bound</p>');
+  await new Promise(resolve => setTimeout(resolve, 15));
+  assert.equal(saved.at(-1).content[0].content[0].text, 'bound');
+  stop();
+  editor.setContent('<p>not saved</p>');
+  await new Promise(resolve => setTimeout(resolve, 15));
+  assert.equal(saved.length, 1);
+  autosave.dispose();
+  editor.destroy();
+});
+
 test('offline sync queue preserves order and retains failed updates', async () => {
   const queue = new OfflineSyncQueue({ idFactory: (() => { let n = 0; return () => `u-${++n}`; })(), now: () => '2026-12-05T00:00:00.000Z' });
   queue.enqueue('first');
