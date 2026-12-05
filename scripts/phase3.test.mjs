@@ -21,6 +21,9 @@ Object.assign(globalThis, {
 });
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 window.document.execCommand ??= () => false;
+if (window.Range && !window.Range.prototype.getBoundingClientRect) {
+  window.Range.prototype.getBoundingClientRect = () => ({ top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 });
+}
 if (window.HTMLCanvasElement) {
   window.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: () => () => {} });
 }
