@@ -98,13 +98,13 @@ Goal: add collaborative editing on top of stable transactions, persistence, and 
 | :--- | :--- | :--- | :--- |
 | P6.1 | Design CRDT collaboration architecture | Document shared state, transactions, conflict handling, awareness, persistence, and adapter boundaries. | Complete |
 | P6.2 | Add Yjs integration adapter | Yjs documents can load, update, serialize, and reconnect through a supported adapter API. | Complete |
-| P6.3 | Add real-time collaborative editing | Concurrent local/remote edits converge without losing content or local selection. | In progress |
+| P6.3 | Add real-time collaborative editing | Concurrent local/remote edits converge without losing content or local selection. | Complete |
 | P6.4 | Add remote cursors and user presence | Remote selections, names, colors, and presence states render accessibly and efficiently. | Complete |
 | P6.5 | Add inline comments and mentions | Anchored comments and mention suggestions survive edits and serialize safely. | Complete |
 | P6.6 | Add track changes | Insertions, deletions, review state, accept/reject, and serialization are supported. | Complete |
 | P6.7 | Add version history | Named or timestamped versions can be created, listed, inspected, and restored. | Complete |
-| P6.8 | Add autosave and persistence adapters | Debounced save, retry, cancellation, conflict handling, and pluggable storage are documented. | In progress |
-| P6.9 | Add offline editing and synchronization | Offline changes persist locally and reconcile safely after reconnect. | In progress |
+| P6.8 | Add autosave and persistence adapters | Debounced save, retry, cancellation, conflict handling, and pluggable storage are documented. | Complete |
+| P6.9 | Add offline editing and synchronization | Offline changes persist locally and reconcile safely after reconnect. | Complete |
 
 ### P7 — Developer experience
 

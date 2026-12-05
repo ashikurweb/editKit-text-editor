@@ -108,6 +108,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Collaboration:** Yjs now preserves both overlapping text replacements with a deterministic review separator instead of dropping the losing client’s text.
 
+- **Roadmap:** marked P6.3, P6.8, and P6.9 complete after verifying selection-preserving real-time binding, conflict-aware autosave, and durable offline queue recovery.
+
 - **Internationalization:** the direction toolbar now exposes the active RTL/LTR/automatic state through `aria-current`.
 
 - **Collaboration:** added provider, presence, and session configuration interfaces as the public foundation for CRDT/Yjs adapters; no collaboration runtime is enabled yet.

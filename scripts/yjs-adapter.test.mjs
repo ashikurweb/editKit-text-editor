@@ -75,8 +75,17 @@ test('Yjs adapter binding synchronizes editor instances', () => {
   const stopFirst = first.bind(firstEditor);
   const stopSecond = second.bind(secondEditor);
 
+  const secondText = secondEditor.contentEl.querySelector('p').firstChild;
+  const localRange = document.createRange();
+  localRange.setStart(secondText, 2);
+  localRange.setEnd(secondText, 2);
+  const localSelection = window.getSelection();
+  localSelection.removeAllRanges();
+  localSelection.addRange(localRange);
+  const beforeRemoteSelection = secondEditor.getSelection();
   firstEditor.setJSON({ type: 'doc', version: 2, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'shared from first' }] }] });
   assert.match(secondEditor.getHTML(), /shared from first/);
+  assert.equal(secondEditor.getSelection()?.anchorTextOffset, beforeRemoteSelection?.anchorTextOffset);
 
   stopFirst();
   stopSecond();
