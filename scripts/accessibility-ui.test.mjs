@@ -25,7 +25,7 @@ if (window.HTMLCanvasElement) {
 }
 
 const { EditKitEditor } = await import('../packages/core/dist/index.js');
-const { Modal, ColorPickerPopover, EditKitToolbar } = await import('../packages/ui/dist/index.js');
+const { Modal, ColorPickerPopover, EditKitToolbar, CollaborationPresenceLayer } = await import('../packages/ui/dist/index.js');
 
 function createEditorStub() {
   const root = document.createElement('div');
@@ -116,4 +116,17 @@ test('color picker exposes named swatches and keyboard sliders', () => {
   satVal.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
   assert.notEqual(satVal.getAttribute('aria-valuetext'), before);
   assert.ok(picker.element.querySelector('[aria-label="Color hue"]'));
+});
+
+test('presence layer renders accessible remote collaborator markers', () => {
+  const editor = new EditKitEditor({ content: '<p>Remote text</p>' });
+  document.body.appendChild(editor.root);
+  const layer = new CollaborationPresenceLayer(editor);
+  layer.mount();
+  layer.update([{ clientId: 'remote-1', name: 'Remote User', color: '#2457d6' }]);
+  const marker = layer.element.querySelector('[role="status"]');
+  assert.equal(marker.textContent, 'Remote User');
+  assert.equal(marker.getAttribute('aria-label'), 'Remote User is editing');
+  layer.destroy();
+  editor.destroy();
 });

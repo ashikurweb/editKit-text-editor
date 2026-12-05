@@ -3914,6 +3914,25 @@ body.editkit-row-resizing * {
   text-align: start;
 }
 
+.editkit-collaboration-presence {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.editkit-collaboration-presence-marker {
+  position: absolute;
+  transform: translateY(-100%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--editkit-presence-color, var(--editkit-primary));
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
 .editkit-content::-webkit-scrollbar {
   display: none;
 }
