@@ -87,6 +87,8 @@ const editkit = createEditKit({
 
 ## Package entry points
 
+For the complete public API and adapter contracts, see [`docs/API.md`](docs/API.md).
+
 | Use case | Import |
 | :--- | :--- |
 | Complete UI / vanilla / Angular / Laravel Blade | `editkit-text-editor` |
