@@ -212,6 +212,7 @@ export class EditKitToolbar {
     this.element.classList.add('editkit-toolbar');
     this.element.setAttribute('role', 'toolbar');
     this.element.setAttribute('aria-label', 'Editor formatting toolbar');
+    this.element.setAttribute('aria-orientation', 'horizontal');
 
     this._buildToolbar();
     this._hydratePersistedBlocks();
@@ -2144,7 +2145,12 @@ export class EditKitToolbar {
       this.statusBar = document.createElement('div');
       this.statusBar.className = 'editkit-status-bar';
       this.statusBar.setAttribute('data-editkit-status', '');
+      this.statusBar.id = 'editkit-editor-status';
+      this.statusBar.setAttribute('role', 'status');
+      this.statusBar.setAttribute('aria-live', 'polite');
+      this.statusBar.setAttribute('aria-atomic', 'true');
       this.editor.root.appendChild(this.statusBar);
+      this.editor.contentEl.setAttribute('aria-describedby', this.statusBar.id);
       this._updateStatusBar();
       this._unsubscribers.push(this.editor.on('update', () => this._updateStatusBar()));
       this._unsubscribers.push(this.editor.on('selectionUpdate', () => this._updateStatusBar()));
@@ -2197,14 +2203,23 @@ export class EditKitToolbar {
     }
 
     if (this.boldBtn) {
-      this.boldBtn.classList.toggle('editkit-tb-btn--active', this.editor.isActive('bold'));
+      const active = this.editor.isActive('bold');
+      this.boldBtn.classList.toggle('editkit-tb-btn--active', active);
+      this.boldBtn.setAttribute('aria-pressed', String(active));
     }
+
+    this.element.querySelectorAll<HTMLElement>('[data-active-key]').forEach(button => {
+      const key = button.getAttribute('data-active-key');
+      if (key) button.setAttribute('aria-pressed', String(this.editor.isActive(key)));
+    });
 
     const formatItems = this.element.querySelectorAll('[data-format-id]');
     formatItems.forEach(b => {
       const id = b.getAttribute('data-format-id');
       if (id) {
-        b.classList.toggle('editkit-tb-menu-item--active', this.editor.isActive(id));
+        const active = this.editor.isActive(id);
+        b.classList.toggle('editkit-tb-menu-item--active', active);
+        b.setAttribute('aria-current', active ? 'true' : 'false');
       }
     });
 
@@ -2230,7 +2245,9 @@ export class EditKitToolbar {
     const alignButtons = this.element.querySelectorAll('[data-align-id]');
     alignButtons.forEach(b => {
       const id = b.getAttribute('data-align-id');
-      b.classList.toggle('editkit-tb-menu-item--active', id === activeAlign);
+      const active = id === activeAlign;
+      b.classList.toggle('editkit-tb-menu-item--active', active);
+      b.setAttribute('aria-current', active ? 'true' : 'false');
     });
 
     // 2. Sync Line Height items
@@ -2238,7 +2255,9 @@ export class EditKitToolbar {
     const lhButtons = this.element.querySelectorAll('[data-lineheight-id]');
     lhButtons.forEach(b => {
       const id = b.getAttribute('data-lineheight-id');
-      b.classList.toggle('editkit-tb-menu-item--active', id === curLH);
+      const active = id === curLH;
+      b.classList.toggle('editkit-tb-menu-item--active', active);
+      b.setAttribute('aria-current', active ? 'true' : 'false');
     });
 
     // 3. Sync Block type items

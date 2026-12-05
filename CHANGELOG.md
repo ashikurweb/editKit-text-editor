@@ -52,6 +52,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Accessibility:** toolbar dropdown menus now support keyboard opening, ArrowUp/ArrowDown, Home/End navigation, and Escape-to-close with focus returned to the trigger.
 
+- **Accessibility:** the optional editor status bar now exposes polite live updates and is linked to the editor with `aria-describedby`; toolbar toggle and active-menu states are exposed to assistive technology.
+
 - `@editkit/core` now depends on `dompurify` (MPL-2.0 OR Apache-2.0).
 - **Behavior change:** markup outside the policy (scripts, inline handlers, `position` styles, iframes from other hosts) is removed from loaded content. Pass `sanitize: false` to keep the previous trusted-HTML behavior, or extend the allowlists.
 - Paste and drop commit pending typing to history first, so undo removes only the pasted content.

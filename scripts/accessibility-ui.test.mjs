@@ -64,8 +64,11 @@ test('modal traps Tab focus and restores the opener', () => {
 test('toolbar dropdowns support arrow navigation and Escape', () => {
   const editor = new EditKitEditor({ content: '<p>Text</p>' });
   document.body.appendChild(editor.root);
-  const toolbar = new EditKitToolbar(editor, { features: { direction: true } });
+  const toolbar = new EditKitToolbar(editor, { features: { direction: true, statusBar: true } });
   document.body.appendChild(toolbar.element);
+  assert.equal(editor.contentEl.getAttribute('aria-describedby'), 'editkit-editor-status');
+  assert.equal(toolbar.element.querySelector('[data-active-key="bold"]')?.getAttribute('aria-pressed'), 'false');
+  assert.equal(editor.root.querySelector('[role="status"]')?.getAttribute('aria-live'), 'polite');
   const wrap = toolbar.element.querySelector('.editkit-tb-dropdown-wrap:has([role="menu"])');
   assert.ok(wrap);
   const trigger = wrap.querySelector(':scope > button');
