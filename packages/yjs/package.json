@@ -1,0 +1,28 @@
+{
+  "name": "@editkit/yjs",
+  "version": "2.0.3",
+  "description": "Optional Yjs collaboration adapter for EditKit Text Editor documents.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "git+https://github.com/ashikurweb/editKit-text-editor.git", "directory": "packages/yjs" },
+  "homepage": "https://editkit-text-editor.vercel.app",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --clean --target es2022",
+    "prepublishOnly": "node ../../scripts/ensure-pnpm-publish.mjs",
+    "prepack": "pnpm build"
+  },
+  "peerDependencies": { "@editkit/core": "2.0.3" },
+  "dependencies": { "yjs": "^13.6.27" },
+  "devDependencies": { "@editkit/core": "workspace:*", "typescript": "^5.8.3" }
+}

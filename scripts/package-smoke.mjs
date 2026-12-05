@@ -12,6 +12,7 @@ const publicPackageFiles = [
   '../packages/vue/package.json',
   '../packages/svelte/package.json',
   '../packages/export/package.json',
+  '../packages/yjs/package.json',
 ];
 
 const publicPackages = await Promise.all(
