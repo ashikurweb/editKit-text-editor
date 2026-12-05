@@ -56,6 +56,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Accessibility:** toolbar dropdown triggers now expose `aria-haspopup`, `aria-controls`, and `aria-expanded`; dropdown surfaces and direct action buttons receive consistent menu semantics.
 
+- **Accessibility:** color picker tabs, preset swatches, custom picker controls, and hue/saturation sliders now expose accessible names, selected/pressed state, value metadata, and keyboard interaction.
+
 - `@editkit/core` now depends on `dompurify` (MPL-2.0 OR Apache-2.0).
 - **Behavior change:** markup outside the policy (scripts, inline handlers, `position` styles, iframes from other hosts) is removed from loaded content. Pass `sanitize: false` to keep the previous trusted-HTML behavior, or extend the allowlists.
 - Paste and drop commit pending typing to history first, so undo removes only the pasted content.

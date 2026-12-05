@@ -25,14 +25,17 @@ if (window.HTMLCanvasElement) {
 }
 
 const { EditKitEditor } = await import('../packages/core/dist/index.js');
-const { Modal } = await import('../packages/ui/dist/index.js');
-const { EditKitToolbar } = await import('../packages/ui/dist/index.js');
+const { Modal, ColorPickerPopover, EditKitToolbar } = await import('../packages/ui/dist/index.js');
 
 function createEditorStub() {
   const root = document.createElement('div');
   root.setAttribute('data-editkit-theme', 'dark');
   document.body.appendChild(root);
-  return { root, getTheme: () => 'dark' };
+  return {
+    root,
+    getTheme: () => 'dark',
+    commands: { setTextColor() {}, setBackgroundColor() {} },
+  };
 }
 
 test('modal traps Tab focus and restores the opener', () => {
@@ -88,4 +91,18 @@ test('toolbar dropdowns support arrow navigation and Escape', () => {
 
   toolbar.destroy();
   editor.destroy();
+});
+
+test('color picker exposes named swatches and keyboard sliders', () => {
+  const picker = new ColorPickerPopover(createEditorStub());
+  const swatches = picker.element.querySelectorAll('.editkit-color-swatch-btn');
+  assert.equal(swatches.length, 21);
+  assert.ok(Array.from(swatches).every(swatch => swatch.getAttribute('aria-label')?.includes('#')));
+  assert.ok(swatches[0].hasAttribute('aria-pressed'));
+
+  const satVal = picker.element.querySelector('[role="slider"]');
+  const before = satVal.getAttribute('aria-valuetext');
+  satVal.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+  assert.notEqual(satVal.getAttribute('aria-valuetext'), before);
+  assert.ok(picker.element.querySelector('[aria-label="Color hue"]'));
 });

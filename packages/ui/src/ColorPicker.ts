@@ -112,15 +112,21 @@ export class ColorPickerPopover {
     // ── 1. Top Tabs (Text A | Background) ──
     const tabs = document.createElement('div');
     tabs.classList.add('editkit-color-tabs');
+    tabs.setAttribute('role', 'tablist');
 
     const textTab = document.createElement('button');
     textTab.type = 'button';
     textTab.classList.add('editkit-color-tab');
+    textTab.setAttribute('role', 'tab');
+    textTab.setAttribute('aria-label', 'Text color');
+    textTab.setAttribute('aria-selected', String(this.currentMode === 'text'));
     if (this.currentMode === 'text') textTab.classList.add('editkit-color-tab--active');
     textTab.innerHTML = `<span>Text</span> <span class="editkit-color-tab-pill">A</span>`;
     textTab.addEventListener('mousedown', (e) => {
       e.preventDefault();
       this.currentMode = 'text';
+      textTab.setAttribute('aria-selected', 'true');
+      bgTab.setAttribute('aria-selected', 'false');
       textTab.classList.add('editkit-color-tab--active');
       bgTab.classList.remove('editkit-color-tab--active');
     });
@@ -128,11 +134,16 @@ export class ColorPickerPopover {
     const bgTab = document.createElement('button');
     bgTab.type = 'button';
     bgTab.classList.add('editkit-color-tab');
+    bgTab.setAttribute('role', 'tab');
+    bgTab.setAttribute('aria-label', 'Background color');
+    bgTab.setAttribute('aria-selected', String(this.currentMode === 'background'));
     if (this.currentMode === 'background') bgTab.classList.add('editkit-color-tab--active');
     bgTab.innerHTML = `<span>Background</span>`;
     bgTab.addEventListener('mousedown', (e) => {
       e.preventDefault();
       this.currentMode = 'background';
+      bgTab.setAttribute('aria-selected', 'true');
+      textTab.setAttribute('aria-selected', 'false');
       bgTab.classList.add('editkit-color-tab--active');
       textTab.classList.remove('editkit-color-tab--active');
     });
@@ -168,6 +179,7 @@ export class ColorPickerPopover {
     this.hexInput.value = this.currentHex.replace('#', '');
     this.hexInput.maxLength = 6;
     this.hexInput.spellcheck = false;
+    this.hexInput.setAttribute('aria-label', 'Hex color value');
 
     this.hexInput.addEventListener('input', () => {
       const val = this.hexInput.value.trim();
@@ -194,6 +206,8 @@ export class ColorPickerPopover {
     // ── 4. Preset Palette (3 rows x 7 swatches) ──
     this.swatchesWrap = document.createElement('div');
     this.swatchesWrap.classList.add('editkit-color-swatches-grid');
+    this.swatchesWrap.setAttribute('role', 'group');
+    this.swatchesWrap.setAttribute('aria-label', 'Preset colors');
 
     for (const color of EDITKIT_EXACT_PALETTE) {
       const swatch = document.createElement('button');
@@ -201,6 +215,8 @@ export class ColorPickerPopover {
       swatch.classList.add('editkit-color-swatch-btn');
       swatch.style.backgroundColor = color;
       swatch.setAttribute('data-color', color.toLowerCase());
+      swatch.setAttribute('aria-label', `${this.currentMode === 'background' ? 'Background' : 'Text'} color ${color}`);
+      swatch.setAttribute('aria-pressed', String(color.toLowerCase() === this.currentHex.toLowerCase()));
 
       if (color.toLowerCase() === this.currentHex.toLowerCase()) {
         swatch.classList.add('editkit-color-swatch-btn--active');
@@ -218,6 +234,10 @@ export class ColorPickerPopover {
     // ── 5. Collapsible "▼ Custom Picker" Header ──
     const customHeader = document.createElement('div');
     customHeader.classList.add('editkit-color-custom-header');
+    customHeader.setAttribute('role', 'button');
+    customHeader.setAttribute('tabindex', '0');
+    customHeader.setAttribute('aria-expanded', String(this.isCustomPickerOpen));
+    customHeader.setAttribute('aria-label', 'Custom color picker');
     customHeader.innerHTML = `
       <span class="editkit-color-custom-arrow">${this.isCustomPickerOpen ? '▼' : '▶'}</span>
       <span class="editkit-color-custom-title">Custom Picker</span>
@@ -231,7 +251,14 @@ export class ColorPickerPopover {
       e.preventDefault();
       this.isCustomPickerOpen = !this.isCustomPickerOpen;
       customBody.style.display = this.isCustomPickerOpen ? 'block' : 'none';
+      customHeader.setAttribute('aria-expanded', String(this.isCustomPickerOpen));
       customHeader.querySelector('.editkit-color-custom-arrow')!.textContent = this.isCustomPickerOpen ? '▼' : '▶';
+    });
+    customHeader.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        customHeader.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+      }
     });
 
     this.element.appendChild(customHeader);
@@ -239,6 +266,11 @@ export class ColorPickerPopover {
     // ── 6. 2D Saturation / Value Box ──
     this.satValCanvas = document.createElement('div');
     this.satValCanvas.classList.add('editkit-color-satval-canvas');
+    this.satValCanvas.setAttribute('role', 'slider');
+    this.satValCanvas.setAttribute('tabindex', '0');
+    this.satValCanvas.setAttribute('aria-label', 'Color saturation and brightness');
+    this.satValCanvas.setAttribute('aria-valuemin', '0');
+    this.satValCanvas.setAttribute('aria-valuemax', '100');
 
     const whiteGrad = document.createElement('div');
     whiteGrad.classList.add('editkit-color-satval-white');
@@ -261,6 +293,11 @@ export class ColorPickerPopover {
 
     this.hueSlider = document.createElement('div');
     this.hueSlider.classList.add('editkit-color-hue-slider');
+    this.hueSlider.setAttribute('role', 'slider');
+    this.hueSlider.setAttribute('tabindex', '0');
+    this.hueSlider.setAttribute('aria-label', 'Color hue');
+    this.hueSlider.setAttribute('aria-valuemin', '0');
+    this.hueSlider.setAttribute('aria-valuemax', '360');
 
     this.hueThumb = document.createElement('div');
     this.hueThumb.classList.add('editkit-color-hue-thumb');
@@ -270,6 +307,8 @@ export class ColorPickerPopover {
     customBody.appendChild(hueWrap);
 
     this._setupHueDragging();
+    this.satValCanvas.addEventListener('keydown', (e) => this._handleKeyboard(e, 'satval'));
+    this.hueSlider.addEventListener('keydown', (e) => this._handleKeyboard(e, 'hue'));
 
     this.element.appendChild(customBody);
 
@@ -355,16 +394,32 @@ export class ColorPickerPopover {
     // 4. Update Preview Box & Input
     this.previewBox.style.backgroundColor = this.currentHex;
     this.hexInput.value = this.currentHex.replace('#', '');
+    this.satValCanvas?.setAttribute('aria-valuetext', this.currentHex);
+    this.hueSlider?.setAttribute('aria-valuenow', String(Math.round(this.hue * 360)));
 
     // 5. Update Active Swatch
     this.swatchesWrap?.querySelectorAll('.editkit-color-swatch-btn').forEach(btn => {
       const col = btn.getAttribute('data-color');
       if (col === this.currentHex.toLowerCase()) {
         btn.classList.add('editkit-color-swatch-btn--active');
+        btn.setAttribute('aria-pressed', 'true');
       } else {
         btn.classList.remove('editkit-color-swatch-btn--active');
+        btn.setAttribute('aria-pressed', 'false');
       }
     });
+  }
+
+  private _handleKeyboard(event: KeyboardEvent, axis: 'satval' | 'hue'): void {
+    const delta = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 0.05 : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -0.05 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    if (axis === 'hue') this.hue = (this.hue + delta + 1) % 1;
+    else {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') this.sat = Math.max(0, Math.min(1, this.sat + delta));
+      else this.val = Math.max(0, Math.min(1, this.val + delta));
+    }
+    this._computeAndUpdateHex();
   }
 
   private _setColor(color: string): void {
