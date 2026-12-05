@@ -1671,6 +1671,30 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     const temp = document.createElement('div');
     temp.appendChild(template.content ?? template);
 
+    // Word and Google Docs add wrapper ids, Mso classes and proprietary
+    // mso-* declarations around otherwise useful semantic markup. Normalize
+    // those artifacts before the regular paste allowlist runs.
+    temp.querySelectorAll('[id^="docs-internal-guid"], [data-docs-internal-guid]').forEach(wrapper => {
+      const parent = wrapper.parentNode;
+      if (!parent) return;
+      while (wrapper.firstChild) parent.insertBefore(wrapper.firstChild, wrapper);
+      wrapper.remove();
+    });
+    temp.querySelectorAll<HTMLElement>('[class], [style]').forEach(element => {
+      if (element.classList.length) {
+        for (const className of Array.from(element.classList)) {
+          if (/^mso/i.test(className)) element.classList.remove(className);
+        }
+        if (!element.className) element.removeAttribute('class');
+      }
+      const style = element.getAttribute('style');
+      if (style && /mso-/i.test(style)) {
+        const cleaned = style.split(';').filter(part => !/mso-/i.test(part)).join(';').trim();
+        if (cleaned) element.setAttribute('style', cleaned);
+        else element.removeAttribute('style');
+      }
+    });
+
     temp.querySelectorAll(
       'script, style, link, meta, base, iframe, object, embed, form, input, button, textarea, select, option, template, svg, foreignObject'
     ).forEach(el => el.remove());

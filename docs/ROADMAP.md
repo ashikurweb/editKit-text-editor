@@ -59,8 +59,8 @@ Goal: make rich paste predictable while preserving security and user intent.
 
 | Order | Work item | Acceptance criteria | Status |
 | :--- | :--- | :--- | :--- |
-| P3.1 | Normalize Microsoft Word paste | Remove Word-specific noise while preserving supported semantic formatting. | Backlog |
-| P3.2 | Normalize Google Docs paste | Normalize Docs markup, styles, links, lists, and tables consistently. | Backlog |
+| P3.1 | Normalize Microsoft Word paste | Remove Word-specific noise while preserving supported semantic formatting. | In progress |
+| P3.2 | Normalize Google Docs paste | Normalize Docs markup, styles, links, lists, and tables consistently. | In progress |
 | P3.3 | Preserve nested lists and table formatting | List nesting, table structure, spans, alignment, and supported styles survive paste. | Backlog |
 | P3.4 | Handle clipboard images and mixed content | Images, text, HTML, and unsupported payloads are handled safely and predictably. | Backlog |
 | P3.5 | Add paste mode options | Users can choose paste as plain text or keep supported source formatting. | Backlog |

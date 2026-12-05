@@ -58,6 +58,18 @@ function pasteText(editor, value) {
   editor.contentEl.dispatchEvent(event);
 }
 
+function pasteHTML(editor, html, text = '') {
+  const event = new window.Event('paste', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'clipboardData', {
+    value: {
+      items: [],
+      files: [],
+      getData(type) { return type === 'text/html' ? html : text; },
+    },
+  });
+  editor.contentEl.dispatchEvent(event);
+}
+
 test('backward selections remain backward through inline formatting', () => {
   const editor = createEditor('<p>backward text</p>');
   const text = editor.contentEl.querySelector('p').firstChild;
@@ -109,6 +121,26 @@ test('backward selection replacement and paste replace the selected text', () =>
   pasteText(pasted, 'new');
   assert.equal(pasted.contentEl.textContent, 'new this text');
   pasted.destroy();
+});
+
+test('Word and Google Docs paste artifacts are normalized in the editor flow', () => {
+  const editor = createEditor('<p>start</p>');
+  const target = editor.contentEl.querySelector('p').firstChild;
+  const range = document.createRange();
+  range.setStart(target, target.textContent.length);
+  range.collapse(true);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+
+  pasteHTML(editor, '<p id="docs-internal-guid-123" class="MsoNormal"><span style="mso-bidi-font-weight:normal;font-weight:bold"> pasted</span></p>');
+
+  const html = editor.getHTML();
+  assert.equal(html.includes('docs-internal-guid'), false);
+  assert.equal(html.includes('MsoNormal'), false);
+  assert.equal(html.includes('mso-'), false);
+  assert.equal(html.includes('pasted'), true);
+  editor.destroy();
 });
 
 test('backward selection keyboard formatting keeps the selection direction', () => {

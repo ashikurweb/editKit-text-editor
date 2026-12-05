@@ -11,6 +11,8 @@ All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@edit
 
 ### Changed
 
+- **Clipboard:** the core paste flow now removes Word/Google Docs wrapper ids, `Mso*` classes, and proprietary `mso-*` styles before normal paste cleanup, while preserving semantic content.
+
 - **Performance:** `getHTML()` now serializes clean editor content directly and only uses a full clone when transient UI state, highlights, or runtime attributes need to be removed.
 
 - **UI icon rendering is Trusted Types-compatible** for the migrated toolbar, menu, picker, modal and link-popover paths. Internal SVG icons are parsed as inert DOM nodes instead of being assigned through `innerHTML`; a regression test now exercises this under a blocked HTML sink.
