@@ -49,7 +49,7 @@ editor.setJSON(history.restore(version.id));
 
 ## UI package
 
-`@editkit/ui` exports `createToolbar`, `EditKitToolbar`, `BubbleMenu`, table/image menus, dialogs, pickers, `CollaborationPresenceLayer`, and block helpers. UI constructors accept an `EditKitEditor`; call `mount()` where applicable and always call `destroy()` during teardown.
+`@editkit/ui` exports `createToolbar`, `EditKitToolbar`, `BubbleMenu`, table/image menus, dialogs, pickers, `CollaborationPresenceLayer`, and block helpers. UI constructors accept an `EditKitEditor`; call `mount()` where applicable and always call `destroy()` during teardown. A presence layer can subscribe directly to a provider with `layer.bind(provider)` and should retain/call the returned cleanup function when the collaboration session ends.
 
 ## Framework integrations
 

@@ -1,4 +1,4 @@
-import type { CollaborationPresence, EditKitEditor, SavedSelection } from '@editkit/core';
+import type { CollaborationPresence, CollaborationProvider, EditKitEditor, SavedSelection } from '@editkit/core';
 
 function resolvePath(root: Node, path: number[]): Node | null {
   let current: Node | null = root;
@@ -13,6 +13,7 @@ export class CollaborationPresenceLayer {
   readonly element: HTMLElement;
   private readonly editor: EditKitEditor;
   private readonly markers = new Map<string, HTMLElement>();
+  private stopProvider?: () => void;
 
   constructor(editor: EditKitEditor) {
     this.editor = editor;
@@ -54,9 +55,22 @@ export class CollaborationPresenceLayer {
     }
   }
 
+  /** Subscribe this layer to a collaboration provider's awareness updates. */
+  bind(provider: Pick<CollaborationProvider, 'onPresence'>): () => void {
+    this.stopProvider?.();
+    this.stopProvider = provider.onPresence?.(presence => this.update(presence))
+      ?? (() => undefined);
+    return () => {
+      this.stopProvider?.();
+      this.stopProvider = undefined;
+    };
+  }
+
   clear(): void { this.update([]); }
 
   destroy(): void {
+    this.stopProvider?.();
+    this.stopProvider = undefined;
     this.clear();
     this.element.remove();
   }

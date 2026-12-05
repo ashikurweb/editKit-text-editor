@@ -130,3 +130,23 @@ test('presence layer renders accessible remote collaborator markers', () => {
   layer.destroy();
   editor.destroy();
 });
+
+test('presence layer binds and unsubscribes from provider awareness', () => {
+  const editor = new EditKitEditor({ content: '<p>Remote text</p>' });
+  const layer = new CollaborationPresenceLayer(editor);
+  const listeners = new Set();
+  const provider = {
+    onPresence(callback) {
+      listeners.add(callback);
+      callback([{ clientId: 'remote-2', name: 'Second User' }]);
+      return () => listeners.delete(callback);
+    },
+  };
+  const stop = layer.bind(provider);
+  assert.equal(layer.element.querySelector('[role="status"]')?.textContent, 'Second User');
+  stop();
+  listeners.forEach(listener => listener([]));
+  assert.equal(layer.element.querySelector('[role="status"]')?.textContent, 'Second User');
+  layer.destroy();
+  editor.destroy();
+});
