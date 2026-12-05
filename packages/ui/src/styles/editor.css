@@ -2119,70 +2119,205 @@
   transform: scale(1.05);
 }
 
-/* ── Dropdown Menu (Image 2 exact match) ── */
+/* ── Compact dark table menu with hover submenus ── */
 .editkit-table-dropdown-menu {
   position: absolute;
-  width: 236px;
-  max-height: 400px;
-  overflow-y: auto;
-  background: #111215;
-  border: 1px solid #242731;
-  border-radius: 10px;
-  padding: 6px;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  width: 205px;
+  background: #1b1c20;
+  border: 1px solid #454850;
+  border-radius: 11px;
+  padding: 5px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.28);
   z-index: 150;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   pointer-events: auto;
   animation: editkitFadeIn 0.15s ease;
 }
 
-.editkit-table-dropdown-menu::-webkit-scrollbar {
-  width: 5px;
+.editkit-table-menu-section {
+  position: relative;
 }
 
-.editkit-table-dropdown-menu::-webkit-scrollbar-track {
+.editkit-table-menu-section:nth-child(5) {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid #34363d;
+}
+
+.editkit-table-menu-trigger,
+.editkit-table-menu-toggle {
+  width: 100%;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 7px;
   background: transparent;
+  color: #e5e7eb;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
 }
 
-.editkit-table-dropdown-menu::-webkit-scrollbar-thumb {
-  background: #2a2d39;
-  border-radius: 4px;
+.editkit-table-menu-trigger:hover,
+.editkit-table-menu-trigger:focus-visible,
+.editkit-table-menu-toggle:hover,
+.editkit-table-menu-toggle:focus-visible {
+  outline: none;
+  background: #2a2c32;
+  color: #ffffff;
 }
 
-.editkit-table-dropdown-menu::-webkit-scrollbar-thumb:hover {
-  background: #3e4354;
+.editkit-table-menu-section--danger > .editkit-table-menu-trigger {
+  color: #ff5967;
+}
+
+.editkit-table-menu-section--danger > .editkit-table-menu-trigger .editkit-table-menu-icon {
+  color: #ff4354;
+}
+
+.editkit-table-menu-section--danger:hover > .editkit-table-menu-trigger,
+.editkit-table-menu-section--danger:focus-within > .editkit-table-menu-trigger {
+  background: rgba(239, 68, 68, 0.16);
+  color: #ff5967;
+}
+
+.editkit-table-menu-icon {
+  width: 16px;
+  flex: 0 0 16px;
+  color: #c8cbd3;
+  font-size: 16px;
+  line-height: 1;
+  text-align: center;
+}
+
+.editkit-table-menu-icon svg,
+.editkit-table-menu-item-icon svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.editkit-table-menu-item-icon {
+  width: 16px;
+  flex: 0 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #b9bdc7;
+}
+
+.editkit-table-menu-chevron {
+  margin-left: auto;
+  color: #969aa5;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.editkit-table-submenu {
+  position: absolute;
+  top: -5px;
+  left: calc(100% + 7px);
+  width: 184px;
+  display: none;
+  padding: 5px;
+  border: 1px solid #454850;
+  border-radius: 11px;
+  background: #1b1c20;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.28);
+  z-index: 151;
+}
+
+.editkit-table-menu-section:hover > .editkit-table-submenu,
+.editkit-table-menu-section:focus-within > .editkit-table-submenu {
+  display: block;
 }
 
 .editkit-table-dropdown-item {
   width: 100%;
+  min-height: 31px;
   display: flex;
   align-items: center;
-  padding: 8px 12px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #e2e8f0;
-  background: transparent;
-  border: none;
+  padding: 6px 9px;
+  border: 0;
   border-radius: 6px;
+  background: transparent;
+  color: #dfe1e7;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: background 0.12s ease, color 0.12s ease;
 }
 
-.editkit-table-dropdown-item:hover {
-  background: #1e212b;
+.editkit-table-dropdown-item:hover,
+.editkit-table-dropdown-item:focus-visible {
+  outline: none;
+  background: #2a2c32;
   color: #ffffff;
 }
 
+.editkit-table-dropdown-item:hover .editkit-table-menu-item-icon,
+.editkit-table-dropdown-item:focus-visible .editkit-table-menu-item-icon {
+  color: currentColor;
+}
+
 .editkit-table-dropdown-item--danger {
-  color: #ef4444;
+  color: #ff5f6d;
 }
 
 .editkit-table-dropdown-item--danger:hover {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
+  background: rgba(239, 68, 68, 0.14);
+  color: #ff7b85;
+}
+
+.editkit-table-menu-section--danger .editkit-table-dropdown-item {
+  color: #dfe1e7;
+}
+
+.editkit-table-menu-section--danger .editkit-table-dropdown-item:hover,
+.editkit-table-menu-section--danger .editkit-table-dropdown-item:focus-visible {
+  background: #2a2c32;
+  color: #ffffff;
+}
+
+.editkit-table-toggle {
+  width: 22px;
+  height: 13px;
+  margin-left: auto;
+  padding: 2px;
+  border-radius: 999px;
+  background: #565a64;
+}
+
+.editkit-table-toggle i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c7cad1;
+  transition: transform 0.15s ease;
+}
+
+.editkit-table-toggle.is-on {
+  background: #6366f1;
+}
+
+.editkit-table-toggle.is-on i {
+  transform: translateX(9px);
+}
+
+.editkit-table-menu-toggle .editkit-table-menu-icon svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* ── Column Resize Handles & Guides ── */
