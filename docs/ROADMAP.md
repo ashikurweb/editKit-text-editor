@@ -112,11 +112,11 @@ Goal: make the project easier to adopt, extend, test, and release.
 
 | Order | Work item | Acceptance criteria | Status |
 | :--- | :--- | :--- | :--- |
-| P7.1 | Complete API documentation | Public core, UI, framework, extension, event, command, and adapter APIs are documented. | In progress |
-| P7.2 | Add interactive extension examples | Examples demonstrate custom commands, toolbar items, blocks, and framework integration. | In progress |
-| P7.3 | Add automated npm release workflow | Versioning, changelog checks, package validation, provenance, and publish approval are automated. | In progress |
-| P7.4 | Add performance benchmark dashboard | Benchmark history shows typing latency, initialization, memory, table performance, and bundle size. | In progress |
-| P7.5 | Add framework-specific integration examples | Vue, React, Svelte, Nuxt, and Next.js examples cover recommended production patterns. | In progress |
+| P7.1 | Complete API documentation | Public core, UI, framework, extension, event, command, and adapter APIs are documented. | Complete |
+| P7.2 | Add interactive extension examples | Examples demonstrate custom commands, toolbar items, blocks, and framework integration. | Complete |
+| P7.3 | Add automated npm release workflow | Versioning, changelog checks, package validation, provenance, and publish approval are automated. | Complete |
+| P7.4 | Add performance benchmark dashboard | Benchmark history shows typing latency, initialization, memory, table performance, and bundle size. | Complete |
+| P7.5 | Add framework-specific integration examples | Vue, React, Svelte, Nuxt, and Next.js examples cover recommended production patterns. | Complete |
 
 ### Recommended implementation sequence
 

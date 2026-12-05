@@ -108,6 +108,8 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 - **Developer experience:** added framework integration examples for React, Next.js, Vue, Nuxt, Svelte, Angular, and browser-hosted Laravel/vanilla usage.
 
+- **Developer experience:** completed the P7 documentation, extension examples, release automation, benchmark runner, and framework integration example set.
+
 - `@editkit/core` now depends on `dompurify` (MPL-2.0 OR Apache-2.0).
 - **Behavior change:** markup outside the policy (scripts, inline handlers, `position` styles, iframes from other hosts) is removed from loaded content. Pass `sanitize: false` to keep the previous trusted-HTML behavior, or extend the allowlists.
 - Paste and drop commit pending typing to history first, so undo removes only the pasted content.
