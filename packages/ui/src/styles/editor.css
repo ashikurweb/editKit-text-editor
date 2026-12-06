@@ -21,8 +21,8 @@
   --editkit-surface-hover: #17181d;
   --editkit-surface-active: #202229;
   --editkit-surface-elevated: #0d0e12;
-  --editkit-popup-bg: #0b0c0f;
-  --editkit-popup-border: #1e1e24;
+  --editkit-popup-bg: #17171a;
+  --editkit-popup-border: #2a2a2e;
 
   /* Text & Labels */
   --editkit-text: #e6e8ee;
@@ -10108,6 +10108,29 @@ body.editkit-row-resizing * {
 }
 
 /* 36 — HTML source editor */
+/* Match all dark dropdown & picker surfaces to the table dropdown palette */
+.editkit-tb-dropdown-menu,
+.editkit-tb-submenu,
+.editkit-emoji-picker,
+.editkit-symbol-picker,
+.editkit-color-picker,
+.editkit-bubble-dropdown-menu,
+.editkit-slash-menu {
+  background: linear-gradient(180deg, #1c1c1f 0%, #131315 100%);
+  border-color: #2a2a2e;
+}
+
+[data-editkit-theme="light"] .editkit-tb-dropdown-menu,
+[data-editkit-theme="light"] .editkit-tb-submenu,
+[data-editkit-theme="light"] .editkit-emoji-picker,
+[data-editkit-theme="light"] .editkit-symbol-picker,
+[data-editkit-theme="light"] .editkit-color-picker,
+[data-editkit-theme="light"] .editkit-bubble-dropdown-menu,
+[data-editkit-theme="light"] .editkit-slash-menu {
+  background: var(--editkit-popup-bg);
+  border-color: var(--editkit-popup-border);
+}
+
 .editkit-src-toolbar {
   display: flex;
   flex-wrap: wrap;
