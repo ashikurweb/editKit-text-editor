@@ -150,3 +150,55 @@ test('presence layer binds and unsubscribes from provider awareness', () => {
   layer.destroy();
   editor.destroy();
 });
+
+test('toolbar overflow moves excess controls into the more dropdown and restores on resize', () => {
+  const editor = new EditKitEditor({ content: '<p>Text</p>' });
+  document.body.appendChild(editor.root);
+  const toolbar = new EditKitToolbar(editor, {});
+  document.body.appendChild(toolbar.element);
+
+  const leftGroup = toolbar.element.querySelector('.editkit-toolbar-group');
+  const moreWrap = toolbar.element.querySelector('.editkit-tb-more-wrap');
+  const moreBtn = toolbar.element.querySelector('.editkit-tb-more-btn');
+  const moreMenu = toolbar.element.querySelector('.editkit-tb-more-menu');
+  assert.ok(leftGroup && moreWrap && moreBtn && moreMenu);
+  assert.equal(moreWrap.hidden, true);
+
+  let currentWidth = 220;
+  Object.defineProperty(toolbar.element, 'clientWidth', {
+    configurable: true,
+    get: () => currentWidth,
+  });
+  Object.defineProperty(leftGroup, 'scrollWidth', {
+    configurable: true,
+    get: () => (currentWidth < 900 ? 1200 : 600),
+  });
+  Object.defineProperty(moreWrap, 'offsetWidth', {
+    configurable: true,
+    get: () => 28,
+  });
+  Array.from(leftGroup.children).forEach((child) => {
+    Object.defineProperty(child, 'offsetWidth', {
+      configurable: true,
+      get: () => (child.classList.contains('editkit-tb-divider') ? 1 : 32),
+    });
+  });
+
+  toolbar._layoutOverflow();
+  assert.equal(moreWrap.hidden, false);
+  assert.ok(moreMenu.children.length > 0);
+  assert.ok(leftGroup.children.length < 15);
+
+  moreBtn.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+  assert.equal(moreWrap.classList.contains('editkit-tb-dropdown-wrap--open'), true);
+  assert.equal(moreBtn.getAttribute('aria-expanded'), 'true');
+
+  currentWidth = 1000;
+  toolbar._layoutOverflow();
+  assert.equal(moreWrap.hidden, true);
+  assert.equal(moreMenu.children.length, 0);
+  assert.equal(moreWrap.classList.contains('editkit-tb-dropdown-wrap--open'), false);
+
+  toolbar.destroy();
+  editor.destroy();
+});

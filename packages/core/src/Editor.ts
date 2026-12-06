@@ -503,7 +503,7 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
           range.collapse(false);
           range.insertNode(frag);
         }
-      } else if (block && block !== contentEl && block.parentNode) {
+      } else if (block && block !== contentEl && contentEl.contains(block) && block.parentNode) {
         block.parentNode.insertBefore(frag, block.nextSibling);
       } else {
         contentEl.appendChild(frag);

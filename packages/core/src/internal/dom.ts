@@ -117,6 +117,7 @@ function getBoundaryAtTextOffset(root: Node, offset: number): { node: Node; offs
 
 /** Closest block-level element between `node` and `root`. */
 export function findClosestBlock(node: Node, root: Node): HTMLElement | null {
+  if (!node || !root || !root.contains(node)) return null;
   let current: Node | null = node;
   while (current && current !== root) {
     if (

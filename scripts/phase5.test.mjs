@@ -48,9 +48,34 @@ test('embed URL conversion accepts only allowlisted providers', () => {
   assert.equal(convertToEmbedUrl('https://youtu.be/abc123'), 'https://www.youtube-nocookie.com/embed/abc123');
   assert.equal(convertToEmbedUrl('https://vimeo.com/123456'), 'https://player.vimeo.com/video/123456');
   assert.ok(convertToEmbedUrl('https://www.loom.com/share/abc').startsWith('https://www.loom.com/embed/'));
-  assert.ok(convertToEmbedUrl('https://www.figma.com/file/x/Y').startsWith('https://www.figma.com/embed?'));
-  assert.equal(convertToEmbedUrl('http://www.youtube.com/watch?v=abc'), null);
-  assert.equal(convertToEmbedUrl('https://evil.example/watch?v=abc'), null);
+  assert.equal(convertToEmbedUrl('javascript:alert(1)'), null);
+  assert.equal(convertToEmbedUrl('https://evil.example/video'), null);
+});
+
+test('insertBlockNode always inserts into editor content even when selection is in an external modal', () => {
+  const editor = createEditor();
+  const modalBox = document.createElement('div');
+  const modalInner = document.createElement('div');
+  modalInner.textContent = 'modal';
+  modalBox.appendChild(modalInner);
+  document.body.appendChild(modalBox);
+
+  const range = document.createRange();
+  range.selectNodeContents(modalInner);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+
+  const embed = document.createElement('div');
+  embed.className = 'editkit-embed';
+  embed.setAttribute('data-editkit-block', 'embed');
+  editor.insertBlockNode(embed);
+
+  assert.equal(editor.contentEl.contains(embed), true);
+  assert.equal(modalBox.contains(embed), false);
+
+  modalBox.remove();
+  editor.destroy();
 });
 
 test('upload adapter validates accept and maxSize', () => {

@@ -893,7 +893,21 @@ export class TableFloatingMenu {
       parent.appendChild(item);
     };
 
-    const addSection = (label: string, icon: string, items: Array<{ label: string; action: () => void; danger?: boolean; icon?: string }>, danger = false) => {
+    const setOpenSection = (activeSection: HTMLElement | null) => {
+      this.dropdownMenuEl
+        ?.querySelectorAll<HTMLElement>('.editkit-table-menu-section.is-open')
+        .forEach(sec => {
+          if (sec !== activeSection) sec.classList.remove('is-open');
+        });
+      if (activeSection) activeSection.classList.add('is-open');
+    };
+
+    const addSection = (
+      label: string,
+      icon: string,
+      items: Array<{ label: string; action: () => void; danger?: boolean; icon?: string; group?: string }>,
+      danger = false
+    ) => {
       const wrapper = document.createElement('div');
       wrapper.className = 'editkit-table-menu-section';
       if (danger) wrapper.classList.add('editkit-table-menu-section--danger');
@@ -905,7 +919,19 @@ export class TableFloatingMenu {
       const submenu = document.createElement('div');
       submenu.className = 'editkit-table-submenu';
       submenu.setAttribute('role', 'menu');
-      for (const item of items) addItem(submenu, item.label, item.action, item.danger, item.icon);
+      let lastGroup: string | undefined;
+      for (const item of items) {
+        if (item.group && item.group !== lastGroup) {
+          const groupHeader = document.createElement('div');
+          groupHeader.className = 'editkit-table-submenu-group';
+          groupHeader.textContent = item.group;
+          submenu.appendChild(groupHeader);
+          lastGroup = item.group;
+        }
+        addItem(submenu, item.label, item.action, item.danger, item.icon);
+      }
+      wrapper.addEventListener('mouseenter', () => setOpenSection(wrapper));
+      trigger.addEventListener('focus', () => setOpenSection(wrapper));
       wrapper.append(trigger, submenu);
       this.dropdownMenuEl!.appendChild(wrapper);
     };
@@ -913,25 +939,25 @@ export class TableFloatingMenu {
     const isFull = this.activeTable ? (this.activeTable.classList.contains('editkit-table--fullwidth') || this.activeTable.style.width === '100%') : false;
 
     addSection('Insert', icons.plus, [
-      { label: 'Row above', icon: icons.addRowAbove, action: () => { this.editor.commands.addRowAbove(this.activeTable || undefined, this.activeCell || undefined); this._updateOverlay(); } },
-      { label: 'Row below', icon: icons.addRowBelow, action: () => { this.editor.commands.addRowBelow(this.activeTable || undefined, this.activeCell || undefined); this._updateOverlay(); } },
-      { label: 'Column left', icon: icons.addColLeft, action: () => { this.editor.commands.addColumnLeft(this.activeTable || undefined, this.activeCell || undefined); this._updateOverlay(); } },
-      { label: 'Column right', icon: icons.addColRight, action: () => { this.editor.commands.addColumnRight(this.activeTable || undefined, this.activeCell || undefined); this._updateOverlay(); } },
-      { label: 'Paragraph above', icon: icons.paragraph, action: () => this.editor.commands.insertParagraphAboveTable(this.activeTable || undefined) },
-      { label: 'Paragraph below', icon: icons.paragraph, action: () => this.editor.commands.insertParagraphBelowTable(this.activeTable || undefined) },
+      { group: 'ROWS', label: 'Row above', icon: icons.rowAbove, action: () => { this.editor.commands.addRowAbove(this.activeTable || undefined, this.activeCell || undefined); this._updateOverlay(); } },
+      { group: 'ROWS', label: 'Row below', icon: icons.rowBelow, action: () => { this.editor.commands.addRowBelow(this.activeTable || undefined, this.activeCell || undefined); this._updateOverlay(); } },
+      { group: 'COLUMNS', label: 'Column left', icon: icons.colLeft, action: () => { this.editor.commands.addColumnLeft(this.activeTable || undefined, this.activeCell || undefined); this._updateOverlay(); } },
+      { group: 'COLUMNS', label: 'Column right', icon: icons.colRight, action: () => { this.editor.commands.addColumnRight(this.activeTable || undefined, this.activeCell || undefined); this._updateOverlay(); } },
+      { group: 'AROUND', label: 'Paragraph above', icon: icons.paragraph, action: () => this.editor.commands.insertParagraphAboveTable(this.activeTable || undefined) },
+      { group: 'AROUND', label: 'Paragraph below', icon: icons.paragraph, action: () => this.editor.commands.insertParagraphBelowTable(this.activeTable || undefined) },
     ]);
 
     addSection('Alignment', icons.alignLeft, [
-      { label: 'Align left', icon: icons.alignLeft, action: () => this.tableAlignModal.show(this.activeTable || undefined, undefined, 'table') },
-      { label: 'Align center', icon: icons.alignCenter, action: () => this.tableAlignModal.show(this.activeTable || undefined, undefined, 'table') },
-      { label: 'Align right', icon: icons.alignRight, action: () => this.tableAlignModal.show(this.activeTable || undefined, undefined, 'table') },
-      { label: 'Align top', icon: icons.alignTop, action: () => this.tableAlignModal.show(this.activeTable || undefined, this.activeCell || undefined, 'cell') },
-      { label: 'Align middle', icon: icons.alignMiddle, action: () => this.tableAlignModal.show(this.activeTable || undefined, this.activeCell || undefined, 'cell') },
-      { label: 'Align bottom', icon: icons.alignBottom, action: () => this.tableAlignModal.show(this.activeTable || undefined, this.activeCell || undefined, 'cell') },
+      { group: 'TABLE', label: 'Align left', icon: icons.alignLeft, action: () => this.tableAlignModal.show(this.activeTable || undefined, undefined, 'table') },
+      { group: 'TABLE', label: 'Align center', icon: icons.alignCenter, action: () => this.tableAlignModal.show(this.activeTable || undefined, undefined, 'table') },
+      { group: 'TABLE', label: 'Align right', icon: icons.alignRight, action: () => this.tableAlignModal.show(this.activeTable || undefined, undefined, 'table') },
+      { group: 'CELL', label: 'Align top', icon: icons.cellAlignTop, action: () => this.tableAlignModal.show(this.activeTable || undefined, this.activeCell || undefined, 'cell') },
+      { group: 'CELL', label: 'Align middle', icon: icons.cellAlignMiddle, action: () => this.tableAlignModal.show(this.activeTable || undefined, this.activeCell || undefined, 'cell') },
+      { group: 'CELL', label: 'Align bottom', icon: icons.cellAlignBottom, action: () => this.tableAlignModal.show(this.activeTable || undefined, this.activeCell || undefined, 'cell') },
     ]);
 
-    addSection('Style', icons.highlightColor, [
-      { label: 'Background', icon: icons.highlightColor, action: () => this.cellColorModal.show(this.activeCell || undefined) },
+    addSection('Style', icons.palette, [
+      { label: 'Background', icon: icons.palette, action: () => this.cellColorModal.show(this.activeCell || undefined) },
       { label: 'Border', icon: icons.table, action: () => this.tableBorderModal.show(this.activeTable || undefined) },
       { label: 'Row striping', icon: icons.table, action: () => this.tableStripingModal.show(this.activeTable || undefined) },
     ]);
@@ -940,21 +966,22 @@ export class TableFloatingMenu {
     const hasHeaderRow = this.activeTable ? Boolean(this.activeTable.querySelector('thead')) : false;
     const firstCell = this.activeTable?.rows[0]?.cells[0];
     const hasHeaderCol = this.activeTable ? (firstCell?.tagName === 'TH' && !hasHeaderRow) : false;
-    addSection('Headers', icons.tableHeader, [
-      { label: hasHeaderRow ? 'Remove row header' : 'Add row header', icon: icons.tableHeader, action: () => { this.editor.commands.toggleHeaderRow(this.activeTable || undefined); this._updateOverlay(); } },
-      { label: hasHeaderCol ? 'Remove column header' : 'Add column header', icon: icons.tableHeader, action: () => { this.editor.commands.toggleHeaderColumn(this.activeTable || undefined); this._updateOverlay(); } },
+    addSection('Headers', icons.headingLetter, [
+      { label: hasHeaderRow ? 'Remove row header' : 'Add row header', icon: icons.headingLetter, action: () => { this.editor.commands.toggleHeaderRow(this.activeTable || undefined); this._updateOverlay(); } },
+      { label: hasHeaderCol ? 'Remove column header' : 'Add column header', icon: icons.headingLetter, action: () => { this.editor.commands.toggleHeaderColumn(this.activeTable || undefined); this._updateOverlay(); } },
     ]);
 
     addSection('Delete', icons.trash, [
-      { label: 'Delete column', icon: icons.deleteCol, action: () => { this.editor.commands.deleteColumn(this.activeTable || undefined, this.activeCell || undefined); this._updateOverlay(); } },
-      { label: 'Delete row', icon: icons.deleteRow, action: () => { this.editor.commands.deleteRow(this.activeTable || undefined, this.activeCell || undefined); this._updateOverlay(); } },
-      { label: 'Delete table', icon: icons.deleteTable, action: () => { this.editor.commands.deleteTable(this.activeTable || undefined); this.hide(); } },
+      { label: 'Delete column', icon: icons.columnsGrid, action: () => { this.editor.commands.deleteColumn(this.activeTable || undefined, this.activeCell || undefined); this._updateOverlay(); } },
+      { label: 'Delete row', icon: icons.rowsGrid, action: () => { this.editor.commands.deleteRow(this.activeTable || undefined, this.activeCell || undefined); this._updateOverlay(); } },
+      { label: 'Delete table', icon: icons.trash, action: () => { this.editor.commands.deleteTable(this.activeTable || undefined); this.hide(); } },
     ], true);
 
     const fullWidthItem = document.createElement('button');
     fullWidthItem.type = 'button';
     fullWidthItem.className = 'editkit-table-menu-toggle';
     fullWidthItem.innerHTML = `<span class="editkit-table-menu-icon" aria-hidden="true">${icons.fullscreen}</span><span>Full width</span><span class="editkit-table-toggle${isFull ? ' is-on' : ''}" aria-hidden="true"><i></i></span>`;
+    fullWidthItem.addEventListener('mouseenter', () => setOpenSection(null));
     fullWidthItem.addEventListener('click', () => {
       if (this.activeTable) this.editor.commands.toggleTableFullWidth(this.activeTable);
       else this.editor.commands.toggleTableFullWidth();

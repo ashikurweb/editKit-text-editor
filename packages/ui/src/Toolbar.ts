@@ -49,6 +49,7 @@ const TOOLBAR_DROPDOWN_OPEN_CLASS = 'editkit-tb-dropdown-wrap--open';
 let toolbarMenuId = 0;
 
 export interface ToolbarFeaturesConfig {
+  email?: boolean;
   history?: boolean;
   undo?: boolean;
   redo?: boolean;
@@ -91,7 +92,7 @@ export interface ToolbarFeaturesConfig {
   comment?: boolean;
   /** @deprecated Reserved for a future history plugin; no button is rendered. */
   versionHistory?: boolean;
-  /** @deprecated The legacy + dropdown has been removed. */
+  /** Show the responsive overflow (`...`) dropdown when toolbar items exceed one row. Default on. */
   more?: boolean;
 }
 
@@ -158,6 +159,13 @@ export class EditKitToolbar {
   private _phase3KeydownHandler?: (event: KeyboardEvent) => void;
   private _editorInputHandler?: () => void;
   private openDropdown: HTMLElement | null = null;
+  private leftGroup: HTMLElement | null = null;
+  private toolbarItems: HTMLElement[] = [];
+  private overflowWrap: HTMLElement | null = null;
+  private overflowMenu: HTMLElement | null = null;
+  private resizeObserver: ResizeObserver | null = null;
+  private overflowRafId: number | null = null;
+  private _isLayingOutOverflow: boolean = false;
   private _unsubscribers: (() => void)[] = [];
   private _isDestroyed: boolean = false;
 
@@ -248,6 +256,8 @@ export class EditKitToolbar {
     if (config.container) {
       config.container.appendChild(this.element);
     }
+    this._initOverflowObserver();
+    this._scheduleOverflowLayout();
   }
 
   private _t(key: string, fallback: string): string {
@@ -263,18 +273,30 @@ export class EditKitToolbar {
     this.statusBar?.remove();
     this.statusBar = null;
     this.openDropdown = null;
+    this.leftGroup = null;
+    this.toolbarItems = [];
+    this.overflowWrap = null;
+    this.overflowMenu = null;
     this.customButtonStates = [];
     this._buildToolbar();
     this._syncStates();
+    this._scheduleOverflowLayout();
   }
 
   mount(container: HTMLElement): void {
     container.appendChild(this.element);
+    this._scheduleOverflowLayout();
   }
 
   destroy(): void {
     if (this._isDestroyed) return;
     this._isDestroyed = true;
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    if (this.overflowRafId !== null) {
+      cancelAnimationFrame(this.overflowRafId);
+      this.overflowRafId = null;
+    }
     this._unsubscribers.forEach(fn => fn());
     this._unsubscribers = [];
     this.imageModal.destroy();
@@ -317,8 +339,11 @@ export class EditKitToolbar {
     // Define control groups
     const sections: HTMLElement[][] = [];
 
-    // Group 1: Undo / Redo
+    // Group 1: Email / Undo / Redo
     const group1: HTMLElement[] = [];
+    if (isEnabled('email', true)) {
+      group1.push(this._createBtn('mail', this._t('toolbar.emailPreview', 'Email & Preview'), () => this.previewModal.show()));
+    }
     const showHistory = isEnabled('history');
     if (showHistory && isEnabled('undo')) {
       this.undoBtn = this._createBtn('undo', 'Undo', () => this.editor.commands.undo(), undefined, '⌘Z');
@@ -447,7 +472,19 @@ export class EditKitToolbar {
     });
 
     this.element.appendChild(leftGroup);
+    this.leftGroup = leftGroup;
+    this.toolbarItems = Array.from(leftGroup.children) as HTMLElement[];
+    this.overflowWrap = null;
+    this.overflowMenu = null;
+
+    if (isEnabled('more', true)) {
+      const overflowWrap = this._createOverflowDropdown();
+      this.element.appendChild(overflowWrap);
+      this.overflowWrap = overflowWrap;
+    }
+
     this._enhanceDropdownAccessibility();
+    this._scheduleOverflowLayout();
   }
 
   private _enhanceDropdownAccessibility(): void {
@@ -2076,6 +2113,24 @@ export class EditKitToolbar {
   // ── Dropdown Toggle & Close ──
   private _toggleDropdown(wrap: HTMLElement): void {
     TooltipManager.hide();
+    const isNestedInOverflow = !!(
+      this.overflowWrap &&
+      wrap !== this.overflowWrap &&
+      this.overflowWrap.contains(wrap)
+    );
+
+    if (isNestedInOverflow) {
+      const wasOpen = wrap.classList.contains(TOOLBAR_DROPDOWN_OPEN_CLASS);
+      this._closeNestedOverflowDropdowns(wrap);
+      if (wasOpen) {
+        closeDropdown(wrap, TOOLBAR_DROPDOWN_OPEN_CLASS);
+      } else {
+        this._syncStates();
+        openDropdown(wrap, TOOLBAR_DROPDOWN_OPEN_CLASS);
+      }
+      return;
+    }
+
     if (wrap.classList.contains(TOOLBAR_DROPDOWN_OPEN_CLASS)) {
       this._closeDropdown();
     } else {
@@ -2086,13 +2141,215 @@ export class EditKitToolbar {
     }
   }
 
+  private _closeNestedOverflowDropdowns(except?: HTMLElement): void {
+    if (!this.overflowMenu) return;
+    this.overflowMenu
+      .querySelectorAll<HTMLElement>(`.${TOOLBAR_DROPDOWN_OPEN_CLASS}`)
+      .forEach(openWrap => {
+        if (openWrap !== except) {
+          closeDropdown(openWrap, TOOLBAR_DROPDOWN_OPEN_CLASS);
+        }
+      });
+  }
+
   private _closeDropdown(): void {
     if (this.openDropdown) {
+      if (this.openDropdown === this.overflowWrap) {
+        this._closeNestedOverflowDropdowns();
+      }
       closeDropdown(this.openDropdown, TOOLBAR_DROPDOWN_OPEN_CLASS);
       this.openDropdown.querySelectorAll('.editkit-tb-submenu-wrap--pinned').forEach(el => {
         el.classList.remove('editkit-tb-submenu-wrap--pinned');
       });
       this.openDropdown = null;
+    }
+  }
+
+  private _createOverflowDropdown(): HTMLElement {
+    const wrap = document.createElement('div');
+    wrap.classList.add('editkit-tb-dropdown-wrap', 'editkit-tb-more-wrap');
+    wrap.hidden = true;
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.classList.add('editkit-tb-btn', 'editkit-tb-more-btn');
+    const moreLabel = this._t('toolbar.moreTools', 'More tools');
+    trigger.setAttribute('data-editkit-tooltip', moreLabel);
+    trigger.setAttribute('aria-label', moreLabel);
+    setTrustedIcon(trigger, icons.more);
+    trigger.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      this._toggleDropdown(wrap);
+    });
+
+    const menu = document.createElement('div');
+    menu.classList.add('editkit-tb-dropdown-menu', 'editkit-tb-more-menu');
+    menu.addEventListener('mousedown', (e) => {
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      const btn = target?.closest<HTMLButtonElement>('button.editkit-tb-btn');
+      if (btn && !btn.closest('.editkit-tb-dropdown-wrap:not(.editkit-tb-more-wrap)')) {
+        queueMicrotask(() => {
+          if (this.openDropdown === wrap) {
+            this._closeDropdown();
+          }
+        });
+      }
+    });
+
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
+    this.overflowMenu = menu;
+    return wrap;
+  }
+
+  private _initOverflowObserver(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    this.resizeObserver = new ResizeObserver(() => {
+      this._scheduleOverflowLayout();
+    });
+    this.resizeObserver.observe(this.element);
+  }
+
+  private _scheduleOverflowLayout(): void {
+    if (this._isDestroyed || typeof requestAnimationFrame === 'undefined') return;
+    if (this.overflowRafId !== null) cancelAnimationFrame(this.overflowRafId);
+    this.overflowRafId = requestAnimationFrame(() => {
+      this.overflowRafId = null;
+      this._layoutOverflow();
+    });
+  }
+
+  /**
+   * Moves toolbar items that exceed the single-row width into the `...` overflow dropdown.
+   * No-ops safely in headless/non-layout environments where `clientWidth` is 0.
+   */
+  private _layoutOverflow(): void {
+    if (
+      this._isDestroyed ||
+      this._isLayingOutOverflow ||
+      !this.leftGroup ||
+      !this.overflowWrap ||
+      !this.overflowMenu
+    ) {
+      return;
+    }
+
+    const toolbarWidth = this.element.clientWidth;
+    if (toolbarWidth <= 0) {
+      this.toolbarItems.forEach(item => {
+        item.hidden = false;
+        this.leftGroup!.appendChild(item);
+      });
+      this.overflowWrap.hidden = true;
+      return;
+    }
+
+    this._isLayingOutOverflow = true;
+    try {
+      this.toolbarItems.forEach(item => {
+        item.hidden = false;
+        this.leftGroup!.appendChild(item);
+      });
+
+      const getStyle =
+        this.element.ownerDocument?.defaultView?.getComputedStyle?.bind(this.element.ownerDocument.defaultView) ??
+        (typeof getComputedStyle === 'function' ? getComputedStyle : null);
+      const computed = getStyle ? getStyle(this.element) : null;
+      const padLeft = computed ? parseFloat(computed.paddingLeft) || 0 : 8;
+      const padRight = computed ? parseFloat(computed.paddingRight) || 0 : 8;
+      const toolbarGap = computed ? parseFloat(computed.columnGap || computed.gap) || 3 : 3;
+      const groupComputed = getStyle ? getStyle(this.leftGroup) : null;
+      const itemGap = groupComputed ? parseFloat(groupComputed.columnGap || groupComputed.gap) || 3 : 3;
+      const innerWidth = toolbarWidth - padLeft - padRight;
+
+      this.overflowWrap.hidden = true;
+      if (this.leftGroup.scrollWidth <= innerWidth + 1) {
+        if (this.openDropdown === this.overflowWrap) {
+          this._closeDropdown();
+        }
+        return;
+      }
+
+      this.overflowWrap.hidden = false;
+      const moreWidth = this.overflowWrap.offsetWidth || 28;
+      const maxLeftWidth = Math.max(0, innerWidth - moreWidth - toolbarGap);
+
+      const groupRect = this.leftGroup.getBoundingClientRect();
+      const useClientRects = groupRect.width > 0;
+      let usedWidth = 0;
+      let overflowStartIdx = -1;
+      for (let i = 0; i < this.toolbarItems.length; i++) {
+        const el = this.toolbarItems[i];
+        if (useClientRects) {
+          const elRight = el.getBoundingClientRect().right - groupRect.left;
+          if (elRight > maxLeftWidth && i > 0) {
+            overflowStartIdx = i;
+            break;
+          }
+        } else {
+          const elWidth = el.offsetWidth;
+          const needed = usedWidth + (i > 0 ? itemGap : 0) + elWidth;
+          if (needed > maxLeftWidth && i > 0) {
+            overflowStartIdx = i;
+            break;
+          }
+          usedWidth = needed;
+        }
+      }
+
+      if (overflowStartIdx === -1) {
+        this.overflowWrap.hidden = true;
+        if (this.openDropdown === this.overflowWrap) {
+          this._closeDropdown();
+        }
+        return;
+      }
+
+      const overflowItems = this.toolbarItems.slice(overflowStartIdx);
+      const hasVisibleAction = overflowItems.some(el => !el.classList.contains('editkit-tb-divider'));
+      if (!hasVisibleAction) {
+        this.overflowWrap.hidden = true;
+        return;
+      }
+
+      overflowItems.forEach(el => this.overflowMenu!.appendChild(el));
+
+      // Hide trailing divider before the `...` button in the main row.
+      for (let i = overflowStartIdx - 1; i >= 0; i--) {
+        const prev = this.toolbarItems[i];
+        if (prev.classList.contains('editkit-tb-divider')) {
+          prev.hidden = true;
+        } else {
+          break;
+        }
+      }
+
+      // Hide leading, trailing, or consecutive dividers inside the overflow tray.
+      let sawVisibleInOverflow = false;
+      let lastVisibleWasDivider = false;
+      overflowItems.forEach(el => {
+        if (el.classList.contains('editkit-tb-divider')) {
+          if (!sawVisibleInOverflow || lastVisibleWasDivider) {
+            el.hidden = true;
+          } else {
+            lastVisibleWasDivider = true;
+          }
+        } else {
+          sawVisibleInOverflow = true;
+          lastVisibleWasDivider = false;
+        }
+      });
+      for (let i = overflowItems.length - 1; i >= 0; i--) {
+        const el = overflowItems[i];
+        if (el.hidden) continue;
+        if (el.classList.contains('editkit-tb-divider')) {
+          el.hidden = true;
+        } else {
+          break;
+        }
+      }
+    } finally {
+      this._isLayingOutOverflow = false;
     }
   }
 

@@ -33,11 +33,39 @@ export class ImageModal extends Modal {
   constructor(editor: EditKitEditor) {
     super(editor, {
       className: 'editkit-image-modal',
-      maxWidth: '640px',
+      maxWidth: '740px',
     });
 
+    this._buildModalHeader();
     this._setupImageListeners();
   }
+
+  private _buildModalHeader(): void {
+    const headerLeft = document.createElement('div');
+    headerLeft.className = 'editkit-img-modal-header-left';
+
+    const iconBox = document.createElement('div');
+    iconBox.className = 'editkit-img-modal-header-icon';
+    setTrustedIcon(iconBox, icons.image);
+
+    const textWrap = document.createElement('div');
+    textWrap.className = 'editkit-img-modal-header-text';
+
+    const title = document.createElement('h3');
+    title.className = 'editkit-img-modal-title';
+    title.textContent = 'Add image';
+
+    const subtitle = document.createElement('p');
+    subtitle.className = 'editkit-img-modal-subtitle';
+    subtitle.textContent = 'From your device, or a URL';
+    this._modalSubtitleEl = subtitle;
+
+    textWrap.append(title, subtitle);
+    headerLeft.append(iconBox, textWrap);
+    this.headerEl.insertBefore(headerLeft, this.closeBtn);
+  }
+
+  private _modalSubtitleEl: HTMLElement | null = null;
 
   show(initialView: 'dropzone' | 'url' = 'dropzone', onInsert?: ImageInsertCallback): void {
     this.currentView = initialView;
@@ -102,6 +130,12 @@ export class ImageModal extends Modal {
 
   private _renderView(): void {
     this.bodyEl.innerHTML = '';
+    if (this._modalSubtitleEl) {
+      this._modalSubtitleEl.textContent =
+        this.currentView === 'url'
+          ? 'Paste a link to an image on the web'
+          : 'From your device, or a URL';
+    }
 
     if (this.currentView === 'dropzone') {
       this._renderDropzoneView();
@@ -130,19 +164,44 @@ export class ImageModal extends Modal {
 
     const iconBadge = document.createElement('div');
     iconBadge.classList.add('editkit-img-icon-badge');
-    setTrustedIcon(iconBadge, icons.image);
+    setTrustedIcon(iconBadge, icons.upload);
+
+    const textCol = document.createElement('div');
+    textCol.classList.add('editkit-img-dropzone-copy');
 
     const title = document.createElement('h3');
     title.classList.add('editkit-img-dropzone-title');
-    title.textContent = 'Drop your images here';
+    title.appendChild(document.createTextNode('Drop images here, or '));
+    const browseSpan = document.createElement('span');
+    browseSpan.className = 'editkit-img-browse-link';
+    browseSpan.textContent = 'browse';
+    title.appendChild(browseSpan);
 
     const subtitle = document.createElement('p');
     subtitle.classList.add('editkit-img-dropzone-subtitle');
-    subtitle.textContent = 'PNG, JPG, GIF or other image files — select as many as you like';
+    subtitle.textContent = 'PNG · JPG · GIF · WEBP — select as many as you like';
+
+    textCol.append(title, subtitle);
+
+    const urlBtn = document.createElement('button');
+    urlBtn.type = 'button';
+    urlBtn.classList.add('editkit-img-url-btn');
+    setTrustedIcon(urlBtn, icons.link);
+    const urlLabelSpan = document.createElement('span');
+    urlLabelSpan.textContent = 'Insert via URL';
+    urlBtn.appendChild(urlLabelSpan);
+    urlBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!this.isUploading) {
+        this.currentView = 'url';
+        this._renderView();
+      }
+    });
 
     dropzone.appendChild(iconBadge);
-    dropzone.appendChild(title);
-    dropzone.appendChild(subtitle);
+    dropzone.appendChild(textCol);
+    dropzone.appendChild(urlBtn);
     dropzone.appendChild(fileInput);
 
     dropzone.addEventListener('click', () => {
@@ -176,7 +235,7 @@ export class ImageModal extends Modal {
       const stagingHeader = document.createElement('div');
       stagingHeader.classList.add('editkit-img-staging-header');
       stagingHeader.innerHTML = `
-        <span class="editkit-img-count-text">${this.stagedImages.length} image${this.stagedImages.length > 1 ? 's' : ''} selected</span>
+        <span class="editkit-img-count-text">SELECTED — ${this.stagedImages.length} IMAGE${this.stagedImages.length > 1 ? 'S' : ''}</span>
       `;
 
       const clearBtn = document.createElement('button');
@@ -244,52 +303,42 @@ export class ImageModal extends Modal {
       }
 
       stagingWrap.appendChild(list);
-
-      // Upload Button with animated progress
-      const uploadBtn = document.createElement('button');
-      uploadBtn.type = 'button';
-      uploadBtn.classList.add('editkit-img-upload-btn');
-      uploadBtn.innerHTML = `
-        <span class="editkit-img-upload-bar"></span>
-        <span class="editkit-img-upload-inner">
-          <span class="editkit-img-upload-icon">${icons.upload}</span>
-          <span class="editkit-img-upload-text">Upload ${this.stagedImages.length} image${this.stagedImages.length > 1 ? 's' : ''}</span>
-        </span>
-      `;
-
-      uploadBtn.addEventListener('click', () => {
-        this._startUploadAnimation(uploadBtn);
-      });
-
-      stagingWrap.appendChild(uploadBtn);
       this.bodyEl.appendChild(stagingWrap);
     }
 
-    // OR divider
-    const orDivider = document.createElement('div');
-    orDivider.classList.add('editkit-img-or-divider');
-    orDivider.textContent = 'OR';
+    // Footer bar (Cancel + Insert)
+    const footer = document.createElement('div');
+    footer.classList.add('editkit-img-modal-footer');
 
-    // Insert via URL button
-    const actionCenter = document.createElement('div');
-    actionCenter.classList.add('editkit-img-actions-center');
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.classList.add('editkit-img-footer-cancel');
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.addEventListener('click', () => {
+      if (this.isUploading && this.uploadController) {
+        this.uploadController.abort();
+      }
+      this.hide();
+    });
 
-    const urlBtn = document.createElement('button');
-    urlBtn.type = 'button';
-    urlBtn.classList.add('editkit-img-url-btn');
-    urlBtn.innerHTML = `${icons.link} <span>Insert via URL</span>`;
-    urlBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (!this.isUploading) {
-        this.currentView = 'url';
-        this._renderView();
+    const insertBtn = document.createElement('button');
+    insertBtn.type = 'button';
+    insertBtn.classList.add('editkit-img-footer-insert');
+    insertBtn.disabled = this.stagedImages.length === 0 || this.isUploading;
+    insertBtn.innerHTML = `
+      <span class="editkit-img-upload-bar"></span>
+      <span class="editkit-img-upload-inner">
+        <span class="editkit-img-upload-text">${this.stagedImages.length > 1 ? `Insert (${this.stagedImages.length})` : 'Insert'}</span>
+      </span>
+    `;
+    insertBtn.addEventListener('click', () => {
+      if (this.stagedImages.length > 0 && !this.isUploading) {
+        this._startUploadAnimation(insertBtn);
       }
     });
 
-    actionCenter.appendChild(urlBtn);
-
-    this.bodyEl.appendChild(orDivider);
-    this.bodyEl.appendChild(actionCenter);
+    footer.append(cancelBtn, insertBtn);
+    this.bodyEl.appendChild(footer);
   }
 
   private async _startRealUpload(btn: HTMLElement, bar: HTMLElement | null, text: HTMLElement | null): Promise<void> {
@@ -432,13 +481,32 @@ export class ImageModal extends Modal {
     const form = document.createElement('div');
     form.classList.add('editkit-img-url-form');
 
+    // Preview box
+    const previewBox = document.createElement('div');
+    previewBox.classList.add('editkit-img-url-preview');
+
+    const previewEmpty = document.createElement('div');
+    previewEmpty.classList.add('editkit-img-url-preview-empty');
+
+    const previewIcon = document.createElement('div');
+    previewIcon.classList.add('editkit-img-url-preview-icon');
+    setTrustedIcon(previewIcon, icons.link);
+
+    const previewHint = document.createElement('p');
+    previewHint.classList.add('editkit-img-url-preview-hint');
+    previewHint.textContent = 'Paste an image URL to preview it here';
+
+    previewEmpty.append(previewIcon, previewHint);
+    previewBox.appendChild(previewEmpty);
+    form.appendChild(previewBox);
+
     // 1. Image URL field
     const urlGroup = document.createElement('div');
     urlGroup.classList.add('editkit-img-form-group');
 
     const urlLabel = document.createElement('label');
-    urlLabel.classList.add('editkit-img-form-label');
-    urlLabel.textContent = 'Image URL';
+    urlLabel.classList.add('editkit-img-form-label', 'editkit-img-form-label--caps');
+    urlLabel.textContent = 'IMAGE URL';
 
     const urlInput = document.createElement('input');
     urlInput.type = 'url';
@@ -453,8 +521,8 @@ export class ImageModal extends Modal {
     altGroup.classList.add('editkit-img-form-group');
 
     const altLabel = document.createElement('label');
-    altLabel.classList.add('editkit-img-form-label');
-    altLabel.textContent = 'Alt Text';
+    altLabel.classList.add('editkit-img-form-label', 'editkit-img-form-label--caps');
+    altLabel.textContent = 'ALT TEXT';
 
     const altInput = document.createElement('input');
     altInput.type = 'text';
@@ -464,22 +532,67 @@ export class ImageModal extends Modal {
     altGroup.appendChild(altLabel);
     altGroup.appendChild(altInput);
 
-    // 3. Action button
-    const actions = document.createElement('div');
-    actions.classList.add('editkit-img-form-actions');
+    form.appendChild(urlGroup);
+    form.appendChild(altGroup);
+    this.bodyEl.appendChild(form);
+
+    // Footer bar (status + Cancel + Insert)
+    const footer = document.createElement('div');
+    footer.classList.add('editkit-img-modal-footer', 'editkit-img-modal-footer--split');
+
+    const statusLeft = document.createElement('span');
+    statusLeft.className = 'editkit-img-url-status';
+    statusLeft.textContent = 'No image URL yet';
+
+    const footerActions = document.createElement('div');
+    footerActions.className = 'editkit-img-footer-actions';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.classList.add('editkit-img-footer-cancel');
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.addEventListener('click', () => {
+      this.currentView = 'dropzone';
+      this._renderView();
+    });
 
     const submitBtn = document.createElement('button');
     submitBtn.type = 'button';
-    submitBtn.classList.add('editkit-img-submit-btn');
-    submitBtn.textContent = 'Insert Image';
+    submitBtn.classList.add('editkit-img-footer-insert');
+    submitBtn.textContent = 'Insert';
+    submitBtn.disabled = true;
+
+    const isSafeUrl = (raw: string): boolean => {
+      const compact = raw.replace(/[\u0000-\u0020\u007f-\u009f]/g, '');
+      const scheme = compact.match(/^([a-z][a-z0-9+.-]*):/i)?.[1]?.toLowerCase();
+      return !scheme || ['http', 'https', 'blob'].includes(scheme);
+    };
+
+    urlInput.addEventListener('input', () => {
+      const val = urlInput.value.trim();
+      const valid = Boolean(val && isSafeUrl(val));
+      submitBtn.disabled = !valid;
+      statusLeft.textContent = valid ? 'Ready to insert' : 'No image URL yet';
+      previewBox.innerHTML = '';
+      if (valid) {
+        const img = document.createElement('img');
+        img.src = val;
+        img.alt = altInput.value.trim() || 'Image preview';
+        img.className = 'editkit-img-url-preview-img';
+        img.onerror = () => {
+          previewBox.innerHTML = '';
+          previewBox.appendChild(previewEmpty);
+        };
+        previewBox.appendChild(img);
+      } else {
+        previewBox.appendChild(previewEmpty);
+      }
+    });
 
     const handleInsert = () => {
       const src = urlInput.value.trim();
       const alt = altInput.value.trim() || 'Inserted image';
-      const compact = src.replace(/[\u0000-\u0020\u007f-\u009f]/g, '');
-      const scheme = compact.match(/^([a-z][a-z0-9+.-]*):/i)?.[1]?.toLowerCase();
-      const safeScheme = !scheme || ['http', 'https', 'blob'].includes(scheme);
-      if (src && safeScheme) {
+      if (src && isSafeUrl(src)) {
         urlInput.setCustomValidity('');
         this._handleInsertImage(src, alt);
         this.hide();
@@ -503,13 +616,9 @@ export class ImageModal extends Modal {
     urlInput.addEventListener('keydown', handleKey);
     altInput.addEventListener('keydown', handleKey);
 
-    actions.appendChild(submitBtn);
-
-    form.appendChild(urlGroup);
-    form.appendChild(altGroup);
-    form.appendChild(actions);
-
-    this.bodyEl.appendChild(form);
+    footerActions.append(cancelBtn, submitBtn);
+    footer.append(statusLeft, footerActions);
+    this.bodyEl.appendChild(footer);
 
     if (this.focusTimeout) clearTimeout(this.focusTimeout);
     this.focusTimeout = setTimeout(() => {

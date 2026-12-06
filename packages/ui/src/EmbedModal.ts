@@ -83,8 +83,15 @@ export class EmbedModal extends Modal {
       iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
       iframe.title = 'Embedded media';
       wrapper.appendChild(iframe);
-      this.editor.insertBlockNode(wrapper);
       this.hide();
+      this.editor.insertBlockNode(wrapper);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        insert.click();
+      }
     });
 
     this.bodyEl.appendChild(label);
