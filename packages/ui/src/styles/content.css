@@ -18,6 +18,17 @@
   --editkit-popup-bg: #17171a;
   --editkit-popup-border: #2a2a2e;
 
+  /* Shared dropdown chrome — the table menu is the visual reference. */
+  --editkit-menu-bg: linear-gradient(180deg, rgba(38, 38, 42, 0.96) 0%, rgba(22, 22, 25, 0.98) 100%);
+  --editkit-menu-border: rgba(255, 255, 255, 0.08);
+  --editkit-menu-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --editkit-menu-item-bg-hover: rgba(255, 255, 255, 0.08);
+  --editkit-menu-text: #e4e4e7;
+  --editkit-menu-icon: #d4d4d8;
+  --editkit-menu-muted: #71717a;
+  --editkit-menu-font-size: 12.5px;
+  --editkit-menu-icon-size: 16px;
+
   /* Text & Labels */
   --editkit-text: #e6e8ee;
   --editkit-text-muted: #8b90a0;
@@ -130,6 +141,14 @@
   --editkit-surface-elevated: #ffffff;
   --editkit-popup-bg: #ffffff;
   --editkit-popup-border: #e2e4ea;
+
+  --editkit-menu-bg: var(--editkit-popup-bg);
+  --editkit-menu-border: var(--editkit-popup-border);
+  --editkit-menu-shadow: var(--editkit-shadow-popup);
+  --editkit-menu-item-bg-hover: var(--editkit-surface-hover);
+  --editkit-menu-text: var(--editkit-text);
+  --editkit-menu-icon: var(--editkit-text-muted);
+  --editkit-menu-muted: var(--editkit-text-muted);
 
   /* ── Crisp Neutral Text ── */
   --editkit-text: #18181b;
@@ -268,12 +287,12 @@
 .editkit-table-dropdown-menu {
   position: absolute;
   width: 204px;
-  background: linear-gradient(180deg, rgba(38, 38, 42, 0.96) 0%, rgba(22, 22, 25, 0.98) 100%);
+  background: var(--editkit-menu-bg);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid var(--editkit-menu-border);
   border-radius: 12px;
   padding: 6px;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--editkit-menu-shadow);
   z-index: 150;
   display: flex;
   flex-direction: column;
@@ -289,11 +308,11 @@
   width: 190px;
   display: none;
   padding: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid var(--editkit-menu-border);
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(38, 38, 42, 0.96) 0%, rgba(22, 22, 25, 0.98) 100%);
+  background: var(--editkit-menu-bg);
   backdrop-filter: blur(12px);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--editkit-menu-shadow);
   z-index: 151;
 }
 
@@ -315,7 +334,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #71717a;
+  color: var(--editkit-menu-muted);
   user-select: none;
 }
 
@@ -342,9 +361,9 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #e4e4e7;
+  color: var(--editkit-menu-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--editkit-menu-font-size);
   font-weight: 500;
   text-align: left;
   cursor: pointer;
@@ -354,7 +373,7 @@
 .editkit-table-dropdown-item:hover,
 .editkit-table-dropdown-item:focus-visible {
   outline: none;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--editkit-menu-item-bg-hover);
   color: #ffffff;
 }
 

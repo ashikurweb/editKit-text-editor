@@ -24,6 +24,17 @@
   --editkit-popup-bg: #17171a;
   --editkit-popup-border: #2a2a2e;
 
+  /* Shared dropdown chrome — the table menu is the visual reference. */
+  --editkit-menu-bg: linear-gradient(180deg, rgba(38, 38, 42, 0.96) 0%, rgba(22, 22, 25, 0.98) 100%);
+  --editkit-menu-border: rgba(255, 255, 255, 0.08);
+  --editkit-menu-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --editkit-menu-item-bg-hover: rgba(255, 255, 255, 0.08);
+  --editkit-menu-text: #e4e4e7;
+  --editkit-menu-icon: #d4d4d8;
+  --editkit-menu-muted: #71717a;
+  --editkit-menu-font-size: 12.5px;
+  --editkit-menu-icon-size: 16px;
+
   /* Text & Labels */
   --editkit-text: #e6e8ee;
   --editkit-text-muted: #8b90a0;
@@ -137,6 +148,14 @@
   --editkit-surface-elevated: #ffffff;
   --editkit-popup-bg: #ffffff;
   --editkit-popup-border: #e2e4ea;
+
+  --editkit-menu-bg: var(--editkit-popup-bg);
+  --editkit-menu-border: var(--editkit-popup-border);
+  --editkit-menu-shadow: var(--editkit-shadow-popup);
+  --editkit-menu-item-bg-hover: var(--editkit-surface-hover);
+  --editkit-menu-text: var(--editkit-text);
+  --editkit-menu-icon: var(--editkit-text-muted);
+  --editkit-menu-muted: var(--editkit-text-muted);
 
   /* ── Crisp Neutral Text ── */
   --editkit-text: #18181b;
@@ -475,12 +494,16 @@
   top: calc(100% + 6px);
   left: 0;
   min-width: 170px;
-  background: var(--editkit-popup-bg);
-  border: 1px solid var(--editkit-popup-border);
-  border-radius: 10px;
-  box-shadow: var(--editkit-shadow-popup);
-  padding: 4px;
+  background: var(--editkit-menu-bg);
+  border: 1px solid var(--editkit-menu-border);
+  border-radius: 12px;
+  box-shadow: var(--editkit-menu-shadow);
+  backdrop-filter: blur(12px);
+  padding: 6px;
   z-index: 250;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-4px);
@@ -552,13 +575,23 @@
   right: 0;
   left: auto;
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
+  align-content: center;
   gap: 3px;
   width: max-content;
   min-width: 140px;
   max-width: min(340px, calc(100vw - 24px));
   padding: 6px;
+}
+
+/* The overflow tray is a compact toolbar row, not a stacked menu. */
+.editkit-tb-more-menu > .editkit-tb-dropdown-wrap,
+.editkit-tb-more-menu > .editkit-tb-btn,
+.editkit-tb-more-menu > .editkit-tb-pill-btn,
+.editkit-tb-more-menu > .editkit-tb-divider {
+  flex: 0 0 auto;
 }
 
 .editkit-tb-more-menu .editkit-tb-dropdown-menu,
@@ -690,15 +723,15 @@
 .editkit-tb-menu-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   width: 100%;
-  padding: 6px 10px;
+  padding: 5px 8px;
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--editkit-text);
+  color: var(--editkit-menu-text);
   font-family: var(--editkit-font);
-  font-size: 13px;
+  font-size: var(--editkit-menu-font-size);
   cursor: pointer;
   text-align: left;
   transition: background 0.1s ease;
@@ -707,7 +740,8 @@
 }
 
 .editkit-tb-menu-item:hover {
-  background: var(--editkit-surface-hover);
+  background: var(--editkit-menu-item-bg-hover);
+  color: var(--editkit-text);
 }
 
 .editkit-tb-menu-item.editkit-tb-menu-item--active,
@@ -722,16 +756,16 @@
 .editkit-tb-menu-prefix {
   display: inline-flex;
   align-items: center;
-  color: var(--editkit-text-muted);
-  width: 16px;
-  font-size: 12px;
+  color: var(--editkit-menu-icon);
+  width: var(--editkit-menu-icon-size);
+  font-size: var(--editkit-menu-font-size);
   font-weight: 600;
   flex-shrink: 0;
 }
 
 .editkit-tb-menu-prefix svg {
-  width: 14px;
-  height: 14px;
+  width: var(--editkit-menu-icon-size);
+  height: var(--editkit-menu-icon-size);
 }
 
 .editkit-tb-menu-label {
@@ -746,8 +780,8 @@
 }
 
 .editkit-tb-menu-arrow svg {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
 }
 
 /* Nested Submenu Flyout */
@@ -758,30 +792,33 @@
 .editkit-tb-submenu {
   position: absolute;
   top: 0;
-  left: calc(100% + 4px);
+  left: calc(100% + 10px);
   min-width: 140px;
-  background: var(--editkit-surface-elevated);
-  border: 1px solid var(--editkit-border);
-  border-radius: 10px;
-  box-shadow: var(--editkit-shadow-popup);
+  background: var(--editkit-menu-bg);
+  border: 1px solid var(--editkit-menu-border);
+  border-radius: 12px;
+  box-shadow: var(--editkit-menu-shadow);
+  backdrop-filter: blur(12px);
   padding: 6px;
   z-index: 105;
   display: none;
+  flex-direction: column;
+  gap: 1px;
 }
 
 /* Invisible bridge preventing hover drop between parent and submenu */
 .editkit-tb-submenu::before {
   content: '';
   position: absolute;
-  top: -6px;
-  bottom: -6px;
-  left: -8px;
-  width: 10px;
+  top: -12px;
+  bottom: -12px;
+  left: -14px;
+  width: 16px;
   background: transparent;
 }
 
 .editkit-tb-submenu-wrap:hover .editkit-tb-submenu {
-  display: block;
+  display: flex;
   animation: editkitFadeIn 0.15s ease;
 }
 
@@ -1980,11 +2017,12 @@
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  background: var(--editkit-popup-bg);
-  border: 1px solid var(--editkit-popup-border);
-  border-radius: 8px;
-  padding: 4px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  background: var(--editkit-menu-bg);
+  border: 1px solid var(--editkit-menu-border);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: var(--editkit-menu-shadow);
+  backdrop-filter: blur(12px);
   z-index: 150;
   display: flex;
   flex-direction: column;
@@ -2015,13 +2053,13 @@
 .editkit-bubble-menu-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: 9px;
+  padding: 5px 8px;
   border: none;
   background: transparent;
-  color: var(--editkit-text-muted);
-  border-radius: 5px;
-  font-size: 12px;
+  color: var(--editkit-menu-text);
+  border-radius: 6px;
+  font-size: var(--editkit-menu-font-size);
   cursor: pointer;
   width: 100%;
   text-align: left;
@@ -2031,7 +2069,7 @@
 }
 
 .editkit-bubble-menu-item:hover {
-  background: var(--editkit-surface-hover);
+  background: var(--editkit-menu-item-bg-hover);
   color: var(--editkit-text);
 }
 
@@ -2039,13 +2077,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 14px;
-  height: 14px;
+  width: var(--editkit-menu-icon-size);
+  height: var(--editkit-menu-icon-size);
 }
 
 .editkit-bubble-menu-icon svg {
-  width: 14px;
-  height: 14px;
+  width: var(--editkit-menu-icon-size);
+  height: var(--editkit-menu-icon-size);
 }
 
 /* ==========================================================================
@@ -2172,12 +2210,12 @@
 .editkit-table-dropdown-menu {
   position: absolute;
   width: 204px;
-  background: linear-gradient(180deg, rgba(38, 38, 42, 0.96) 0%, rgba(22, 22, 25, 0.98) 100%);
+  background: var(--editkit-menu-bg);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid var(--editkit-menu-border);
   border-radius: 12px;
   padding: 6px;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--editkit-menu-shadow);
   z-index: 150;
   display: flex;
   flex-direction: column;
@@ -2207,9 +2245,9 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #e4e4e7;
+  color: var(--editkit-menu-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--editkit-menu-font-size);
   font-weight: 500;
   text-align: left;
   cursor: pointer;
@@ -2222,7 +2260,7 @@
 .editkit-table-menu-toggle:hover,
 .editkit-table-menu-toggle:focus-visible {
   outline: none;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--editkit-menu-item-bg-hover);
   color: #ffffff;
 }
 
@@ -2244,8 +2282,8 @@
 .editkit-table-menu-icon {
   width: 16px;
   flex: 0 0 16px;
-  color: #d4d4d8;
-  font-size: 16px;
+  color: var(--editkit-menu-icon);
+  font-size: var(--editkit-menu-icon-size);
   line-height: 1;
   text-align: center;
 }
@@ -2258,12 +2296,12 @@
 }
 
 .editkit-table-menu-item-icon {
-  width: 16px;
-  flex: 0 0 16px;
+  width: var(--editkit-menu-icon-size);
+  flex: 0 0 var(--editkit-menu-icon-size);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #d4d4d8;
+  color: var(--editkit-menu-icon);
 }
 
 .editkit-table-menu-chevron {
@@ -2285,11 +2323,11 @@
   width: 190px;
   display: none;
   padding: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid var(--editkit-menu-border);
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(38, 38, 42, 0.96) 0%, rgba(22, 22, 25, 0.98) 100%);
+  background: var(--editkit-menu-bg);
   backdrop-filter: blur(12px);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--editkit-menu-shadow);
   z-index: 151;
 }
 
@@ -2311,7 +2349,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #71717a;
+  color: var(--editkit-menu-muted);
   user-select: none;
 }
 
@@ -2338,9 +2376,9 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #e4e4e7;
+  color: var(--editkit-menu-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--editkit-menu-font-size);
   font-weight: 500;
   text-align: left;
   cursor: pointer;
@@ -2350,7 +2388,7 @@
 .editkit-table-dropdown-item:hover,
 .editkit-table-dropdown-item:focus-visible {
   outline: none;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--editkit-menu-item-bg-hover);
   color: #ffffff;
 }
 
@@ -10108,27 +10146,83 @@ body.editkit-row-resizing * {
 }
 
 /* 36 — HTML source editor */
-/* Match all dark dropdown & picker surfaces to the table dropdown palette */
+/* Shared dropdown chrome: every compact menu follows the table menu reference. */
 .editkit-tb-dropdown-menu,
 .editkit-tb-submenu,
 .editkit-emoji-picker,
 .editkit-symbol-picker,
 .editkit-color-picker,
 .editkit-bubble-dropdown-menu,
+.editkit-btn-align-dropdown,
+.editkit-block-command-menu,
 .editkit-slash-menu {
-  background: linear-gradient(180deg, #1c1c1f 0%, #131315 100%);
-  border-color: #2a2a2e;
+  background: var(--editkit-menu-bg);
+  border-color: var(--editkit-menu-border);
+  box-shadow: var(--editkit-menu-shadow);
+  color: var(--editkit-menu-text);
+  font-family: var(--editkit-font);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
 }
 
-[data-editkit-theme="light"] .editkit-tb-dropdown-menu,
-[data-editkit-theme="light"] .editkit-tb-submenu,
-[data-editkit-theme="light"] .editkit-emoji-picker,
-[data-editkit-theme="light"] .editkit-symbol-picker,
-[data-editkit-theme="light"] .editkit-color-picker,
-[data-editkit-theme="light"] .editkit-bubble-dropdown-menu,
-[data-editkit-theme="light"] .editkit-slash-menu {
-  background: var(--editkit-popup-bg);
-  border-color: var(--editkit-popup-border);
+.editkit-tb-dropdown-menu .editkit-tb-menu-item,
+.editkit-tb-submenu .editkit-tb-menu-item,
+.editkit-bubble-dropdown-menu .editkit-bubble-menu-item,
+.editkit-btn-align-dropdown .editkit-btn-align-item,
+.editkit-slash-menu .editkit-sm-item,
+.editkit-block-command-menu .editkit-bcm-item {
+  gap: 9px;
+  min-height: 29px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--editkit-menu-text);
+  font-family: var(--editkit-font);
+  font-size: var(--editkit-menu-font-size);
+  font-weight: 500;
+}
+
+.editkit-tb-dropdown-menu .editkit-tb-menu-item:hover,
+.editkit-tb-dropdown-menu .editkit-tb-menu-item:focus-visible,
+.editkit-tb-submenu .editkit-tb-menu-item:hover,
+.editkit-tb-submenu .editkit-tb-menu-item:focus-visible,
+.editkit-bubble-dropdown-menu .editkit-bubble-menu-item:hover,
+.editkit-bubble-dropdown-menu .editkit-bubble-menu-item:focus-visible,
+.editkit-btn-align-dropdown .editkit-btn-align-item:hover,
+.editkit-btn-align-dropdown .editkit-btn-align-item:focus-visible,
+.editkit-slash-menu .editkit-sm-item:hover,
+.editkit-slash-menu .editkit-sm-item[aria-selected="true"],
+.editkit-block-command-menu .editkit-bcm-item:hover,
+.editkit-block-command-menu .editkit-bcm-item:focus {
+  background: var(--editkit-menu-item-bg-hover);
+  color: var(--editkit-text);
+}
+
+.editkit-tb-dropdown-menu .editkit-tb-menu-prefix,
+.editkit-tb-dropdown-menu .editkit-tb-menu-prefix svg,
+.editkit-bubble-dropdown-menu .editkit-bubble-menu-icon,
+.editkit-btn-align-dropdown .editkit-btn-align-item-icon,
+.editkit-slash-menu .editkit-sm-icon,
+.editkit-block-command-menu .editkit-bcm-item-icon {
+  color: var(--editkit-menu-icon);
+}
+
+.editkit-tb-dropdown-menu .editkit-tb-menu-prefix,
+.editkit-bubble-dropdown-menu .editkit-bubble-menu-icon,
+.editkit-btn-align-dropdown .editkit-btn-align-item-icon,
+.editkit-slash-menu .editkit-sm-icon,
+.editkit-block-command-menu .editkit-bcm-item-icon {
+  width: var(--editkit-menu-icon-size);
+  height: var(--editkit-menu-icon-size);
+  flex: 0 0 var(--editkit-menu-icon-size);
+}
+
+.editkit-tb-dropdown-menu .editkit-tb-menu-prefix svg,
+.editkit-bubble-dropdown-menu .editkit-bubble-menu-icon svg,
+.editkit-btn-align-dropdown .editkit-btn-align-item-icon svg,
+.editkit-slash-menu .editkit-sm-icon svg,
+.editkit-block-command-menu .editkit-bcm-item-icon svg {
+  width: var(--editkit-menu-icon-size);
+  height: var(--editkit-menu-icon-size);
 }
 
 .editkit-src-toolbar {

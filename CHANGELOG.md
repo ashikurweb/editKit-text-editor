@@ -39,6 +39,10 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 
 ## Unreleased
 
+### Changed
+
+- Unified dropdown and picker chrome with the table menu visual system, including the dark gradient surface, border, shadow, typography, spacing, and icon sizing.
+
 ## 2.0.3 - 2026-12-05
 
 ### Security
