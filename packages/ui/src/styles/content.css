@@ -2243,6 +2243,16 @@ body.editkit-table-resizing * {
   transition: all 0.12s ease;
 }
 
+.editkit-columns-ctrl-btn > svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  max-width: none;
+  color: currentColor;
+  opacity: 1;
+}
+
 .editkit-columns-ctrl-btn:hover,
 .editkit-columns-ctrl-btn--active {
   background: rgba(255, 255, 255, 0.12);

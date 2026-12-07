@@ -767,13 +767,23 @@
 }
 
 .editkit-tb-submenu--lh {
-  min-width: 80px;
+  min-width: 160px;
   padding: 4px;
 }
 
 .editkit-tb-submenu--lh .editkit-tb-menu-item {
   padding: 4px 10px;
   font-size: 12px;
+}
+
+.editkit-tb-submenu-section-label {
+  padding: 8px 10px 3px;
+  color: var(--editkit-text-muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 /* Menu Items */
@@ -6023,12 +6033,13 @@ body.editkit-row-resizing * {
    ========================================================================== */
 
 .editkit-signature-modal {
-  max-width: 680px;
-  background: var(--editkit-popup-bg, #12131c);
-  border: 1px solid var(--editkit-popup-border, #242738);
-  border-radius: 16px;
+  width: min(90vw, 620px);
+  max-width: 620px;
+  background: #17181d;
+  border: 1px solid #2c2d32;
+  border-radius: 15px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-  padding: 22px 24px;
+  padding: 18px 22px 20px;
 }
 
 .editkit-signature-modal .editkit-modal-header {
@@ -6037,14 +6048,14 @@ body.editkit-row-resizing * {
   justify-content: space-between;
   position: relative;
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid #272a34;
 }
 
 .editkit-sig-modal-tag {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #94a3b8;
+  letter-spacing: 0.12em;
+  color: #8fa2c0;
   text-transform: uppercase;
   margin-bottom: 2px;
   display: flex;
@@ -6058,7 +6069,7 @@ body.editkit-row-resizing * {
 }
 
 .editkit-signature-modal .editkit-modal-title {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: #f8fafc;
   margin: 0;
@@ -6079,9 +6090,9 @@ body.editkit-row-resizing * {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: #1a1c27;
-  border: 1px solid #2b2e3f;
-  color: #8e94a6;
+  background: #1a1c24;
+  border: 1px solid #343b50;
+  color: #8f9ab0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6101,12 +6112,13 @@ body.editkit-row-resizing * {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  background: var(--editkit-surface-hover, #1a1c27);
-  border: 1px solid var(--editkit-border, #2b2e3f);
-  border-radius: 8px;
+  height: 28px;
+  padding: 0 11px;
+  background: #1c1c20;
+  border: 1px solid #2d2f36;
+  border-radius: 6px;
   color: #cbd5e1;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -6121,24 +6133,27 @@ body.editkit-row-resizing * {
 .editkit-sig-name-wrap {
   display: flex;
   align-items: center;
-  gap: 12px;
-  background: #161722;
-  border: 1px solid #36394c;
-  border-radius: 10px;
-  padding: 9px 14px;
-  margin-top: 16px;
+  gap: 10px;
+  height: 34px;
+  box-sizing: border-box;
+  background: #0f0f0f;
+  border: 1px solid #3a465d;
+  border-radius: 7px;
+  padding: 0 10px;
+  margin-top: 15px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .editkit-sig-name-wrap:focus-within {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+  border-color: #6579a6;
+  box-shadow: 0 0 0 1px rgba(101, 121, 166, 0.2);
 }
 
 .editkit-sig-name-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #94a3b8;
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 500;
+  color: #a3aec2;
 }
 
 .editkit-sig-name-input {
@@ -6146,8 +6161,8 @@ body.editkit-row-resizing * {
   background: transparent;
   border: none;
   color: #f8fafc;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   outline: none;
   font-family: inherit;
 }
@@ -6156,7 +6171,7 @@ body.editkit-row-resizing * {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 16px;
+  margin-top: 14px;
   margin-bottom: 12px;
 }
 
@@ -6167,9 +6182,9 @@ body.editkit-row-resizing * {
 }
 
 .editkit-sig-control-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 500;
+  color: #a3aec2;
 }
 
 .editkit-sig-swatches {
@@ -6179,9 +6194,9 @@ body.editkit-row-resizing * {
 }
 
 .editkit-sig-swatch {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 21px;
+  height: 21px;
+  border-radius: 5px;
   border: 2px solid transparent;
   cursor: pointer;
   padding: 0;
@@ -6200,10 +6215,10 @@ body.editkit-row-resizing * {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: var(--editkit-surface-hover, #1a1c27);
-  border: 1px solid var(--editkit-border, #282b3d);
+  background: #1c1c20;
+  border: 1px solid #2d2f36;
   border-radius: 20px;
-  padding: 3px 6px;
+  padding: 3px 5px;
 }
 
 .editkit-sig-size-btn {
@@ -6252,15 +6267,16 @@ body.editkit-row-resizing * {
 .editkit-sig-canvas-wrap {
   position: relative;
   background: #ffffff;
+  border: 1px solid #cfd5df;
   border-radius: 12px;
   overflow: hidden;
-  margin-top: 4px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  margin-top: 2px;
+  box-shadow: none;
 }
 
 .editkit-sig-canvas {
   width: 100%;
-  height: 280px;
+  height: 252px;
   display: block;
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/%3E%3Cpath d='m15 5 4 4'/%3E%3C/svg%3E") 2 20, crosshair;
   touch-action: none;
@@ -6268,8 +6284,8 @@ body.editkit-row-resizing * {
 
 .editkit-sig-canvas-actions {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 10px;
+  right: 10px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -6280,9 +6296,9 @@ body.editkit-row-resizing * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 28px;
+  height: 26px;
   padding: 0 8px;
-  background: #f1f5f9;
+  background: #f8fafc;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   color: #475569;
@@ -6303,9 +6319,9 @@ body.editkit-row-resizing * {
 
 .editkit-sig-baseline {
   position: absolute;
-  bottom: 20px;
-  left: 24px;
-  right: 24px;
+  bottom: 17px;
+  left: 22px;
+  right: 22px;
   pointer-events: none;
   text-align: center;
 }
@@ -6326,16 +6342,16 @@ body.editkit-row-resizing * {
   justify-content: flex-end;
   align-items: center;
   gap: 12px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #272a34;
 }
 
 .editkit-sig-cancel-btn {
   background: transparent;
   border: none;
   color: #94a3b8;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   padding: 8px 16px;
@@ -6352,10 +6368,11 @@ body.editkit-row-resizing * {
   background: #ffffff;
   color: #090a10;
   border: none;
-  font-size: 13px;
+  height: 30px;
+  font-size: 12px;
   font-weight: 600;
-  padding: 8px 20px;
-  border-radius: 8px;
+  padding: 0 20px;
+  border-radius: 6px;
   cursor: pointer;
   transition: opacity 0.15s ease;
 }
@@ -6940,12 +6957,6 @@ body.editkit-row-resizing * {
   text-align: left;
   transition: all 0.15s ease;
   min-height: 80px;
-}
-
-.editkit-dec-dvm-card:hover {
-  background: var(--editkit-surface-active, #1e202e);
-  border-color: #3b3f56;
-  transform: translateY(-1px);
 }
 
 .editkit-dec-dvm-card--active {
@@ -8199,6 +8210,16 @@ body.editkit-row-resizing * {
   transition: all 0.12s ease;
 }
 
+.editkit-columns-ctrl-btn > svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  max-width: none;
+  color: currentColor;
+  opacity: 1;
+}
+
 .editkit-columns-ctrl-btn:hover,
 .editkit-columns-ctrl-btn--active {
   background: rgba(255, 255, 255, 0.12);
@@ -8997,10 +9018,6 @@ body.editkit-row-resizing * {
 
 [data-editkit-theme="light"] .editkit-dec-dvm-list::-webkit-scrollbar-thumb {
   background: var(--editkit-border-hover);
-}
-
-[data-editkit-theme="light"] .editkit-dec-dvm-card:hover {
-  border-color: var(--editkit-border-hover);
 }
 
 [data-editkit-theme="light"] .editkit-dec-dvm-card--active {

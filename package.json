@@ -1,6 +1,6 @@
 {
   "name": "editkit-text-editor",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "description": "XSS-safe, Trusted Types-compatible TypeScript rich text (WYSIWYG) editor for React, Next.js, Vue, Nuxt, Svelte, Angular, and Laravel — with stable caret/selection handling, slash commands, advanced tables, content.css, and RSC viewer.",
   "type": "module",
   "main": "./dist/index.cjs",

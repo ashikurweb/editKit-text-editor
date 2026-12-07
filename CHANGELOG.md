@@ -37,11 +37,13 @@ All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@edit
 
 No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/styles` are the same as in 2.0.0.
 
-## Unreleased
+## 2.0.5 - 2026-12-08
 
 ### Changed
 
 - Unified dropdown and picker chrome with the table menu visual system, including the dark gradient surface, border, shadow, typography, spacing, and icon sizing.
+- Added `Space before` and `Space after` paragraph-spacing actions beneath the line-height submenu.
+- Refined signature modal sizing, input styling, dark surfaces, controls, and canvas layout.
 - The collapsible-block toolbar button is now opt-in (`features.collapsible: true`) so the default toolbar stays compact.
 
 ## 2.0.3 - 2026-12-05

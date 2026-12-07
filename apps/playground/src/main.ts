@@ -7,63 +7,8 @@ import { createToolbar, BubbleMenu, TableFloatingMenu, ImageFloatingMenu } from 
 import '@editkit/ui/styles';
 import './style.css';
 
-// ── Sample Rich Content with First-Class Table & Image ──
-const SAMPLE_CONTENT = `
-<table class="editkit-table">
-  <thead>
-    <tr>
-      <th><br></th>
-      <th><br></th>
-      <th><br></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><br></td>
-      <td><br></td>
-      <td><br></td>
-    </tr>
-    <tr>
-      <td><br></td>
-      <td><br></td>
-      <td><br></td>
-    </tr>
-  </tbody>
-</table>
-
-<h1>Build modern docs with EditKit ✨</h1>
-<p>A premium, framework-agnostic rich text editor built <strong>100% from scratch</strong> — zero external dependencies, full table support, customizable via CSS variables, and native image manipulation.</p>
-
-<h3>Interactive Task List</h3>
-<ul class="editkit-task-list">
-  <li class="editkit-task-item editkit-task-done"><input type="checkbox" checked aria-label="First-class table support with hover grid" class="editkit-task-checkbox"> <span>First-class table support with hover grid</span></li>
-  <li class="editkit-task-item editkit-task-done"><input type="checkbox" checked aria-label="Floating bubble menu on text selection" class="editkit-task-checkbox"> <span>Floating bubble toolbar on text selection</span></li>
-  <li class="editkit-task-item editkit-task-done"><input type="checkbox" checked aria-label="Interactive image resizer" class="editkit-task-checkbox"> <span>Interactive image resizer &amp; contextual toolbar</span></li>
-  <li class="editkit-task-item"><input type="checkbox" aria-label="Custom plugin and extension architecture" class="editkit-task-checkbox"> <span>Custom Plugin &amp; Extension architecture</span></li>
-</ul>
-
-<div class="editkit-panel editkit-panel--success" data-panel-type="success">
-  <span class="editkit-panel-icon" contenteditable="false">
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
-  </span>
-  <div class="editkit-panel-body" data-placeholder="Enter your success content...">
-    <p>EditKit now includes first-class Callout &amp; Alert Panels with live color themes (Info, Warning, Error, Success, Note)!</p>
-  </div>
-</div>
-
-<blockquote>
-  <p>"Minimal by default. Powerful when needed." — Built for high-performance publishing.</p>
-</blockquote>
-
-<pre><code>// Initialize EditKit in any JS framework:
-const editor = createEditor({
-  theme: 'dark',
-  defaultFontFamily: 'DM Sans',
-  defaultFontSize: 14,
-});
-
-editor.mount(document.getElementById('editor'));</code></pre>
-`;
+// Start the playground with a clean editor surface.
+const SAMPLE_CONTENT = '<p><br></p>';
 
 // ── Example Custom Plugin ──
 class WordCounterPlugin extends Extension {
@@ -155,7 +100,7 @@ function init() {
     <div class="editkit-bottom-right">
       <a href="#feature" class="editkit-footer-link">💡 Suggest a Feature</a>
       <a href="#bug" class="editkit-footer-link">🐞 Report a Bug</a>
-    <span class="editkit-version-badge">v2.0.4</span>
+    <span class="editkit-version-badge">v2.0.5</span>
     </div>
   `;
   editor.root.appendChild(bottomBar);

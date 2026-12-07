@@ -44,7 +44,7 @@ export class SignatureModal extends Modal {
   constructor(editor: EditKitEditor) {
     super(editor, {
       className: 'editkit-signature-modal',
-      maxWidth: '680px',
+      maxWidth: '620px',
     });
 
     this._buildUI();

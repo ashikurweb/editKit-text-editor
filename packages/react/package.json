@@ -1,6 +1,6 @@
 {
   "name": "@editkit/react",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "description": "React & Next.js rich text (WYSIWYG) editor component, hook, and RSC-safe content viewer with stable controlled updates — tables, slash commands, bubble menu, and light/dark themes. Lightweight alternative to TipTap, Lexical, and Quill.",
   "type": "module",
   "main": "./dist/index.cjs",

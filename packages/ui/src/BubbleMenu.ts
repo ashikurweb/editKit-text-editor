@@ -67,8 +67,12 @@ export class BubbleMenu {
 
     const unsubBlur = this.editor.on('blur', () => {
       setTimeout(() => {
-        if (!this.editor.isFocused && !this.element.contains(document.activeElement)) {
+        // Keep the formatting menu visible while the selected text is still
+        // active. Clicking a floating control can briefly blur the editor.
+        if (!this.editor.isFocused && !this.element.contains(document.activeElement) && !this._hasTextSelection()) {
           this.hide();
+        } else if (this._hasTextSelection()) {
+          this._checkSelection();
         }
       }, 150);
     });
@@ -355,6 +359,16 @@ export class BubbleMenu {
     }
   }
 
+  private _hasTextSelection(): boolean {
+    const sel = window.getSelection();
+    return Boolean(
+      sel &&
+      !sel.isCollapsed &&
+      sel.toString().trim() &&
+      this.editor.contentEl.contains(sel.anchorNode),
+    );
+  }
+
   private _checkSelection(): void {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || !this.editor.contentEl.contains(sel.anchorNode)) {
@@ -387,12 +401,14 @@ export class BubbleMenu {
     this.show();
     this._updateActiveStates();
 
-    let top = rangeRect.top - editorRect.top - 48;
+    const menuHeight = this.element.offsetHeight || 48;
+    let top = rangeRect.top - editorRect.top - menuHeight - 8;
     let left = rangeRect.left - editorRect.left + (rangeRect.width / 2) - (this.element.offsetWidth / 2);
 
-    if (top < 10) {
-      top = rangeRect.bottom - editorRect.top + 8;
-    }
+    // Keep the selection menu above the selected text. If the selection is
+    // close to the top edge, clamp it inside the editor instead of moving it
+    // below and making it appear to jump or disappear.
+    top = Math.max(8, top);
 
     // Keep within bounds
     const maxLeft = editorRect.width - this.element.offsetWidth - 12;

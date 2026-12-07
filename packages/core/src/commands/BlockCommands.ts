@@ -258,6 +258,17 @@ export class BlockCommands {
     this.host.commit();
   }
 
+  setParagraphSpacing(position: 'before' | 'after', spacing: string | number = 8): void {
+    this.host.ensureFocus();
+    const property = position === 'before' ? 'marginTop' : 'marginBottom';
+    const value = typeof spacing === 'number' ? `${spacing}px` : String(spacing);
+    const blocks = this.host.getSelectedBlocks();
+    for (const block of blocks) {
+      block.style[property] = value;
+    }
+    this.host.commit();
+  }
+
   clearFormatting(): void {
     this.host.ensureFocus();
     const selection = window.getSelection();

@@ -1,6 +1,6 @@
 {
   "name": "@editkit/core",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "description": "XSS-safe, Trusted Types-compatible TypeScript rich text editor engine with DOMPurify sanitization, stable caret and selection restoration, transactional undo/redo, JSON document AST, and zero framework dependencies.",
   "type": "module",
   "main": "./dist/index.cjs",

@@ -11,12 +11,15 @@ export function setTrustedIcon(element: Element, icon: string | undefined | null
 
   const Parser = element.ownerDocument.defaultView?.DOMParser;
   if (!Parser) return;
-  const parsed = new Parser().parseFromString(icon, 'image/svg+xml');
+  const source = /<svg\b[^>]*\bxmlns\s*=/i.test(icon)
+    ? icon
+    : icon.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  const parsed = new Parser().parseFromString(source, 'image/svg+xml');
   const root = parsed.documentElement;
   if (!root || root.nodeName.toLowerCase() === 'parsererror' || root.nodeName.toLowerCase() !== 'svg') {
     return;
   }
-  element.appendChild(document.importNode(root, true));
+  element.appendChild(element.ownerDocument.importNode(root, true));
 }
 
 export function appendTrustedIcon(element: Element, icon: string | undefined | null): void {
@@ -24,10 +27,13 @@ export function appendTrustedIcon(element: Element, icon: string | undefined | n
 
   const Parser = element.ownerDocument.defaultView?.DOMParser;
   if (!Parser) return;
-  const parsed = new Parser().parseFromString(icon, 'image/svg+xml');
+  const source = /<svg\b[^>]*\bxmlns\s*=/i.test(icon)
+    ? icon
+    : icon.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  const parsed = new Parser().parseFromString(source, 'image/svg+xml');
   const root = parsed.documentElement;
   if (!root || root.nodeName.toLowerCase() === 'parsererror' || root.nodeName.toLowerCase() !== 'svg') {
     return;
   }
-  element.appendChild(document.importNode(root, true));
+  element.appendChild(element.ownerDocument.importNode(root, true));
 }

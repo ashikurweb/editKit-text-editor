@@ -1,6 +1,6 @@
 {
   "name": "@editkit/ui",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "description": "Trusted Types-compatible EditKit rich text editor UI kit — modular toolbar, slash commands, bubble menu, table controls, find & replace, light/dark themes, and lightweight content.css for saved HTML.",
   "type": "module",
   "main": "./dist/index.cjs",

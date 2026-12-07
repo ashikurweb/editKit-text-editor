@@ -68,6 +68,7 @@ export interface CommandChain {
   taskList(): CommandChain;
   setTextAlign(alignment: TextAlign): CommandChain;
   setTextDirection(direction: 'ltr' | 'rtl' | 'auto'): CommandChain;
+  setParagraphSpacing(position: 'before' | 'after', spacing?: string | number): CommandChain;
   setLink(opts: { url: string; target?: string }): CommandChain;
   unsetLink(): CommandChain;
   insertText(text: string): CommandChain;
@@ -88,6 +89,7 @@ const TRANSACTIONAL_COMMANDS = new Set([
   'codeBlock', 'horizontalRule', 'bulletList', 'orderedList', 'taskList',
   'indent', 'outdent', 'alignLeft', 'alignCenter', 'alignRight',
   'alignJustify', 'setTextAlign', 'setTextDirection', 'setLineHeight',
+  'setParagraphSpacing',
   'insertTable', 'deleteTable', 'addRowAbove', 'addRowBelow', 'deleteRow',
   'addColumnLeft', 'addColumnRight', 'deleteColumn', 'toggleHeaderRow',
   'toggleHeaderColumn', 'setCellBackground', 'setTableBorderColor',
@@ -651,6 +653,8 @@ export class EditKitEditor extends EventEmitter<EditKitEvents> {
     setTextAlign: (alignment: TextAlign) => this._blockCommands.setAlignment(alignment),
     setTextDirection: (direction: 'ltr' | 'rtl' | 'auto') => this._blockCommands.setTextDirection(direction),
     setLineHeight: (height: string | number) => this._blockCommands.setLineHeight(height),
+    setParagraphSpacing: (position: 'before' | 'after', spacing?: string | number) =>
+      this._blockCommands.setParagraphSpacing(position, spacing),
     getLineHeight: () => this._currentLineHeight,
 
     // ── Tables (First-Class Feature) ──

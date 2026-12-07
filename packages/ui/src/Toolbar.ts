@@ -946,6 +946,31 @@ export class EditKitToolbar {
       lhSub.appendChild(lhBtn);
     }
 
+    const spacingLabel = document.createElement('div');
+    spacingLabel.classList.add('editkit-tb-submenu-section-label');
+    spacingLabel.textContent = 'Paragraph spacing';
+    lhSub.appendChild(spacingLabel);
+
+    const paragraphSpacing = [
+      { id: 'before', label: 'Space before', icon: icons.alignTop },
+      { id: 'after', label: 'Space after', icon: icons.alignBottom },
+    ] as const;
+
+    for (const spacing of paragraphSpacing) {
+      const spacingBtn = document.createElement('button');
+      spacingBtn.type = 'button';
+      spacingBtn.classList.add('editkit-tb-menu-item');
+      spacingBtn.setAttribute('data-paragraph-spacing-id', spacing.id);
+      spacingBtn.innerHTML = `<span class="editkit-tb-menu-prefix">${spacing.icon}</span><span>${spacing.label}</span>`;
+      spacingBtn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.editor.commands.setParagraphSpacing(spacing.id, 8);
+        this._closeDropdown();
+      });
+      lhSub.appendChild(spacingBtn);
+    }
+
     lhWrap.appendChild(lhItem);
     lhWrap.appendChild(lhSub);
     menu.appendChild(lhWrap);

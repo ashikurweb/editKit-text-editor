@@ -480,26 +480,34 @@ export class ButtonBlockMenu {
 
     const btnRect = this.activeButton.getBoundingClientRect();
     const rootRect = (this.editor.root as HTMLElement).getBoundingClientRect();
+    const gap = 6;
+    const left = Math.max(8, btnRect.left - rootRect.left);
 
     if (this.editPopoverEl) {
-      let top = btnRect.top - rootRect.top - 42;
-      if (top < 10) {
-        top = btnRect.bottom - rootRect.top + 6;
-      }
-      const left = Math.max(8, btnRect.left - rootRect.left);
-      this.editPopoverEl.style.top = `${Math.max(4, top)}px`;
-      this.editPopoverEl.style.left = `${Math.max(4, left)}px`;
+      const toolbarHeight = this.element.offsetHeight || 34;
+      const popoverHeight = this.editPopoverEl.offsetHeight || 34;
+      const buttonTop = btnRect.top - rootRect.top;
+      const buttonBottom = btnRect.bottom - rootRect.top;
 
-      const popRect = this.editPopoverEl.getBoundingClientRect();
-      const tbTop = popRect.bottom - rootRect.top + 4;
-      this.element.style.top = `${Math.max(4, tbTop)}px`;
-      this.element.style.left = `${Math.max(4, left)}px`;
-    } else {
-      let top = btnRect.top - rootRect.top - 36;
-      if (top < 10) {
-        top = btnRect.bottom - rootRect.top + 6;
+      // Keep both floating controls outside the button block. The toolbar
+      // sits directly above the block and the edit popover sits above it.
+      let toolbarTop = buttonTop - toolbarHeight - gap;
+      let popoverTop = toolbarTop - popoverHeight - gap;
+
+      // If the editor top edge is too close, stack the controls below the
+      // block instead of letting the toolbar overlap its content.
+      if (popoverTop < 4) {
+        toolbarTop = buttonBottom + gap;
+        popoverTop = toolbarTop + toolbarHeight + gap;
       }
-      const left = Math.max(8, btnRect.left - rootRect.left);
+
+      this.element.style.top = `${Math.max(4, toolbarTop)}px`;
+      this.element.style.left = `${left}px`;
+      this.editPopoverEl.style.top = `${Math.max(4, popoverTop)}px`;
+      this.editPopoverEl.style.left = `${left}px`;
+    } else {
+      let top = btnRect.top - rootRect.top - this.element.offsetHeight - gap;
+      if (top < 4) top = btnRect.bottom - rootRect.top + gap;
       this.element.style.top = `${top}px`;
       this.element.style.left = `${left}px`;
     }
