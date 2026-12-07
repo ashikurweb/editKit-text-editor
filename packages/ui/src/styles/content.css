@@ -12,8 +12,8 @@
   --editkit-card-bg: #0f0f0f;
   --editkit-toolbar-bg: #0f0f0f;
   --editkit-content-bg: #0f0f0f;
-  --editkit-surface-hover: #17181d;
-  --editkit-surface-active: #202229;
+  --editkit-surface-hover: rgba(255, 255, 255, 0.06);
+  --editkit-surface-active: rgba(255, 255, 255, 0.09);
   --editkit-surface-elevated: #0d0e12;
   --editkit-popup-bg: #17171a;
   --editkit-popup-border: #2a2a2e;

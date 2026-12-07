@@ -18,8 +18,8 @@
   --editkit-card-bg: #0f0f0f;
   --editkit-toolbar-bg: #0f0f0f;
   --editkit-content-bg: #0f0f0f;
-  --editkit-surface-hover: #17181d;
-  --editkit-surface-active: #202229;
+  --editkit-surface-hover: rgba(255, 255, 255, 0.06);
+  --editkit-surface-active: rgba(255, 255, 255, 0.09);
   --editkit-surface-elevated: #0d0e12;
   --editkit-popup-bg: #17171a;
   --editkit-popup-border: #2a2a2e;
@@ -311,7 +311,7 @@
 .editkit-tb-btn--chevron {
   width: auto;
   padding: 0 2px;
-  gap: 1px;
+  gap: 3px;
 }
 
 /* Keep compact dropdown chevrons visible, with the larger trigger size. */
@@ -329,6 +329,7 @@
 .editkit-tb-chevron-sm {
   opacity: 0.5;
   display: inline-flex;
+  flex: 0 0 16px;
 }
 
 .editkit-tb-chevron-sm svg {
@@ -341,7 +342,7 @@
   width: 1px;
   height: 18px;
   background: var(--editkit-divider);
-  margin: 0 4px;
+  margin: 0 2px;
   flex-shrink: 0;
 }
 
@@ -715,9 +716,9 @@
 }
 
 .editkit-tb-btn--chevron-standalone {
-  padding: 0 2px;
-  min-width: 18px;
-  margin-left: 0;
+  padding: 0 3px;
+  min-width: 22px;
+  margin-left: 1px;
   border-radius: 4px;
 }
 
@@ -804,9 +805,15 @@
 .editkit-tb-dropdown-menu .editkit-tb-menu-item.editkit-tb-menu-item--active,
 .editkit-tb-submenu .editkit-tb-menu-item.editkit-tb-menu-item--active,
 .editkit-tb-submenu--lh .editkit-tb-menu-item.editkit-tb-menu-item--active {
-  background: var(--editkit-surface-active) !important;
+  background: transparent !important;
   color: var(--editkit-text) !important;
   font-weight: 600;
+}
+
+.editkit-tb-dropdown-menu .editkit-tb-menu-item.editkit-tb-menu-item--active:hover,
+.editkit-tb-submenu .editkit-tb-menu-item.editkit-tb-menu-item--active:hover,
+.editkit-tb-submenu--lh .editkit-tb-menu-item.editkit-tb-menu-item--active:hover {
+  background: var(--editkit-menu-item-bg-hover, rgba(255, 255, 255, 0.08)) !important;
 }
 
 .editkit-tb-menu-prefix {
