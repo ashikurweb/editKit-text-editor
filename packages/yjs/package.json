@@ -1,6 +1,6 @@
 {
   "name": "@editkit/yjs",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Optional Yjs collaboration adapter for EditKit Text Editor documents.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -22,7 +22,7 @@
     "prepublishOnly": "node ../../scripts/ensure-pnpm-publish.mjs",
     "prepack": "pnpm build"
   },
-  "peerDependencies": { "@editkit/core": "2.0.3" },
+  "peerDependencies": { "@editkit/core": "2.0.4" },
   "dependencies": { "yjs": "^13.6.27" },
   "devDependencies": { "@editkit/core": "workspace:*", "typescript": "^5.8.3" }
 }

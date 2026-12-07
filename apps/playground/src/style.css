@@ -11,10 +11,10 @@
 }
 
 :root {
-  --page-bg: #07080a;
-  --page-text: #e2e8f0;
-  --page-text-muted: #71788e;
-  --page-border: #1a1c24;
+  --page-bg: #0d0e12;
+  --page-text: #e4e4e7;
+  --page-text-muted: #71717a;
+  --page-border: #1b1b1f;
   --page-primary: #7c3aed;
   --page-font: 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --page-font-mono: 'Fira Code', monospace;

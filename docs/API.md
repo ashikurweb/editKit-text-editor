@@ -1,6 +1,6 @@
 # EditKit API reference
 
-This page documents the stable public contracts exposed by EditKit 2.0.3. All browser UI mounting must happen in a client/browser lifecycle; the core and framework entry points remain importable by SSR builds.
+This page documents the stable public contracts exposed by EditKit 2.0.4. All browser UI mounting must happen in a client/browser lifecycle; the core and framework entry points remain importable by SSR builds.
 
 ## Core editor
 

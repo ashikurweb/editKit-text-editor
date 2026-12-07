@@ -2,6 +2,13 @@
 
 All notable changes to EditKit Text Editor (`editkit-text-editor` and the `@editkit/*` packages) are documented here. All packages share one version number.
 
+## 2.0.4 - 2026-12-05
+
+### Changed
+
+- Added a complete `@editkit/export` README covering its conversion functions, options, optional DOCX dependency, PDF adapters, SSR usage, and security guidance.
+- Bumped the umbrella package and every `@editkit/*` package to `2.0.4`.
+
 ## 2.0.2
 
 ### Added
