@@ -486,8 +486,14 @@ export class TableFloatingMenu {
       if (triggerRect.bottom <= contentRect.top || triggerRect.top >= contentRect.bottom) {
         this._closeDropdown();
       } else {
-        this.dropdownMenuEl.style.top = `${triggerRect.bottom - editorRect.top + 4}px`;
-        this.dropdownMenuEl.style.left = `${triggerRect.left - editorRect.left}px`;
+        const menuWidth = this.dropdownMenuEl.offsetWidth || 204;
+        const menuHeight = this.dropdownMenuEl.offsetHeight || 260;
+        const maxLeft = Math.max(8, editorRect.width - menuWidth - 8);
+        const maxTop = Math.max(8, editorRect.height - menuHeight - 8);
+        const left = Math.min(Math.max(triggerRect.left - editorRect.left, 8), maxLeft);
+        const top = Math.min(Math.max(triggerRect.bottom - editorRect.top + 4, 8), maxTop);
+        this.dropdownMenuEl.style.top = `${top}px`;
+        this.dropdownMenuEl.style.left = `${left}px`;
       }
     }
   }
@@ -842,14 +848,26 @@ export class TableFloatingMenu {
   }
 
   private _openContextMenu(x: number, y: number): void {
+    const editorRect = this.editor.root.getBoundingClientRect();
+    const menuWidth = 204;
+    const menuHeight = 260;
+    const maxLeft = Math.max(8, editorRect.width - menuWidth - 8);
+    const maxTop = Math.max(8, editorRect.height - menuHeight - 8);
+    const left = Math.min(Math.max(x - editorRect.left, 8), maxLeft);
+    const top = Math.min(Math.max(y - editorRect.top, 8), maxTop);
     const trigger = {
-      getBoundingClientRect: () => ({ bottom: y, top: y, left: x, right: x }),
+      getBoundingClientRect: () => ({
+        bottom: editorRect.top + top - 4,
+        top: editorRect.top + top - 4,
+        left: editorRect.left + left,
+        right: editorRect.left + left,
+      }),
     } as HTMLElement;
     this._toggleDropdown(trigger);
     if (this.dropdownMenuEl) {
-      this.dropdownMenuEl.style.position = 'fixed';
-      this.dropdownMenuEl.style.top = `${Math.min(y, window.innerHeight - 260)}px`;
-      this.dropdownMenuEl.style.left = `${Math.min(x, window.innerWidth - 220)}px`;
+      this.dropdownMenuEl.style.position = 'absolute';
+      this.dropdownMenuEl.style.top = `${top}px`;
+      this.dropdownMenuEl.style.left = `${left}px`;
     }
   }
 

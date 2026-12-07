@@ -173,6 +173,7 @@ export class EditKitToolbar {
   private undoBtn?: HTMLButtonElement;
   private redoBtn?: HTMLButtonElement;
   private blockLabel?: HTMLElement;
+  private blockIcon?: HTMLElement;
   private fontLabel?: HTMLElement;
   private sizeDisplay?: HTMLElement;
   private boldBtn?: HTMLElement;
@@ -415,7 +416,7 @@ export class EditKitToolbar {
     if (isEnabled('toc')) {
       group6.push(this._createBtn('toc', 'Insert table of contents', () => this._insertToc()));
     }
-    if (isEnabled('collapsible')) {
+    if (isEnabled('collapsible', false)) {
       group6.push(this._createBtn('collapsible', 'Insert collapsible block', () => this._insertCollapsible()));
     }
     if (group6.length > 0) sections.push(group6);
@@ -615,7 +616,7 @@ export class EditKitToolbar {
   // ── 1. Block Selector Dropdown: ¶ Normal ˅ ──
   private _createBlockDropdown(): HTMLElement {
     const wrap = document.createElement('div');
-    wrap.classList.add('editkit-tb-dropdown-wrap');
+    wrap.classList.add('editkit-tb-dropdown-wrap', 'editkit-tb-dropdown-wrap--block');
 
     const trigger = document.createElement('button');
     trigger.type = 'button';
@@ -626,6 +627,7 @@ export class EditKitToolbar {
     const iconSpan = document.createElement('span');
     iconSpan.classList.add('editkit-tb-icon-sm');
     setTrustedIcon(iconSpan, icons.pilcrow);
+    this.blockIcon = iconSpan;
 
     this.blockLabel = document.createElement('span');
     this.blockLabel.classList.add('editkit-tb-pill-text');
@@ -644,12 +646,12 @@ export class EditKitToolbar {
 
     const items = [
       { id: 'paragraph', icon: icons.pilcrow, label: 'Normal', action: () => this.editor.commands.paragraph() },
-      { id: 'h1', icon: 'H1', label: 'Heading 1', action: () => this.editor.commands.heading(1) },
-      { id: 'h2', icon: 'H2', label: 'Heading 2', action: () => this.editor.commands.heading(2) },
-      { id: 'h3', icon: 'H3', label: 'Heading 3', action: () => this.editor.commands.heading(3) },
-      { id: 'h4', icon: 'H4', label: 'Heading 4', action: () => this.editor.commands.heading(4) },
-      { id: 'h5', icon: 'H5', label: 'Heading 5', action: () => this.editor.commands.heading(5) },
-      { id: 'h6', icon: 'H6', label: 'Heading 6', action: () => this.editor.commands.heading(6) },
+      { id: 'h1', iconText: 'H1', label: 'Heading 1', action: () => this.editor.commands.heading(1) },
+      { id: 'h2', iconText: 'H2', label: 'Heading 2', action: () => this.editor.commands.heading(2) },
+      { id: 'h3', iconText: 'H3', label: 'Heading 3', action: () => this.editor.commands.heading(3) },
+      { id: 'h4', iconText: 'H4', label: 'Heading 4', action: () => this.editor.commands.heading(4) },
+      { id: 'h5', iconText: 'H5', label: 'Heading 5', action: () => this.editor.commands.heading(5) },
+      { id: 'h6', iconText: 'H6', label: 'Heading 6', action: () => this.editor.commands.heading(6) },
     ];
 
     for (const it of items) {
@@ -660,7 +662,12 @@ export class EditKitToolbar {
 
       const prefix = document.createElement('span');
       prefix.classList.add('editkit-tb-menu-prefix');
-      setTrustedIcon(prefix, it.icon);
+      if (it.iconText) {
+        prefix.classList.add('editkit-tb-menu-prefix--text');
+        prefix.textContent = it.iconText;
+      } else {
+        setTrustedIcon(prefix, it.icon);
+      }
 
       const label = document.createElement('span');
       label.classList.add('editkit-tb-menu-label');
@@ -672,7 +679,7 @@ export class EditKitToolbar {
       itemBtn.addEventListener('mousedown', (e) => {
         e.preventDefault();
         it.action();
-        if (this.blockLabel) this.blockLabel.textContent = it.label;
+        if (this.blockLabel) this.blockLabel.textContent = it.id === 'paragraph' ? 'Normal' : '';
         this._closeDropdown();
       });
 
@@ -2590,13 +2597,18 @@ export class EditKitToolbar {
     });
 
     if (this.blockLabel) {
-      if (this.editor.isActive('h1')) this.blockLabel.textContent = 'Heading 1';
-      else if (this.editor.isActive('h2')) this.blockLabel.textContent = 'Heading 2';
-      else if (this.editor.isActive('h3')) this.blockLabel.textContent = 'Heading 3';
-      else if (this.editor.isActive('h4')) this.blockLabel.textContent = 'Heading 4';
-      else if (this.editor.isActive('h5')) this.blockLabel.textContent = 'Heading 5';
-      else if (this.editor.isActive('h6')) this.blockLabel.textContent = 'Heading 6';
-      else this.blockLabel.textContent = 'Normal';
+      const shortBlockLabel = activeBlock === 'paragraph' ? 'Normal' : '';
+      this.blockLabel.textContent = shortBlockLabel;
+    }
+
+    if (this.blockIcon) {
+      if (activeBlock === 'paragraph') {
+        this.blockIcon.classList.remove('editkit-tb-icon-sm--text');
+        setTrustedIcon(this.blockIcon, icons.pilcrow);
+      } else {
+        this.blockIcon.classList.add('editkit-tb-icon-sm--text');
+        this.blockIcon.textContent = activeBlock.toUpperCase();
+      }
     }
 
     if (this.sizeDisplay) {

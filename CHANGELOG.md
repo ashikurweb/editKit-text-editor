@@ -42,6 +42,7 @@ No existing entry point changed: `editkit-text-editor/styles` and `@editkit/ui/s
 ### Changed
 
 - Unified dropdown and picker chrome with the table menu visual system, including the dark gradient surface, border, shadow, typography, spacing, and icon sizing.
+- The collapsible-block toolbar button is now opt-in (`features.collapsible: true`) so the default toolbar stays compact.
 
 ## 2.0.3 - 2026-12-05
 
