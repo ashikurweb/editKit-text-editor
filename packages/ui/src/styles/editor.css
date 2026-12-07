@@ -946,11 +946,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #0f1015;
-  border: 1px solid #282a36;
+  background: transparent;
+  border: 1px solid #26262c;
   border-radius: 8px;
   padding: 7px 10px;
   margin-bottom: 8px;
+}
+
+.editkit-emoji-search-wrap:focus-within {
+  border-color: #3f3f46;
 }
 
 .editkit-emoji-search-icon {
@@ -1167,11 +1171,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #0f1015;
-  border: 1px solid #282a36;
+  background: transparent;
+  border: 1px solid #26262c;
   border-radius: 8px;
   padding: 6px 10px;
   margin-bottom: 8px;
+}
+
+.editkit-sym-search-wrap:focus-within {
+  border-color: #3f3f46;
 }
 
 .editkit-sym-search-icon {
@@ -1473,7 +1481,7 @@
 /* Light theme: picker inputs, navigation, content and preview stay readable. */
 [data-editkit-theme="light"] .editkit-emoji-search-wrap,
 [data-editkit-theme="light"] .editkit-sym-search-wrap {
-  background: var(--editkit-content-bg);
+  background: transparent;
   border-color: var(--editkit-border);
 }
 
